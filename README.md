@@ -1,41 +1,35 @@
-# WP User Insider #
-**Contributors:** [chilidevs](https://profiles.wordpress.org/chilidevs)<br>
-**Tags:** WooCommerce, wc<br>
-**Requires at least:** 4.4<br>
-**Tested up to:** 5.7<br>
-**WC requires at least:** 3.0<br>
-**WC tested up to:** 5.5.2<br>
-**Requires PHP:** 7.2<br>
+# WP SpotLight Search #
+**Contributors:** [sabbir1991](https://profiles.wordpress.org/sabbir1991)<br>
+**Tags:** WordPress, WP, Search, Admin,<br>
+**Requires at least:** 5.0<br>
+**Tested up to:** 6.0.2<br>
+**Requires PHP:** 7.4<br>
 **Stable tag:** trunk<br>
 **License:** GPLv2 or later<br>
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.html<br>
 
-Anyalysis and automate WordPress user in one place.
+Search and do anything in WordPress admin instantly.
 
 ## Description ##
-Here is your sample description for plugin
+This plugin helps to search and do something in WordPress easy way and instantly.
 
 ### Contribute ###
 If you find bugs, plase make issues on Github. Any pull requests are welcomed.
 
 ### Author ###
-Created by [chilidevs](https://chilidevs.com)
+Created by [sabbir1991](https://github.com/sabbir1991)
 
 ## Installation ##
-
 Extract the zip file and just drop the contents in the wp-content/plugins/ directory of your WordPress installation and then activate the Plugin from Plugins page.
 
 ## Frequently Asked Questions ##
-No FAQ
+No FAQ.
 
 ## Screenshots ##
-No Screenshots
+No Screenshots.
 
 ## Changelog ##
-
-v1.2.0 -> November 03, 2020
---------------------------------------------
-- [tweak] Initial version released
+No Changelog for now.
 
 ## Upgrade Notice ##
-No upgrade notice
+No upgrade notice.
