@@ -1,3 +1,7 @@
+export const getStep = ( state ) => {
+	return state.step;
+};
+
 export const getSelectedSearch = ( state ) => {
 	return state.selectedItem;
 };
@@ -16,4 +20,8 @@ export const getSearchTerm = ( state ) => {
 
 export const getActionData = ( state ) => {
 	return state.selectedItem;
+};
+
+export const isSearchBoxFocused = ( state ) => {
+	return state.isSearchBoxFocused;
 };

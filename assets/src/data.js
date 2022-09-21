@@ -1,6 +1,7 @@
 const searchData = [
 	{
 		title: 'All Posts',
+		slug: 'wp-menu-all-posts',
 		group: 'Menu',
 		type: 'menu',
 		terms: [ 'menu', 'Posts', 'All Posts' ],
@@ -8,6 +9,7 @@ const searchData = [
 	},
 	{
 		title: 'Add New Post',
+		slug: 'wp-menu-add-new-post',
 		group: 'Menu',
 		type: 'menu',
 		terms: [ 'menu', 'Posts', 'Add New Post', 'New Post' ],
@@ -15,6 +17,7 @@ const searchData = [
 	},
 	{
 		title: 'Category',
+		slug: 'wp-menu-category',
 		group: 'Menu',
 		type: 'menu',
 		terms: [ 'menu', 'Posts', 'Category' ],
@@ -22,17 +25,19 @@ const searchData = [
 	},
 	{
 		title: 'Tags',
+		slug: 'wp-menu-tags',
 		group: 'Menu',
 		type: 'menu',
 		terms: [ 'menu', 'Posts', 'Tags' ],
 		url: 'http://firstwork.test/wp-admin/edit-tags.php?taxonomy=post_tag',
 	},
 	{
-		title: 'Search User',
+		title: 'View User',
+		slug: 'wp-action-view-user',
 		group: 'Users Action',
 		type: 'action-get',
-		terms: [ 'users', 'actions', 'Search', 'Search users' ],
-		action: 'search_users',
+		terms: [ 'users', 'actions', 'View', 'View users' ],
+		action: 'view_users',
 	},
 ];
 

@@ -7,6 +7,7 @@ const App = () => {
 	const isOpen = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).isSearchBoxOpen()
 	);
+
 	const actions = useDispatch( 'wp-spot-search/data' );
 	const openSearchBox = actions && actions.openSearchBox;
 
@@ -15,7 +16,10 @@ const App = () => {
 		openSearchBox( true );
 	};
 
-	const handleEscape = ( e ) => e.keyCode === 27 && openSearchBox( false );
+	const handleEscape = ( e ) => {
+		console.log( 'Esc for close everything' );
+		e.keyCode === 27 && openSearchBox( false )
+	}
 
 	useEffect( () => {
 		const selector = document.querySelector(
@@ -23,13 +27,12 @@ const App = () => {
 		);
 
 		selector.addEventListener( 'click', openModal );
-
 		document.addEventListener( 'keydown', handleEscape, false );
 
 		// cleanup this component.
 		return () => {
 			window.removeEventListener( 'click', openModal );
-			window.removeEventListener( 'keydown', handleEscape );
+			document.removeEventListener( 'keydown', handleEscape );
 		};
 	}, [] );
 

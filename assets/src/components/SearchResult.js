@@ -1,15 +1,22 @@
-import { useState, useEffect, Fragment } from '@wordpress/element';
-import SearchResultItem from './SearchResultItem.js';
-import useKeyPress from '../hooks/KeyPress.js';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { groupBy, map } from 'lodash';
 import Fuse from 'fuse.js';
+import ListPreview from './ListPreview.js';
+import ResultComponent from './ResultComponent';
 
 const SearchResult = () => {
 	let searchItemGroups = [];
 
 	let searchItems = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).getSearchItems()
+	);
+
+	const step = useSelect( ( select ) =>
+		select( 'wp-spot-search/data' ).getStep()
+	);
+
+	const selectedSearch = useSelect( ( select ) =>
+		select( 'wp-spot-search/data' ).getSelectedSearch()
 	);
 
 	const searchTerm = useSelect( ( select ) =>
@@ -20,17 +27,9 @@ const SearchResult = () => {
 	const setSelectedSearch = actions && actions.setSelectedSearch;
 	const resetSearch = actions && actions.resetSearch;
 	const setSearchTerm = actions && actions.setSearchTerm;
+	const setStep = actions && actions.setStep;
 
-	const [ cursor, setCursor ] = useState( 0 );
-
-	const downPress = useKeyPress( 'ArrowDown' );
-	const upPress = useKeyPress( 'ArrowUp' );
-	const enterPress = useKeyPress( 'Enter' );
-	const searchInputBox = document.getElementById(
-		'wp-spot-search-input-box'
-	);
-
-	const handleSearchSelect = ( value ) => {
+	const handleItemSelect = ( value ) => {
 		if ( 'menu' === value.type ) {
 			setSelectedSearch( value );
 			resetSearch();
@@ -41,6 +40,7 @@ const SearchResult = () => {
 			value.data = [];
 			setSearchTerm( '' );
 			setSelectedSearch( value );
+			setStep(2);
 		}
 	};
 
@@ -54,77 +54,34 @@ const SearchResult = () => {
 		const fuse = new Fuse( searchItems, options );
 		const result = fuse.search( searchTerm );
 		searchItems = map( result, 'item' );
-		searchItems = searchItems.map( ( element, index ) => {
-			element.id = index;
-			return element;
-		} );
 		searchItemGroups = groupBy( searchItems, 'group' );
 	}
 
-	useEffect( () => {
-		if ( searchItems.length && downPress && searchTerm ) {
-			setCursor( ( prevState ) =>
-				prevState < searchItems.length - 1 ? prevState + 1 : 0
-			);
-		}
-	}, [ downPress ] );
-
-	useEffect( () => {
-		if ( searchItems.length && upPress && searchTerm ) {
-			setCursor( ( prevState ) =>
-				prevState > 0 ? prevState - 1 : searchItems.length - 1
-			);
-		}
-	}, [ upPress ] );
-
-	useEffect( () => {
-		if ( searchItems.length && enterPress ) {
-			handleSearchSelect( searchItems[ cursor ] );
-		}
-
-		if ( searchItems[ cursor ] && searchInputBox && searchTerm ) {
-			searchInputBox.value = searchItems[ cursor ].title;
-		}
-	}, [ cursor, enterPress ] );
-
-	return (
-		searchTerm && (
+	if ( searchTerm && 1 === step ) {
+		return (
 			<div className="search-results">
-				<div className="search-items">
-					{ Object.keys( searchItemGroups ).map(
-						( searchItem, index ) => (
-							<Fragment key={ index }>
-								<div className="search-item-group">
-									{ searchItem }
-								</div>
-								<ul>
-									{ searchItemGroups[ searchItem ] &&
-										searchItemGroups[ searchItem ].map(
-											( item ) => (
-												<SearchResultItem
-													key={ item.id }
-													active={
-														item.id === cursor
-													}
-													item={ item }
-													setSelected={
-														handleSearchSelect
-													}
-												/>
-											)
-										) }
-								</ul>
-							</Fragment>
-						)
-					) }
-				</div>
-				<div className="search-item-preview">
-					<p>This is a menu preview</p>
-					<p>Test view for menu</p>
-				</div>
+				<ListPreview
+					items={ searchItems }
+					filteredItem={ searchItemGroups }
+					handleItemSelect={ handleItemSelect }
+					group={ true }
+				/>
 			</div>
 		)
-	);
+	}
+
+	if ( 2 === step ) {
+		return (
+			<div className="search-results">
+				<ResultComponent
+					selectedSearch={ selectedSearch }
+					searchTerm={ searchTerm }
+				/>
+			</div>
+		);
+	}
+
+	return false;
 };
 
 export default SearchResult;

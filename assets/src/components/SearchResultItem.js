@@ -1,4 +1,4 @@
-const SearchResultItem = ( { item, active, setSelected } ) => {
+const SearchResultItem = ( { item, active, setSelected, children } ) => {
 	return (
 		<li
 			key={ item.id }
@@ -7,7 +7,7 @@ const SearchResultItem = ( { item, active, setSelected } ) => {
 			onClick={ () => setSelected( item ) }
 			role="presentation"
 		>
-			{ item.title }
+			{ children }
 		</li>
 	);
 };

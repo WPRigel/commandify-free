@@ -1,3 +1,10 @@
+export const setStep = ( step ) => {
+	return {
+		type: 'SET_SEARCH_STEP',
+		step,
+	};
+};
+
 export const setSelectedSearch = ( item ) => {
 	return {
 		type: 'SET_SELECTED_SEARCH',
@@ -22,5 +29,12 @@ export const setSearchTerm = ( term ) => {
 export const resetSearch = () => {
 	return {
 		type: 'RESET_SEARCH',
+	};
+};
+
+export const setSearchBoxFocused = ( focused ) => {
+	return {
+		type: 'SET_SEARCHBOX_FOCUSED',
+		focused
 	};
 };

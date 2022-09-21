@@ -1,15 +1,23 @@
 import data from '../data';
 
 const DEFAULT_STATE = {
+	step: 1,
 	selectedItem: {},
 	isSearchBoxOpen: true,
 	searchItems: data,
 	searchTerm: '',
+	isSearchBoxFocused: false,
 };
 
 const reducer = ( state = DEFAULT_STATE, action ) => {
 	/* eslint-disable */
 	switch( action.type ) {
+		case 'SET_SEARCH_STEP':
+			return {
+				...state,
+				step: action.step,
+			};
+
 		case 'SET_SELECTED_SEARCH':
 			return {
 				...state,
@@ -28,12 +36,19 @@ const reducer = ( state = DEFAULT_STATE, action ) => {
 				searchTerm: action.term,
 			};
 
+		case 'SET_SEARCHBOX_FOCUSED':
+			return {
+				...state,
+				isSearchBoxFocused: action.focused,
+			};
+
 		case 'RESET_SEARCH':
 			return {
 				...state,
+				step: 1,
 				selectedItem: {},
 				searchTerm: '',
-				isSearchBoxOpen: false,
+				isSearchBoxFocused: false,
 			};
 
 		default:

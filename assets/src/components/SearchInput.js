@@ -1,6 +1,6 @@
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useRef, useEffect } from '@wordpress/element';
-import { Icon, search } from '@wordpress/icons';
+import { useRef, useEffect, useLayoutEffect } from '@wordpress/element';
+import { Icon, search, close } from '@wordpress/icons';
 
 const SearchInput = () => {
 	const searchInputRef = useRef( null );
@@ -8,28 +8,63 @@ const SearchInput = () => {
 		return select( 'wp-spot-search/data' ).getSearchTerm();
 	}, [] );
 
+	const step = useSelect( ( select ) =>
+		select( 'wp-spot-search/data' ).getStep()
+	);
+
+	const isSearchBoxFocused = useSelect( ( select ) =>
+		select( 'wp-spot-search/data' ).isSearchBoxFocused()
+	);
+
 	const selectedSearch = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).getSelectedSearch()
 	);
 
 	const actions = useDispatch( 'wp-spot-search/data' );
 
-	const handleInputChange = ( value ) => actions.setSearchTerm( value );
+	const handleInputChange = ( value ) => {
+		actions.setSearchTerm( value );
+		if ( ! isSearchBoxFocused && 2 === step ) {
+			actions.setSearchBoxFocused( true );
+		}
+	};
+	const handleCloseSearch = ( value ) => {
+		actions.resetSearch();
+		searchInputRef.current.focus();
+	};
 
-	useEffect( () => {
+	useLayoutEffect( () => {
 		searchInputRef.current.focus();
 	}, [] );
 
-	console.log( selectedSearch );
+	useEffect( () => {
+		const selectedSearchWrap = document.querySelector( '.search-input-wrapper .selected-search' );
+		const iconWidth = document.querySelector('.search-input-wrapper .icon').offsetWidth;
+		const selectedSearchWidth = selectedSearchWrap?.offsetWidth
+		const inputBox = document.getElementById('wp-spot-search-input-box');
+
+		if ( selectedSearch.title === undefined ) {
+			inputBox.style.paddingLeft = iconWidth + 15 + 'px';
+		} else {
+			inputBox.style.paddingLeft = selectedSearchWidth+iconWidth + 15 + 'px';
+		}
+
+	}, [ selectedSearch.title ] );
+
+	let searchWrapperClass = 'search-input-wrapper';
+
+	if ( 2 === step ) {
+		searchWrapperClass = 'search-input-wrapper open-search-result'
+	} else {
+		searchWrapperClass = `search-input-wrapper${
+			searchTerm ? ' open-search-result' : ''
+		}`;
+	};
 
 	return (
-		<div
-			className={ `search-input-wrapper${
-				searchTerm ? ' open-search-result' : ''
-			}` }
-		>
-			<Icon icon={ search } />
-			{ selectedSearch?.title && <span>{ selectedSearch.title }</span> }
+		<div className={ searchWrapperClass } >
+			<div className='icon'><Icon icon={ search } /></div>
+			{ selectedSearch?.title && <div className='selected-search'>{ selectedSearch.title }</div> }
 			<input
 				id="wp-spot-search-input-box"
 				ref={ searchInputRef }
@@ -37,6 +72,7 @@ const SearchInput = () => {
 				value={ searchTerm }
 				onChange={ ( e ) => handleInputChange( e.target.value ) }
 			/>
+			{ ( searchTerm || selectedSearch?.title ) && <div className='icon icon-close' onClick={ handleCloseSearch }><Icon icon={ close } /></div> }
 		</div>
 	);
 };
