@@ -17,7 +17,6 @@ const App = () => {
 	};
 
 	const handleEscape = ( e ) => {
-		console.log( 'Esc for close everything' );
 		e.keyCode === 27 && openSearchBox( false )
 	}
 

@@ -1,4 +1,5 @@
 import { useState, useEffect, Fragment } from '@wordpress/element';
+import { useDispatch, useSelect } from '@wordpress/data';
 import useKeyPress from '../hooks/KeyPress.js';
 import SearchResultItem from './SearchResultItem.js';
 
@@ -13,11 +14,24 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 		return element;
 	} );
 
+	const isSearchBoxFocused = useSelect( ( select ) =>
+		select( 'wp-spot-search/data' ).isSearchBoxFocused()
+	);
+	const actions = useDispatch( 'wp-spot-search/data' );
+
+	const setIsSearchBoxFocused = ( flag ) => {
+		if ( isSearchBoxFocused ) {
+			actions.setSearchBoxFocused( flag );
+		}
+	}
+
 	useEffect( () => {
 		if ( itemData.length && downPress ) {
 			setCursor( ( prevState ) =>
 				prevState < itemData.length - 1 ? prevState + 1 : 0
 			);
+
+			setIsSearchBoxFocused( false );
 		}
 	}, [ downPress ] );
 
@@ -26,12 +40,15 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 			setCursor( ( prevState ) =>
 				prevState > 0 ? prevState - 1 : itemData.length - 1
 			);
+
+			setIsSearchBoxFocused( false );
 		}
 	}, [ upPress ] );
 
 	useEffect( () => {
 		if ( itemData.length && enterPress ) {
 			handleItemSelect( itemData[ cursor ] );
+			setIsSearchBoxFocused( false );
 		}
 	}, [ cursor, enterPress ] );
 

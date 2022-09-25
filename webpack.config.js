@@ -12,6 +12,7 @@ module.exports = {
 		...defaultConfig.output,
 		filename: '[name].js',
 		path: path.resolve( __dirname, 'assets/build' ),
+		chunkFilename: 'chunks/[chunkhash].js',
 	},
 	resolve: {
 		fallback: {

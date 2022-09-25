@@ -1,6 +1,7 @@
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useRef, useEffect, useLayoutEffect } from '@wordpress/element';
 import { Icon, search, close } from '@wordpress/icons';
+import { doAction } from '@wordpress/hooks';
 
 const SearchInput = () => {
 	const searchInputRef = useRef( null );
@@ -23,10 +24,11 @@ const SearchInput = () => {
 	const actions = useDispatch( 'wp-spot-search/data' );
 
 	const handleInputChange = ( value ) => {
-		actions.setSearchTerm( value );
-		if ( ! isSearchBoxFocused && 2 === step ) {
+		if ( ! isSearchBoxFocused && 2 === step && value != searchTerm ) {
 			actions.setSearchBoxFocused( true );
 		}
+
+		actions.setSearchTerm( value );
 	};
 	const handleCloseSearch = ( value ) => {
 		actions.resetSearch();
@@ -61,19 +63,31 @@ const SearchInput = () => {
 		}`;
 	};
 
+	const handleInputSubmit = (e) => {
+		e.preventDefault();
+		console.log( 'Input form submit' );
+	}
+
 	return (
-		<div className={ searchWrapperClass } >
-			<div className='icon'><Icon icon={ search } /></div>
-			{ selectedSearch?.title && <div className='selected-search'>{ selectedSearch.title }</div> }
-			<input
-				id="wp-spot-search-input-box"
-				ref={ searchInputRef }
-				className="search-input-box"
-				value={ searchTerm }
-				onChange={ ( e ) => handleInputChange( e.target.value ) }
-			/>
-			{ ( searchTerm || selectedSearch?.title ) && <div className='icon icon-close' onClick={ handleCloseSearch }><Icon icon={ close } /></div> }
-		</div>
+		<form onSubmit={ (e) => handleInputSubmit(e) }>
+			<div className={ searchWrapperClass } >
+				<div className='icon'><Icon icon={ search } /></div>
+				{ selectedSearch?.title && <div className='selected-search'>{ selectedSearch.title }</div> }
+				<input
+					id="wp-spot-search-input-box"
+					ref={ searchInputRef }
+					className="search-input-box"
+					value={ searchTerm }
+					onChange={ ( e ) => handleInputChange( e.target.value ) }
+					// onKeyDown= { ( e ) => {
+					// 	if ( e.key === 'Enter' && 2 === step ) {
+					// 		doAction( 'wpspot_handle_search_submit', 'sabbirtest' );
+					// 	}
+					// } }
+				/>
+				{ ( searchTerm || selectedSearch?.title ) && <div className='icon icon-close' onClick={ handleCloseSearch }><Icon icon={ close } /></div> }
+			</div>
+		</form>
 	);
 };
 

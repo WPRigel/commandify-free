@@ -5,14 +5,12 @@ const useKeyPress = ( targetKey ) => {
 
 	function downHandler( e ) {
 		if ( e.key === targetKey ) {
-			e.preventDefault();
 			setKeyPressed( true );
 		}
 	}
 
 	const upHandler = ( e ) => {
 		if ( e.key === targetKey ) {
-			e.preventDefault();
 			setKeyPressed( false );
 		}
 	};

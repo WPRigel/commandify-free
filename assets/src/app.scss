@@ -18,6 +18,17 @@ $border-radius: 8px;
 		max-width: 800px; /* Could be more or less, depending on screen size */
 		box-shadow: rgba(14, 30, 37, 0.12) 0px 2px 4px 0px, rgba(14, 30, 37, 0.32) 0px 2px 16px 0px;
 
+		.loading {
+			width: 100%;
+			text-align: center;
+			padding: 20px;
+
+			svg {
+				width: 30px;
+				height: 30px;
+			}
+		}
+
 		.search-input-wrapper {
 			position: relative;
 			width: 100%;

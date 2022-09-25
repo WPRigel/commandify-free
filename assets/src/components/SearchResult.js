@@ -15,10 +15,6 @@ const SearchResult = () => {
 		select( 'wp-spot-search/data' ).getStep()
 	);
 
-	const selectedSearch = useSelect( ( select ) =>
-		select( 'wp-spot-search/data' ).getSelectedSearch()
-	);
-
 	const searchTerm = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).getSearchTerm()
 	);
@@ -73,10 +69,7 @@ const SearchResult = () => {
 	if ( 2 === step ) {
 		return (
 			<div className="search-results">
-				<ResultComponent
-					selectedSearch={ selectedSearch }
-					searchTerm={ searchTerm }
-				/>
+				<ResultComponent/>
 			</div>
 		);
 	}

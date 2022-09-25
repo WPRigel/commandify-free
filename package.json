@@ -13,6 +13,7 @@
 		"lint:css": "wp-scripts lint-style assets/src/"
 	},
 	"devDependencies": {
+		"@wordpress/hooks": "^3.18.0",
 		"@wordpress/scripts": "^23.3.0",
 		"css-mqpacker": "^7.0.0",
 		"path": "^0.12.7",
