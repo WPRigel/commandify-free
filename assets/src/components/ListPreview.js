@@ -1,9 +1,10 @@
-import { useState, useEffect, Fragment } from '@wordpress/element';
+import { useState, useEffect, Fragment, useRef } from '@wordpress/element';
 import { useDispatch, useSelect } from '@wordpress/data';
 import useKeyPress from '../hooks/KeyPress.js';
 import SearchResultItem from './SearchResultItem.js';
 
 const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
+	const listRef = useRef( null );
 	const [ cursor, setCursor ] = useState( 0 );
 
 	const downPress = useKeyPress( 'ArrowDown' );
@@ -31,6 +32,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 				prevState < itemData.length - 1 ? prevState + 1 : 0
 			);
 
+			listRef.current.focus();
 			setIsSearchBoxFocused( false );
 		}
 	}, [ downPress ] );
@@ -40,7 +42,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 			setCursor( ( prevState ) =>
 				prevState > 0 ? prevState - 1 : itemData.length - 1
 			);
-
+			listRef.current.focus();
 			setIsSearchBoxFocused( false );
 		}
 	}, [ upPress ] );
@@ -55,7 +57,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 	if ( group ) {
 		return (
 			<>
-				<div className="search-items">
+				<div className="search-items" ref={ listRef }>
 					{ Object.keys( filteredItem ).map( ( searchItem, index ) => (
 						<Fragment key={ index }>
 							<div className="search-item-group">{ searchItem }</div>
@@ -84,7 +86,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 	}
 
 	return (
-		<div className="search-items">
+		<div className="search-items" ref={ listRef }>
 			<ul>
 				{ filteredItem.map( ( item ) => (
 						<SearchResultItem

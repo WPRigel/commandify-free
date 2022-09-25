@@ -63,31 +63,19 @@ const SearchInput = () => {
 		}`;
 	};
 
-	const handleInputSubmit = (e) => {
-		e.preventDefault();
-		console.log( 'Input form submit' );
-	}
-
 	return (
-		<form onSubmit={ (e) => handleInputSubmit(e) }>
-			<div className={ searchWrapperClass } >
-				<div className='icon'><Icon icon={ search } /></div>
-				{ selectedSearch?.title && <div className='selected-search'>{ selectedSearch.title }</div> }
-				<input
-					id="wp-spot-search-input-box"
-					ref={ searchInputRef }
-					className="search-input-box"
-					value={ searchTerm }
-					onChange={ ( e ) => handleInputChange( e.target.value ) }
-					// onKeyDown= { ( e ) => {
-					// 	if ( e.key === 'Enter' && 2 === step ) {
-					// 		doAction( 'wpspot_handle_search_submit', 'sabbirtest' );
-					// 	}
-					// } }
-				/>
-				{ ( searchTerm || selectedSearch?.title ) && <div className='icon icon-close' onClick={ handleCloseSearch }><Icon icon={ close } /></div> }
-			</div>
-		</form>
+		<div className={ searchWrapperClass } >
+			<div className='icon'><Icon icon={ search } /></div>
+			{ selectedSearch?.title && <div className='selected-search'>{ selectedSearch.title }</div> }
+			<input
+				id="wp-spot-search-input-box"
+				ref={ searchInputRef }
+				className="search-input-box"
+				value={ searchTerm }
+				onChange={ ( e ) => handleInputChange( e.target.value ) }
+			/>
+			{ ( searchTerm || selectedSearch?.title ) && <div className='icon icon-close' onClick={ handleCloseSearch }><Icon icon={ close } /></div> }
+		</div>
 	);
 };
 

@@ -1,35 +1,65 @@
+import { useState } from "@wordpress/element";
+import { useSelect } from "@wordpress/data";
 import ListPreview from '../ListPreview.js';
+import Loader from '../Loader';
+import apiFetch from '@wordpress/api-fetch';
 
 const Users = () => {
-	const userData = [
-		{
-			ID: 1,
-			name: 'Sabbir Ahmed',
-			email: 'sabbir@rtcamp.com',
-			label: 'Sabbir Ahmed - sabbir@rtcamp.com',
-		},
-		{
-			ID: 2,
-			name: 'Rafsun Alom',
-			email: 'rafsun@ralom.com',
-			label: 'Rafsun Alom - rafsun@ralom.com',
-		},
-		{
-			ID: 3,
-			name: 'Diba Moni',
-			email: 'diba@moni.com',
-			label: 'Diba Moni - diba@moni.com',
-		}
-	];
+	const [ users, setUsers ] = useState([{
+		ID: 1,
+		name: 'Sabbir Ahmed',
+		email: 'sabbir@rtcamp.com',
+		label: 'Sabbir Ahmed - sabbir@rtcamp.com',
+	},
+	{
+		ID: 2,
+		name: 'Rafsun Alom',
+		email: 'rafsun@ralom.com',
+		label: 'Rafsun Alom - rafsun@ralom.com',
+	},]);
+
+	const [ loading, setLoading ] = useState( false );
+
+	const isSearchBoxFocused = useSelect( ( select ) =>
+		select( 'wp-spot-search/data' ).isSearchBoxFocused()
+	);
+	const searchTerm = useSelect( ( select ) =>
+		select( 'wp-spot-search/data' ).getSearchTerm()
+	);
+
+	const fetchUser = () => {
+		const url = `/wp/v2/users?context=edit&per_page=100&search=${searchTerm}`;
+		setLoading( true );
+		apiFetch( { path: url } ).then( ( users ) => {
+			const results = users.map( ( user, index ) => {
+				return {
+					ID: user.id,
+					label: user.first_name + ' ' + user.last_name
+				};
+			} );
+
+			setUsers( results );
+			setLoading( false );
+		} );
+	}
 
 	const handleItemSelect = ( value ) => {
-		console.log( 'Selected item perform' );
+		if ( ! isSearchBoxFocused ) {
+			console.log( 'Selected item perform' );
+		} else {
+			fetchUser();
+		}
+	}
+
+
+	if ( loading ) {
+		return <Loader />
 	}
 
 	return (
 		<ListPreview
-			items={ userData }
-			filteredItem={ userData }
+			items={ users }
+			filteredItem={ users }
 			handleItemSelect={ handleItemSelect }
 			group={ false }
 		/>

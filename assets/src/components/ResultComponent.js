@@ -17,9 +17,7 @@ const ResultComponent = () => {
 		select( 'wp-spot-search/data' ).isSearchBoxFocused()
 	);
 
-	const SelectedComponent = useMemo(() => lazy( () => import( './SearchContext/' + selectedSearch.component ) ), [
-		isSearchBoxFocused
-	]);
+	const SelectedComponent = useMemo(() => lazy( () => import( './SearchContext/' + selectedSearch.component ) ), [] );
 
 	return (
 		<Suspense fallback={<Loader />}>
