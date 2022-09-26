@@ -99,6 +99,8 @@ $border-radius: 8px;
 			float: left;
 			border-bottom-left-radius: $border-radius;
 			border-bottom-right-radius: $border-radius;
+			overflow-y: auto;
+			max-height: 350px;
 
 			.search-items, .search-item-preview {
 				flex: 1;

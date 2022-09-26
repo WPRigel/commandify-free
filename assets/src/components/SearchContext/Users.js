@@ -1,22 +1,12 @@
-import { useState } from "@wordpress/element";
+import { useState, useEffect } from "@wordpress/element";
 import { useSelect } from "@wordpress/data";
 import ListPreview from '../ListPreview.js';
 import Loader from '../Loader';
 import apiFetch from '@wordpress/api-fetch';
 
 const Users = () => {
-	const [ users, setUsers ] = useState([{
-		ID: 1,
-		name: 'Sabbir Ahmed',
-		email: 'sabbir@rtcamp.com',
-		label: 'Sabbir Ahmed - sabbir@rtcamp.com',
-	},
-	{
-		ID: 2,
-		name: 'Rafsun Alom',
-		email: 'rafsun@ralom.com',
-		label: 'Rafsun Alom - rafsun@ralom.com',
-	},]);
+	const [ users, setUsers ] = useState([]);
+	const [ enterPress, setEnterPress ] = useState( false );
 
 	const [ loading, setLoading ] = useState( false );
 
@@ -34,7 +24,7 @@ const Users = () => {
 			const results = users.map( ( user, index ) => {
 				return {
 					ID: user.id,
-					label: user.first_name + ' ' + user.last_name
+					label: '#' + user.id + ' - ' + user.first_name + ' ' + user.last_name
 				};
 			} );
 
@@ -44,16 +34,44 @@ const Users = () => {
 	}
 
 	const handleItemSelect = ( value ) => {
-		if ( ! isSearchBoxFocused ) {
-			console.log( 'Selected item perform' );
-		} else {
-			fetchUser();
+		console.log( 'Selected item perform' );
+		setEnterPress(false);
+	}
+
+	const handleSearch = ( e ) => {
+		if ( 'Enter' === e.key ) {
+			setEnterPress(true);
 		}
 	}
 
+	useEffect(() => {
+		console.log( enterPress )
+		console.log( isSearchBoxFocused )
+		if ( enterPress && isSearchBoxFocused && '' !== searchTerm ) {
+			fetchUser();
+			console.log( 'Api call....' );
+			setEnterPress(false);
+		}
+	}, [ enterPress, isSearchBoxFocused ] )
+
+
+	useEffect(() => {
+		document.addEventListener( 'keydown', handleSearch );
+
+		// cleanup this component.
+		return () => {
+			window.removeEventListener( 'keydown', handleSearch );
+		};
+	}, [] );
 
 	if ( loading ) {
 		return <Loader />
+	}
+
+	if ( ! users.length ) {
+		return (
+			<p>No Users found. Please type and press enter for search </p>
+		)
 	}
 
 	return (
