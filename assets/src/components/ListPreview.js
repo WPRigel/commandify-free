@@ -1,15 +1,11 @@
 import { useState, useEffect, Fragment, useRef } from '@wordpress/element';
 import { useSelect, useDispatch } from "@wordpress/data";
+import { doAction } from '@wordpress/hooks';
 
 const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 	const [focusedIndex, setFocusedIndex] = useState(0);
 	const [pressEnter, setPressEnter] = useState(false);
 	const resultContainer = useRef(null);
-
-	const isSearchBoxFocused = useSelect( ( select ) =>
-		select( 'wp-spot-search/data' ).isSearchBoxFocused()
-	);
-
 	const actions = useDispatch( 'wp-spot-search/data' );
 
 	const itemData = items.map( ( element, index ) => {
@@ -42,6 +38,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 
 	const handleSubmit = () => {
 		handleItemSelect( itemData[focusedIndex] );
+		doAction( 'wpspotsearch_select_item', itemData[focusedIndex] );
 	};
 
 	useEffect( () => {

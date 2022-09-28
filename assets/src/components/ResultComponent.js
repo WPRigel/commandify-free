@@ -1,14 +1,15 @@
-import { useEffect, Suspense, lazy, useMemo } from "@wordpress/element";
-import { useSelect, withSelect } from "@wordpress/data";
-import { addAction, removeAction } from '@wordpress/hooks';
+import { useEffect, useState, Suspense, lazy, useMemo } from "@wordpress/element";
+import { useSelect, useDispatch } from "@wordpress/data";
+import { addAction, doAction, removeAction } from '@wordpress/hooks';
 import Loader from './Loader';
 
 const ResultComponent = () => {
-	// const SelectedComponent = lazy( () => import( './SearchContext/' + selectedSearch.component ) );
+	const [ enterPress, setEnterPress ] = useState( false );
 
 	const selectedSearch = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).getSelectedSearch()
 	);
+
 	const searchTerm = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).getSearchTerm()
 	);
@@ -17,7 +18,44 @@ const ResultComponent = () => {
 		select( 'wp-spot-search/data' ).isSearchBoxFocused()
 	);
 
+	const actions = useDispatch( 'wp-spot-search/data' );
+
 	const SelectedComponent = useMemo(() => lazy( () => import( './SearchContext/' + selectedSearch.component ) ), [] );
+
+	const handleSearch = ( e ) => {
+		if ( 'Enter' === e.key ) {
+			setEnterPress(true);
+		}
+	}
+
+	useEffect(() => {
+		document.addEventListener( 'keydown', handleSearch );
+
+		addAction( 'wpspotsearch_select_item', 'wpSpotSearch', () => {
+			setEnterPress(false);
+			actions.setSearchBoxFocused( false );
+		} );
+
+		// cleanup this component.
+		return () => {
+			window.removeEventListener( 'keydown', handleSearch );
+			removeAction( 'wpspotsearch_select_item', 'wpSpotSearch' );
+		};
+	}, [] );
+
+	useEffect(() => {
+		if ( enterPress && isSearchBoxFocused && '' !== searchTerm ) {
+			doAction( 'wpspotsearch_do_search', searchTerm, selectedSearch );
+			setEnterPress(false);
+			actions.setSearchBoxFocused( false );
+		}
+	}, [ enterPress, isSearchBoxFocused ] )
+
+	useEffect( () => {
+		setEnterPress( false );
+		actions.setSearchBoxFocused( true );
+	}, [ searchTerm ] );
+
 
 	return (
 		<Suspense fallback={<Loader />}>

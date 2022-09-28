@@ -1,23 +1,14 @@
 import { useState, useEffect } from "@wordpress/element";
-import { useSelect } from "@wordpress/data";
 import ListPreview from '../ListPreview.js';
 import Loader from '../Loader';
 import apiFetch from '@wordpress/api-fetch';
+import { addAction, removeAction } from '@wordpress/hooks';
 
 const Users = () => {
 	const [ users, setUsers ] = useState([]);
-	const [ enterPress, setEnterPress ] = useState( false );
-
 	const [ loading, setLoading ] = useState( false );
 
-	const isSearchBoxFocused = useSelect( ( select ) =>
-		select( 'wp-spot-search/data' ).isSearchBoxFocused()
-	);
-	const searchTerm = useSelect( ( select ) =>
-		select( 'wp-spot-search/data' ).getSearchTerm()
-	);
-
-	const fetchUser = () => {
+	const fetchUser = ( searchTerm ) => {
 		const url = `/wp/v2/users?context=edit&per_page=100&search=${searchTerm}`;
 		setLoading( true );
 		apiFetch( { path: url } ).then( ( users ) => {
@@ -33,36 +24,18 @@ const Users = () => {
 		} );
 	}
 
-	const handleItemSelect = ( value ) => {
-		console.log( 'Selected item perform' );
-		setEnterPress(false);
-	}
-
-	const handleSearch = ( e ) => {
-		if ( 'Enter' === e.key ) {
-			setEnterPress(true);
-		}
+	const itemSelect = ( item ) => {
+		console.log( 'Selected item from search' );
 	}
 
 	useEffect(() => {
-		console.log( enterPress )
-		console.log( isSearchBoxFocused )
-		if ( enterPress && isSearchBoxFocused && '' !== searchTerm ) {
-			fetchUser();
-			console.log( 'Api call....' );
-			setEnterPress(false);
-		}
-	}, [ enterPress, isSearchBoxFocused ] )
+		addAction( 'wpspotsearch_do_search', 'wpSpotSearch', fetchUser );
 
-
-	useEffect(() => {
-		document.addEventListener( 'keydown', handleSearch );
-
-		// cleanup this component.
 		return () => {
-			window.removeEventListener( 'keydown', handleSearch );
-		};
+			removeAction( 'wpspotsearch_do_search', 'wpSpotSearch' );
+		}
 	}, [] );
+
 
 	if ( loading ) {
 		return <Loader />
@@ -70,7 +43,7 @@ const Users = () => {
 
 	if ( ! users.length ) {
 		return (
-			<p>No Users found. Please type and press enter for search </p>
+			<div className="search-items">No Users found. Please type and press enter for search</div>
 		)
 	}
 
@@ -78,7 +51,7 @@ const Users = () => {
 		<ListPreview
 			items={ users }
 			filteredItem={ users }
-			handleItemSelect={ handleItemSelect }
+			handleItemSelect={ itemSelect }
 			group={ false }
 		/>
 	);
