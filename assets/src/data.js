@@ -35,18 +35,16 @@ const searchData = [
 		title: 'View User',
 		slug: 'wp-action-view-user',
 		group: 'Users Action',
-		type: 'action-get',
+		type: 'action',
 		terms: [ 'users', 'actions', 'View', 'View users' ],
-		action: 'view_users',
 		component: 'Users'
 	},
 	{
 		title: 'View Posts',
 		slug: 'wp-action-view-posts',
 		group: 'Posts Action',
-		type: 'action-get',
+		type: 'action',
 		terms: [ 'posts', 'actions', 'View', 'View posts' ],
-		action: 'view_posts',
 		component: 'Posts'
 	},
 ];

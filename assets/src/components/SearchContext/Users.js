@@ -8,14 +8,31 @@ const Users = () => {
 	const [ users, setUsers ] = useState([]);
 	const [ loading, setLoading ] = useState( false );
 
-	const fetchUser = ( searchTerm ) => {
+	const getUserLabel = ( user ) => {
+		let name = '(No name)';
+
+		if ( ! user.id ) {
+			return name;
+		}
+
+		if ( user.first_name ) {
+			name = user.first_name + ' ' + user.last_name;
+		} else if ( user.display_name ) {
+			name = user.name;
+		}
+
+		return '#' + user.id + ' - ' + name + ' (' + user.email + ')';
+	}
+
+	const fetchUser = ( searchTerm, selectedSearch ) => {
 		const url = `/wp/v2/users?context=edit&per_page=100&search=${searchTerm}`;
 		setLoading( true );
 		apiFetch( { path: url } ).then( ( users ) => {
 			const results = users.map( ( user, index ) => {
 				return {
 					ID: user.id,
-					label: '#' + user.id + ' - ' + user.first_name + ' ' + user.last_name
+					label: getUserLabel( user ),
+					link: user.link,
 				};
 			} );
 
@@ -24,8 +41,14 @@ const Users = () => {
 		} );
 	}
 
-	const itemSelect = ( item ) => {
-		console.log( 'Selected item from search' );
+	const itemSelect = ( e, item ) => {
+		if ( item.link ) {
+			window.open( item.link, '_blank' );
+		}
+	}
+
+	const renderLabel = ( item ) => {
+		return item.label;
 	}
 
 	useEffect(() => {
@@ -43,7 +66,11 @@ const Users = () => {
 
 	if ( ! users.length ) {
 		return (
-			<div className="search-items">No Users found. Please type and press enter for search</div>
+			<div className="search-items">
+				<div className="search-suggession">
+					No Users found. Please type and press enter for search
+				</div>
+			</div>
 		)
 	}
 
@@ -53,6 +80,7 @@ const Users = () => {
 			filteredItem={ users }
 			handleItemSelect={ itemSelect }
 			group={ false }
+			renderLabel={ renderLabel }
 		/>
 	);
 };

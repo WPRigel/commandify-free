@@ -2,7 +2,7 @@ import { useState, useEffect, Fragment, useRef } from '@wordpress/element';
 import { useSelect, useDispatch } from "@wordpress/data";
 import { doAction } from '@wordpress/hooks';
 
-const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
+const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabel } ) => {
 	const [focusedIndex, setFocusedIndex] = useState(0);
 	const [pressEnter, setPressEnter] = useState(false);
 	const resultContainer = useRef(null);
@@ -81,7 +81,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 										className={ `item ${ item.key === focusedIndex ? 'active' : '' }` }
 										ref={item.key === focusedIndex ? resultContainer : null}
 									>
-										{ item.title }
+										{ renderLabel( item ) }
 									</li>
 								) ) }
 						</ul>
@@ -94,13 +94,13 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group } ) => {
 	return (
 		<div className="search-items" id="wp-spot-search-items">
 			<ul>
-				{ filteredItem.map( ( item ) => (
+				{ itemData.map( ( item ) => (
 					<li
 						key={ item.key }
 						className={ `item ${ item.key === focusedIndex ? 'active' : '' }` }
 						ref={item.key === focusedIndex ? resultContainer : null}
 					>
-						{ item.label }
+						{ renderLabel( item ) }
 					</li>
 				) ) }
 			</ul>

@@ -30,14 +30,12 @@ const SearchResult = () => {
 			setSelectedSearch( value );
 			resetSearch();
 			window.location.replace( value.url );
+			return;
 		}
 
-		if ( 'action-get' === value.type ) {
-			value.data = [];
-			setSearchTerm( '' );
-			setSelectedSearch( value );
-			setStep(2);
-		}
+		setSearchTerm( '' );
+		setSelectedSearch( value );
+		setStep(2);
 	};
 
 	if ( searchTerm ) {
@@ -53,6 +51,10 @@ const SearchResult = () => {
 		searchItemGroups = groupBy( searchItems, 'group' );
 	}
 
+	const renderLabel = ( item ) => {
+		return item.title;
+	}
+
 	if ( searchTerm && 1 === step ) {
 		return (
 			<div className="search-results">
@@ -61,6 +63,7 @@ const SearchResult = () => {
 					filteredItem={ searchItemGroups }
 					handleItemSelect={ handleItemSelect }
 					group={ true }
+					renderLabel={ renderLabel }
 				/>
 			</div>
 		)
