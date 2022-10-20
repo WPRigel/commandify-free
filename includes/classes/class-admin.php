@@ -9,14 +9,10 @@
 
 declare(strict_types=1);
 
-namespace ChiliDevs\SpotSearch\Admin;
-
-use function ChiliDevs\SpotSearch\plugin;
+namespace ChiliDevs\SpotSearch\Inc;
 
 /**
  * Admin class.
- *
- * @package ChiliDevs\SpotSearch\Admin
  */
 class Admin {
 
@@ -26,13 +22,22 @@ class Admin {
 	 * @return void
 	 */
 	public function __construct() {
+		$this->setup_hooks();
+	}
+
+	/**
+	 * Load all hooks.
+	 *
+	 * @return void
+	 */
+	public function setup_hooks(): void {
 		add_action( 'admin_footer', [ $this, 'page' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'scripts' ], 10  );
 		add_action( 'wp_before_admin_bar_render', [ $this, 'add_search_menu_quick_link' ] );
 	}
 
 	/**
-	 * Render page
+	 * Render page.
 	 *
 	 * @return void
 	 */
@@ -48,11 +53,11 @@ class Admin {
 	 * @return void
 	 */
 	public function scripts(): void {
-		$dependency = require_once plugin()->path . '/assets/build/main.asset.php';
+		$dependency = require_once WPSS_PATH . '/assets/build/main.asset.php';
 
 		wp_register_script(
 			'wpss-main-script',
-			trailingslashit( plugin()->url ) . '/assets/build/main.js',
+			trailingslashit( WPSS_URL ) . '/assets/build/main.js',
 			$dependency['dependencies'],
 			$dependency['version'],
 			true
@@ -60,9 +65,9 @@ class Admin {
 
 		wp_register_style(
 			'wpss-main-style',
-			trailingslashit( plugin()->url ) . 'assets/build/main.css',
+			trailingslashit( WPSS_URL ) . 'assets/build/main.css',
 			[],
-			plugin()->version,
+			WPSS_VERSION,
 		);
 
 		wp_enqueue_script( 'wpss-main-script' );

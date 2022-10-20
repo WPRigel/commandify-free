@@ -37,12 +37,16 @@ License: GPL2
 
 declare(strict_types=1);
 
-namespace ChiliDevs\SpotSearch;
-
 // don't call the file directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+// Define all constant.
+define( 'WPSS_VERSION', '1.0.0' );
+define( 'WPSS_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
+define( 'WPSS_URL', untrailingslashit( plugin_dir_url( __FILE__ ) ) );
+define( 'WPSS_BUILD_DIR', WPSS_PATH . 'assets/build/' );
 
 /**
  * Autoload the dependencies.
@@ -56,7 +60,7 @@ function autoload(): bool {
 		return $loaded;
 	}
 
-	$autoload_file = __DIR__ . '/vendor/autoload.php';
+	$autoload_file = __DIR__ . '/includes/helpers/autoloader.php';;
 
 	if ( file_exists( $autoload_file ) && is_readable( $autoload_file ) ) {
 		require_once $autoload_file;
@@ -77,28 +81,11 @@ if ( ! autoload() ) {
 }
 
 /**
- * Get the main Plugin instance.
- *
- * @return Plugin
- */
-function plugin(): Plugin {
-	static $plugin;
-
-	if ( null !== $plugin ) {
-		return $plugin;
-	}
-
-	$plugin = new Plugin();
-
-	return $plugin;
-}
-
-/**
  * Initialize the plugin.
  */
 add_action(
 	'plugins_loaded',
 	function() {
-		plugin()->run();
+		\ChiliDevs\SpotSearch\Inc\plugin::get_instance()->run();
 	}
 );

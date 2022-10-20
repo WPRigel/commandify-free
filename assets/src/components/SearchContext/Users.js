@@ -27,12 +27,19 @@ const Users = () => {
 	const fetchUser = ( searchTerm, selectedSearch ) => {
 		const url = `/wp/v2/users?context=edit&per_page=100&search=${searchTerm}`;
 		setLoading( true );
-		apiFetch( { path: url } ).then( ( users ) => {
+		apiFetch(
+			{
+				path: url,
+				headers: { 'X-WP-Spot-Search': true }
+			},
+		).then( ( users ) => {
 			const results = users.map( ( user, index ) => {
+				const editUserLink = 'user-edit.php?';
 				return {
 					ID: user.id,
 					label: getUserLabel( user ),
 					link: user.link,
+					editLink: '',
 				};
 			} );
 

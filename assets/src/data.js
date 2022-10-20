@@ -40,6 +40,14 @@ const searchData = [
 		component: 'Users'
 	},
 	{
+		title: 'Edit User',
+		slug: 'wp-action-edit-user',
+		group: 'Users Action',
+		type: 'action',
+		terms: [ 'users', 'actions', 'Edit', 'Edit users' ],
+		component: 'Users'
+	},
+	{
 		title: 'View Posts',
 		slug: 'wp-action-view-posts',
 		group: 'Posts Action',

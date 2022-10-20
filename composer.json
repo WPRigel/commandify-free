@@ -11,16 +11,6 @@
         "phpunit/phpunit": "8.5",
         "10up/wp_mock": "0.4.2"
     },
-    "autoload": {
-        "psr-4": {
-            "ChiliDevs\\SpotSearch\\": "includes/"
-        }
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "ChiliDevs\\SpotSearch\\Tests\\": "tests/php"
-        }
-    },
     "scripts": {
         "cs": "@php ./vendor/bin/phpcs . --ignore=tests",
         "cs:fix": "@php ./vendor/bin/phpcbf plugins.php src/",

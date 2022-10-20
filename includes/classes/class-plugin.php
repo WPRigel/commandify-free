@@ -3,49 +3,23 @@
  * Main plugin class.
  *
  * @package ChiliDevs\SpotSearch
+ *
  * @since 1.0.0
  */
 
 declare(strict_types=1);
 
-namespace ChiliDevs\SpotSearch;
+namespace ChiliDevs\SpotSearch\Inc;
 
-use ChiliDevs\SpotSearch\Admin\Admin;
+use ChiliDevs\SpotSearch\Inc\Traits\Singleton;
+use ChiliDevs\SpotSearch\Inc\Admin;
 
 /**
  * Class Plugin.
- *
- * @package ChiliDevs\SpotSearch
  */
 class Plugin {
 
-	/**
-	 * Plugin version.
-	 *
-	 * @var string
-	 */
-	public $version = '1.0.0';
-
-	/**
-	 * Plugin directory path.
-	 *
-	 * @var string
-	 */
-	public $path;
-
-	/**
-	 * Plugin's url.
-	 *
-	 * @var string
-	 */
-	public $url;
-
-	/**
-	 * Assets directory path.
-	 *
-	 * @var string
-	 */
-	public $assets_dir;
+	use Singleton;
 
 	/**
 	 * Fire the plugin initialization step.
@@ -53,12 +27,6 @@ class Plugin {
 	 * @return void
 	 */
 	public function run(): void {
-		$this->path       = dirname( __FILE__, 2 );
-		$this->url        = plugin_dir_url( trailingslashit( dirname( __FILE__, 2 ) ) . 'wp-spot-search.php' );
-		$this->assets_dir = trailingslashit( $this->path ) . 'assets/';
-
-		$this->define_constant();
-
 		add_action( 'init', [ $this, 'load_class' ], 10 );
 	}
 
@@ -80,16 +48,6 @@ class Plugin {
 	public function deactivator(): void {
         // phpcs:ignore;
 		// register_deactivation_hook( dirname( __FILE__, 2 ) . '/user-insider.php', [ Installer::class, 'activation' ] );
-	}
-
-	/**
-	 * Define all necessary constant.
-	 *
-	 * @return void
-	 */
-	public function define_constant(): void {
-		define( 'WPSS_VERSION', $this->version );
-		define( 'WPSS_DIR', $this->assets_dir . 'build/' );
 	}
 
 	/**
