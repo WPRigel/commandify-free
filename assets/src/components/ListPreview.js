@@ -1,5 +1,5 @@
 import { useState, useEffect, Fragment, useRef } from '@wordpress/element';
-import { useSelect, useDispatch } from "@wordpress/data";
+import { useDispatch } from "@wordpress/data";
 import { doAction } from '@wordpress/hooks';
 
 const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabel } ) => {

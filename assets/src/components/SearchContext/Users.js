@@ -7,6 +7,7 @@ import { addAction, removeAction } from '@wordpress/hooks';
 const Users = () => {
 	const [ users, setUsers ] = useState([]);
 	const [ loading, setLoading ] = useState( false );
+	const [ selectedSearch, setSelectedSearch ] = useState({});
 
 	const getUserLabel = ( user ) => {
 		let name = '(No name)';
@@ -27,6 +28,7 @@ const Users = () => {
 	const fetchUser = ( searchTerm, selectedSearch ) => {
 		const url = `/wp/v2/users?context=edit&per_page=100&search=${searchTerm}`;
 		setLoading( true );
+		setSelectedSearch( selectedSearch );
 		apiFetch(
 			{
 				path: url,
@@ -34,12 +36,11 @@ const Users = () => {
 			},
 		).then( ( users ) => {
 			const results = users.map( ( user, index ) => {
-				const editUserLink = 'user-edit.php?';
 				return {
 					ID: user.id,
 					label: getUserLabel( user ),
 					link: user.link,
-					editLink: '',
+					editLink: user.edit_link,
 				};
 			} );
 
@@ -48,9 +49,17 @@ const Users = () => {
 		} );
 	}
 
-	const itemSelect = ( e, item ) => {
-		if ( item.link ) {
-			window.open( item.link, '_blank' );
+	const itemSelect = ( item ) => {
+		if ( 'wp-action-edit-user' === selectedSearch.slug )  {
+			if ( item.editLink ) {
+				window.location.assign( item.editLink );
+			}
+		}
+
+		if ( 'wp-action-view-user' === selectedSearch.slug )  {
+			if ( item.link ) {
+				window.open( item.link, '_blank' );
+			}
 		}
 	}
 

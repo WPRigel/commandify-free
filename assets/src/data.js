@@ -48,6 +48,14 @@ const searchData = [
 		component: 'Users'
 	},
 	{
+		title: 'Delete User',
+		slug: 'wp-action-delete-user',
+		group: 'Users Action',
+		type: 'action',
+		terms: [ 'users', 'actions', 'Delete', 'Delete users' ],
+		component: 'Users'
+	},
+	{
 		title: 'View Posts',
 		slug: 'wp-action-view-posts',
 		group: 'Posts Action',

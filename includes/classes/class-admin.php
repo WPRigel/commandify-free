@@ -11,10 +11,14 @@ declare(strict_types=1);
 
 namespace ChiliDevs\SpotSearch\Inc;
 
+use ChiliDevs\SpotSearch\Inc\Traits\Singleton;
+
 /**
  * Admin class.
  */
 class Admin {
+
+	use Singleton;
 
 	/**
 	 * Load automatically when class initiate

@@ -13,6 +13,7 @@ namespace ChiliDevs\SpotSearch\Inc;
 
 use ChiliDevs\SpotSearch\Inc\Traits\Singleton;
 use ChiliDevs\SpotSearch\Inc\Admin;
+use ChiliDevs\SpotSearch\Inc\Rest\Api_Controller;
 
 /**
  * Class Plugin.
@@ -27,6 +28,8 @@ class Plugin {
 	 * @return void
 	 */
 	public function run(): void {
+		$this->load_rest_apis();
+
 		add_action( 'init', [ $this, 'load_class' ], 10 );
 	}
 
@@ -50,6 +53,10 @@ class Plugin {
 		// register_deactivation_hook( dirname( __FILE__, 2 ) . '/user-insider.php', [ Installer::class, 'activation' ] );
 	}
 
+	public function load_rest_apis(): void {
+		Api_Controller::get_instance();
+	}
+
 	/**
 	 * Load class when plugin is loaded.
 	 *
@@ -57,7 +64,7 @@ class Plugin {
 	 */
 	public function load_class(): void {
 		if ( is_admin() ) {
-			new Admin();
+			Admin::get_instance();
 		}
 	}
 }
