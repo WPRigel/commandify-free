@@ -1,10 +1,12 @@
 import { useDispatch, useSelect } from '@wordpress/data';
+import { useEffect, useState } from '@wordpress/element';
 import { groupBy, map } from 'lodash';
 import Fuse from 'fuse.js';
 import ListPreview from './ListPreview.js';
 import ResultComponent from './ResultComponent';
 
 const SearchResult = () => {
+	const [ items, setItems ] = useState( [] );
 	let searchItemGroups = [];
 
 	let searchItems = useSelect( ( select ) =>
@@ -38,29 +40,31 @@ const SearchResult = () => {
 		setStep(2);
 	};
 
-	if ( searchTerm ) {
-		const options = {
-			threshold: 0.2,
-			includeMatches: true,
-			keys: [ 'terms' ],
-		};
-
-		const fuse = new Fuse( searchItems, options );
-		const result = fuse.search( searchTerm );
-		searchItems = map( result, 'item' );
-		searchItemGroups = groupBy( searchItems, 'group' );
-	}
-
 	const renderLabel = ( item ) => {
 		return item.title;
 	}
+
+	useEffect( () => {
+		if ( searchTerm ) {
+			const options = {
+				threshold: 0.2,
+				includeMatches: true,
+				keys: [ 'terms' ],
+			};
+
+			const fuse = new Fuse( searchItems, options );
+			const result = fuse.search( searchTerm );
+			searchItems = map( result, 'item' );
+			setItems( searchItems );
+		}
+	}, [ searchTerm ] );
 
 	if ( searchTerm && 1 === step ) {
 		return (
 			<div className="search-results">
 				<ListPreview
-					items={ searchItems }
-					filteredItem={ searchItemGroups }
+					items={ items }
+					filteredItem={ groupBy( items, 'group' ) }
 					handleItemSelect={ handleItemSelect }
 					group={ true }
 					renderLabel={ renderLabel }

@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment, useRef } from '@wordpress/element';
+import { useState, useEffect, Fragment, useRef, useCallback } from '@wordpress/element';
 import { useDispatch } from "@wordpress/data";
 import { doAction } from '@wordpress/hooks';
 
@@ -8,37 +8,36 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 	const resultContainer = useRef(null);
 	const actions = useDispatch( 'wp-spot-search/data' );
 
-	const itemData = items.map( ( element, index ) => {
-		element.key = index;
-		return element;
-	} );
+	const handleKeyDown = useCallback( e => {
+		const { key } = e;
 
-	const handleKeyDown = ( { key } ) => {
 		// select the current item
-		if (key === "Enter") {
+		if ( key === 'Enter' ) {
 			setPressEnter( true );
 		}
 
 		// move up
-		if (key === "ArrowUp") {
-			setFocusedIndex( ( prevState ) =>
-				prevState > 0 ? prevState - 1 : itemData.length - 1
-			);
+		if ( key === 'ArrowUp' ) {
+			setFocusedIndex( ( prevState ) => {
+				return prevState > 0 ? prevState - 1 : items.length - 1
+			} );
+
 			actions.setSearchBoxFocused( false );
 		}
 
 		// move down
 		if (key === "ArrowDown") {
-			setFocusedIndex( ( prevState ) =>
-				prevState < itemData.length - 1 ? prevState + 1 : 0
-			);
+			setFocusedIndex( ( prevState ) => {
+				return prevState < items.length - 1 ? prevState + 1 : 0
+			} );
+
 			actions.setSearchBoxFocused( false );
 		}
-	}
+	}, [ items ] );
 
 	const handleSubmit = () => {
-		handleItemSelect( itemData[focusedIndex] );
-		doAction( 'wpspotsearch_select_item', itemData[focusedIndex] );
+		handleItemSelect( items[focusedIndex] );
+		doAction( 'wpspotsearch_select_item', items[focusedIndex] );
 	};
 
 	useEffect( () => {
@@ -65,7 +64,12 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 		return () => {
 			window.removeEventListener( 'keydown', handleKeyDown );
 		};
-	}, []);
+	}, [ items ] );
+
+	items = items.map( ( item, index ) => {
+		item.key= index;
+		return item;
+	} );
 
 	if ( group ) {
 		return (
@@ -75,10 +79,10 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 						<div className="search-item-group">{ searchItem }</div>
 						<ul>
 							{ filteredItem[ searchItem ] &&
-								filteredItem[ searchItem ].map( ( item, index ) => (
+								filteredItem[ searchItem ].map( ( item ) => (
 									<li
 										key={ item.key }
-										className={ `item ${ item.key === focusedIndex ? 'active' : '' }` }
+										className={ `item-${item.key} ${ item.key === focusedIndex ? 'active' : '' }` }
 										ref={item.key === focusedIndex ? resultContainer : null}
 									>
 										{ renderLabel( item ) }
@@ -94,11 +98,11 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 	return (
 		<div className="search-items" id="wp-spot-search-items">
 			<ul>
-				{ itemData.map( ( item ) => (
+				{ items.map( ( item ) => (
 					<li
 						key={ item.key }
 						className={ `item ${ item.key === focusedIndex ? 'active' : '' }` }
-						ref={item.key === focusedIndex ? resultContainer : null}
+						ref={ item.key === focusedIndex ? resultContainer : null}
 					>
 						{ renderLabel( item ) }
 					</li>
