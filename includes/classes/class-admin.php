@@ -61,7 +61,7 @@ class Admin {
 
 		wp_register_script(
 			'wpss-main-script',
-			trailingslashit( WPSS_URL ) . '/assets/build/main.js',
+			trailingslashit( WPSS_URL ) . 'assets/build/main.js',
 			$dependency['dependencies'],
 			$dependency['version'],
 			true

@@ -47,7 +47,7 @@ class User_Controller {
 	 */
 	public function add_edit_link_user_response( $request ): void {
 		global $wp_request;
-		error_log( print_r( 'Yes user controller loaded', true ) );
+
 		register_rest_field(
 			'user',
             'edit_link',
