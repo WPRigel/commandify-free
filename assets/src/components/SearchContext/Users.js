@@ -124,7 +124,7 @@ const Users = () => {
 	return (
 		<>
 			{ isOpen && (
-				<Modal title="Delete user" onRequestClose={ () => setOpen( false ) }>
+				<Modal __experimentalHideHeader={true} onRequestClose={ () => setOpen( false ) } style={ { 'maxWidth': '100px' } }>
 					<p>Do you want to delete this user? Once you delete it all posts and content related to this use will be moved to site admin.</p>
 					<Button variant="primary" onClick={ deleteUser }>Delete</Button>
 					&nbsp;<Button variant="secondary" onClick={ () => setOpen(false) }>Cancel</Button>
