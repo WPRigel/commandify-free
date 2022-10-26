@@ -77,8 +77,9 @@ class Admin {
 		wp_enqueue_script( 'wpss-main-script' );
 		wp_enqueue_style( 'wpss-main-style' );
 
-		// var_dump( $this->menu_structure() );
-		// die();
+		wp_localize_script( 'wpss-main-script', 'wpSpotSearch', [
+			'search_data' => apply_filters( 'wp_spot_search_get_search_data', $this->get_all_menues() ),
+		] );
 	}
 
 	/**
@@ -104,7 +105,12 @@ class Admin {
         ) );
 	}
 
-	public function menu_structure( $submenu_as_parent = true ) {
+	/**
+	 * Get all menues from admin dashboard.
+	 *
+	 * @return array
+	 */
+	public function get_all_menues() {
 		global $submenu, $menu;
 
 		$full_array = [];
@@ -122,7 +128,8 @@ class Admin {
 
 			$temp          = [];
 			$temp['title'] = wptexturize( $item[0] );
-            $temp['group'] = 'menu';
+            $temp['group'] = 'Menu';
+			$temp['type']  = 'menu';
 			$temp['term']  = [
 				'menu',
 				trim( preg_replace('/[0-9]+/', '', wp_strip_all_tags( $temp['title'] ) ) ),
@@ -163,9 +170,10 @@ class Admin {
 					}
 
 					$temp          = [];
-					$temp['title'] = wptexturize( $item[0] ) . '<span class="dashicons dashicons-arrow-right-alt"></span>' . wptexturize( $sub_item[0] );
-		            $temp['group'] = 'menu';
-					$temp['term']  = [
+					$temp['title'] = wptexturize( $item[0] ) . '<span class = "dashicons dashicons-arrow-right-alt"></span>' . wptexturize( $sub_item[0] );
+		            $temp['group'] = 'Menu';
+		            $temp['type']  = 'menu';
+					$temp['terms'] = [
 						'menu',
 						trim( preg_replace('/[0-9]+/', '', wp_strip_all_tags( $item[0] ) ) ),
 						trim( preg_replace('/[0-9]+/', '', wp_strip_all_tags( wptexturize( $sub_item[0] ) ) ) ),

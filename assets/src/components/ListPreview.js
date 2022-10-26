@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment, useRef, useCallback } from '@wordpress/element';
+import { useState, useEffect, Fragment, useRef, useCallback, RawHTML } from '@wordpress/element';
 import { useDispatch } from "@wordpress/data";
 import { doAction } from '@wordpress/hooks';
 
@@ -26,7 +26,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 		}
 
 		// move down
-		if (key === "ArrowDown") {
+		if ( key === 'ArrowDown' ) {
 			setFocusedIndex( ( prevState ) => {
 				return prevState < items.length - 1 ? prevState + 1 : 0
 			} );
@@ -66,10 +66,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 		};
 	}, [ items ] );
 
-	items = items.map( ( item, index ) => {
-		item.key= index;
-		return item;
-	} );
+	console.log( items )
 
 	if ( group ) {
 		return (
@@ -85,7 +82,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 										className={ `item-${item.key} ${ item.key === focusedIndex ? 'active' : '' }` }
 										ref={item.key === focusedIndex ? resultContainer : null}
 									>
-										{ renderLabel( item ) }
+										<RawHTML>{ renderLabel( item ) }</RawHTML>
 									</li>
 								) ) }
 						</ul>

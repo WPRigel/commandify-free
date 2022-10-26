@@ -3,6 +3,7 @@ import { useEffect, useState } from '@wordpress/element';
 import { groupBy, map } from 'lodash';
 import Fuse from 'fuse.js';
 import ListPreview from './ListPreview.js';
+import NoDataFound from './NoDataFound.js';
 import ResultComponent from './ResultComponent';
 
 const SearchResult = () => {
@@ -12,6 +13,8 @@ const SearchResult = () => {
 	let searchItems = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).getSearchItems()
 	);
+
+	console.log( searchItems );
 
 	const step = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).getStep()
@@ -60,6 +63,16 @@ const SearchResult = () => {
 	}, [ searchTerm ] );
 
 	if ( searchTerm && 1 === step ) {
+		if ( items.length <= 0 ) {
+			return (
+				<div className="search-results">
+					<NoDataFound>
+						No data found for your search.
+					</NoDataFound>
+				</div>
+			)
+		}
+
 		return (
 			<div className="search-results">
 				<ListPreview

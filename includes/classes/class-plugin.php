@@ -13,6 +13,7 @@ namespace ChiliDevs\SpotSearch\Inc;
 
 use ChiliDevs\SpotSearch\Inc\Traits\Singleton;
 use ChiliDevs\SpotSearch\Inc\Admin;
+use ChiliDevs\SpotSearch\Inc\Users;
 use ChiliDevs\SpotSearch\Inc\Rest\Api_Controller;
 
 /**
@@ -65,6 +66,7 @@ class Plugin {
 	public function load_class(): void {
 		if ( is_admin() ) {
 			Admin::get_instance();
+			Users::get_instance();
 		}
 	}
 }

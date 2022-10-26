@@ -1,10 +1,9 @@
-import data from '../data';
 
 const DEFAULT_STATE = {
 	step: 1,
 	selectedItem: {},
 	isSearchBoxOpen: true,
-	searchItems: data,
+	searchItems: wpSpotSearch.search_data,
 	searchTerm: '',
 	isSearchBoxFocused: false,
 };

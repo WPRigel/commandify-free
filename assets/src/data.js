@@ -5,7 +5,7 @@ const searchData = [
 		group: 'Menu',
 		type: 'menu',
 		terms: [ 'menu', 'Posts', 'All Posts' ],
-		url: 'http://firstwork.test/wp-admin/edit.php',
+		url: 'edit.php',
 	},
 	{
 		title: 'Add New Post',
@@ -13,7 +13,7 @@ const searchData = [
 		group: 'Menu',
 		type: 'menu',
 		terms: [ 'menu', 'Posts', 'Add New Post', 'New Post' ],
-		url: 'http://firstwork.test/wp-admin/post-new.php',
+		url: 'post-new.php',
 	},
 	{
 		title: 'Category',
@@ -21,7 +21,7 @@ const searchData = [
 		group: 'Menu',
 		type: 'menu',
 		terms: [ 'menu', 'Posts', 'Category' ],
-		url: 'http://firstwork.test/wp-admin/edit-tags.php?taxonomy=category',
+		url: 'edit-tags.php?taxonomy=category',
 	},
 	{
 		title: 'Tags',
@@ -29,7 +29,7 @@ const searchData = [
 		group: 'Menu',
 		type: 'menu',
 		terms: [ 'menu', 'Posts', 'Tags' ],
-		url: 'http://firstwork.test/wp-admin/edit-tags.php?taxonomy=post_tag',
+		url: 'edit-tags.php?taxonomy=post_tag',
 	},
 	{
 		title: 'View User',
