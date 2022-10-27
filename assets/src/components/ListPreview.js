@@ -48,8 +48,8 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 		}
 	}, [ pressEnter ] );
 
-	useEffect(() => {
-		if (! resultContainer.current ) return;
+	useEffect( () => {
+		if ( ! resultContainer.current ) return;
 
 		resultContainer.current.scrollIntoView({
 		  	block: "center",
@@ -57,7 +57,7 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 
 	  }, [ focusedIndex ] );
 
-	useEffect(() => {
+	useEffect( () => {
 		window.addEventListener( 'keydown', handleKeyDown );
 
 		// cleanup this component.
@@ -66,12 +66,26 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 		};
 	}, [ items ] );
 
-	console.log( items )
+
+	const getFilteredItem = () => {
+		let i = 0;
+		let resultItems = {};
+
+		Object.keys( filteredItem ).map( (item) => {
+			resultItems[item] = filteredItem[item].map((list) => {
+				list.key = i;
+				i++;
+				return list;
+			});
+		} );
+
+		return resultItems;
+	}
 
 	if ( group ) {
 		return (
 			<div className="search-items" id="wp-spot-search-items">
-				{ Object.keys( filteredItem ).map( ( searchItem, index ) => (
+				{ Object.keys( getFilteredItem() ).map( ( searchItem, index ) => (
 					<Fragment key={ index }>
 						<div className="search-item-group">{ searchItem }</div>
 						<ul>
@@ -80,11 +94,12 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 									<li
 										key={ item.key }
 										className={ `item-${item.key} ${ item.key === focusedIndex ? 'active' : '' }` }
-										ref={item.key === focusedIndex ? resultContainer : null}
+										ref={ item.key === focusedIndex ? resultContainer : null }
 									>
 										<RawHTML>{ renderLabel( item ) }</RawHTML>
 									</li>
-								) ) }
+								)
+							) }
 						</ul>
 					</Fragment>
 				) ) }

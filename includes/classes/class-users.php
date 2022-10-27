@@ -48,12 +48,12 @@ class Users {
 	public function add_user_seearch_data( array $search_data ): array {
 		$users_search_data = [
 			[
-				'title'     => 'View Posts',
-				'slug'      => 'wp-action-view-posts',
-				'group'     => 'Posts Action',
+				'title'     => 'View User',
+				'slug'      => 'wp-action-view-user',
+				'group'     => 'Users Action',
 				'type'      => 'action',
-				'terms'     => [ 'posts', 'actions', 'View', 'View posts' ],
-				'component' => 'Posts'
+				'terms'     => [ 'users', 'actions', 'View', 'View users' ],
+				'component' => 'Users'
 			],
 			[
 				'title'     => 'Edit User',

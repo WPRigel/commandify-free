@@ -116,7 +116,7 @@ $border-radius: 8px;
 
 				.search-item-group {
 					margin: 5px 10px;
-					font-size: 14px;
+					font-size: 13px;
 					color: #999;
 				}
 
@@ -127,7 +127,7 @@ $border-radius: 8px;
 					li {
 						margin-bottom: 0px;
 						padding: 10px 10px;
-						font-size: 15px;
+						font-size: 14px;
 						list-style-type: none;
 						border-radius: 5px;
 						color: #444;
@@ -153,12 +153,13 @@ $border-radius: 8px;
 							z-index: 26;
 						}
 
-						.dashicons {
-							font-size: 15px;
+						.dashicons-arrow-right-alt {
+							font-size: 12px;
 							position: relative;
-							margin: 0px 5px;
-							top: 2px;
-							font-weight: bold;
+							margin: 0px 4px;
+							top: 4.5px;
+							font-weight: lighter;
+							color: #999;
 						}
 					}
 				}

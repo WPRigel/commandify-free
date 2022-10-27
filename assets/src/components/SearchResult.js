@@ -8,13 +8,10 @@ import ResultComponent from './ResultComponent';
 
 const SearchResult = () => {
 	const [ items, setItems ] = useState( [] );
-	let searchItemGroups = [];
 
 	let searchItems = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).getSearchItems()
 	);
-
-	console.log( searchItems );
 
 	const step = useSelect( ( select ) =>
 		select( 'wp-spot-search/data' ).getStep()
