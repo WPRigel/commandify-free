@@ -74,9 +74,7 @@ const SearchResult = () => {
 			<div className="search-results">
 				<ListPreview
 					items={ items }
-					filteredItem={ groupBy( items, 'group' ) }
 					handleItemSelect={ handleItemSelect }
-					group={ true }
 					renderLabel={ renderLabel }
 				/>
 			</div>

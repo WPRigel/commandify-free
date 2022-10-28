@@ -2,11 +2,16 @@ import { useState, useEffect, Fragment, useRef, useCallback, RawHTML } from '@wo
 import { useDispatch } from "@wordpress/data";
 import { doAction } from '@wordpress/hooks';
 
-const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabel } ) => {
+const ListPreview = ( { items, handleItemSelect, renderLabel } ) => {
 	const [focusedIndex, setFocusedIndex] = useState(0);
 	const [pressEnter, setPressEnter] = useState(false);
 	const resultContainer = useRef(null);
 	const actions = useDispatch( 'wp-spot-search/data' );
+
+	const searcgItems = items.map( ( item, index ) => {
+		item.key = index;
+		return item;
+	} );
 
 	const handleKeyDown = useCallback( e => {
 		const { key } = e;
@@ -66,57 +71,16 @@ const ListPreview = ( { items, handleItemSelect, filteredItem, group, renderLabe
 		};
 	}, [ items ] );
 
-
-	const getFilteredItem = () => {
-		let i = 0;
-		let resultItems = {};
-
-		Object.keys( filteredItem ).map( (item) => {
-			resultItems[item] = filteredItem[item].map((list) => {
-				list.key = i;
-				i++;
-				return list;
-			});
-		} );
-
-		return resultItems;
-	}
-
-	if ( group ) {
-		return (
-			<div className="search-items" id="wp-spot-search-items">
-				{ Object.keys( getFilteredItem() ).map( ( searchItem, index ) => (
-					<Fragment key={ index }>
-						<div className="search-item-group">{ searchItem }</div>
-						<ul>
-							{ filteredItem[ searchItem ] &&
-								filteredItem[ searchItem ].map( ( item ) => (
-									<li
-										key={ item.key }
-										className={ `item-${item.key} ${ item.key === focusedIndex ? 'active' : '' }` }
-										ref={ item.key === focusedIndex ? resultContainer : null }
-									>
-										<RawHTML>{ renderLabel( item ) }</RawHTML>
-									</li>
-								)
-							) }
-						</ul>
-					</Fragment>
-				) ) }
-			</div>
-		);
-	}
-
 	return (
 		<div className="search-items" id="wp-spot-search-items">
 			<ul>
-				{ items.map( ( item ) => (
+				{ searcgItems.map( ( item ) => (
 					<li
 						key={ item.key }
 						className={ `item ${ item.key === focusedIndex ? 'active' : '' }` }
 						ref={ item.key === focusedIndex ? resultContainer : null}
 					>
-						{ renderLabel( item ) }
+						<RawHTML>{ renderLabel( item ) }</RawHTML>
 					</li>
 				) ) }
 			</ul>
