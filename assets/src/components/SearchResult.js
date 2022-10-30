@@ -1,6 +1,6 @@
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
-import { groupBy, map } from 'lodash';
+import { map } from 'lodash';
 import Fuse from 'fuse.js';
 import ListPreview from './ListPreview.js';
 import NoDataFound from './NoDataFound.js';
@@ -75,6 +75,7 @@ const SearchResult = () => {
 				<ListPreview
 					items={ items }
 					handleItemSelect={ handleItemSelect }
+					group={ true }
 					renderLabel={ renderLabel }
 				/>
 			</div>
