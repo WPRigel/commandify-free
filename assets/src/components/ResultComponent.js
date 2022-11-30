@@ -34,15 +34,20 @@ const ResultComponent = () => {
 	}
 
 	useEffect(() => {
-		document.addEventListener( 'keydown', handleSearch );
+		let isMounted = true;
 
-		addAction( 'wpspotsearch_select_item', 'wpSpotSearch', () => {
-			setEnterPress(false);
-			actions.setSearchBoxFocused( false );
-		} );
+		if ( isMounted ) {
+			window.addEventListener( 'keydown', handleSearch );
+
+			addAction( 'wpspotsearch_select_item', 'wpSpotSearch', () => {
+				setEnterPress(false);
+				actions.setSearchBoxFocused( false );
+			} );
+		}
 
 		// cleanup this component.
 		return () => {
+			isMounted = false;
 			window.removeEventListener( 'keydown', handleSearch );
 			removeAction( 'wpspotsearch_select_item', 'wpSpotSearch' );
 		};

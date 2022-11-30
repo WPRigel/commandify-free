@@ -1,7 +1,6 @@
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useRef, useEffect, useLayoutEffect } from '@wordpress/element';
 import { Icon, search, close } from '@wordpress/icons';
-import { doAction } from '@wordpress/hooks';
 
 const SearchInput = () => {
 	const searchInputRef = useRef( null );
@@ -24,12 +23,13 @@ const SearchInput = () => {
 	const actions = useDispatch( 'wp-spot-search/data' );
 
 	const handleInputChange = ( value ) => {
-		if ( ! isSearchBoxFocused && 2 === step && value != searchTerm ) {
+		if ( ! isSearchBoxFocused && 2 === step && value !== searchTerm ) {
 			actions.setSearchBoxFocused( true );
 		}
 
 		actions.setSearchTerm( value );
 	};
+
 	const handleCloseSearch = ( value ) => {
 		actions.resetSearch();
 		searchInputRef.current.focus();
