@@ -1,6 +1,6 @@
 import { useEffect, useState, Suspense, lazy, useMemo } from "@wordpress/element";
 import { useSelect, useDispatch } from "@wordpress/data";
-import { addAction, doAction, removeAction } from '@wordpress/hooks';
+import { addAction, applyFilters, doAction, removeAction } from '@wordpress/hooks';
 import Loader from './Loader';
 
 const ResultComponent = () => {
@@ -20,7 +20,12 @@ const ResultComponent = () => {
 
 	const actions = useDispatch( 'wp-spot-search/data' );
 
-	const SelectedComponent = useMemo(() => lazy( () => import( './SearchContext/' + selectedSearch.component ) ), [] );
+	const componentObject = applyFilters( 'wpspot_search_component_object', {
+		'Posts': lazy( () => import( './SearchContext/Posts' ) ),
+		'Users': lazy( () => import( './SearchContext/Users' ) ),
+	} );
+
+	const SelectedComponent = useMemo(() => componentObject[selectedSearch.component], [] );
 
 	const handleSearch = ( e ) => {
 		if ( 'Enter' === e.key ) {

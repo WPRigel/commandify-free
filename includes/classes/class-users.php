@@ -61,7 +61,7 @@ class Users {
 				'group'     => 'Users Action',
 				'type'      => 'action',
 				'terms'     => [ 'users', 'actions', 'Edit', 'Edit users' ],
-				'component' => 'Users'
+				'component' => 'Posts'
 			],
 			[
 				'title'     => 'Delete User',

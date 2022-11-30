@@ -2,6 +2,7 @@ import { useEffect } from '@wordpress/element';
 import SearchResult from './components/SearchResult.js';
 import { useSelect, useDispatch } from '@wordpress/data';
 import SearchInput from './components/SearchInput.js';
+import { KeyboardShortcuts } from '@wordpress/components';
 
 const App = () => {
 	const isOpen = useSelect( ( select ) =>
@@ -45,6 +46,12 @@ const App = () => {
 					</div>
 				</div>
 			) }
+
+			<KeyboardShortcuts
+				shortcuts={ {
+					'command+i': openModal,
+				} }
+			/>
 		</>
 	);
 };

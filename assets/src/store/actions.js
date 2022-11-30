@@ -32,6 +32,12 @@ export const resetSearch = () => {
 	};
 };
 
+export const resetToFirstStep = () => {
+	return {
+		type: 'RESET_TO_FIRST_STEP',
+	};
+};
+
 export const setSearchBoxFocused = ( focused ) => {
 	return {
 		type: 'SET_SEARCHBOX_FOCUSED',

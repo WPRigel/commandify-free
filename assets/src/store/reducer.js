@@ -2,7 +2,7 @@
 const DEFAULT_STATE = {
 	step: 1,
 	selectedItem: {},
-	isSearchBoxOpen: true,
+	isSearchBoxOpen: false,
 	searchItems: wpSpotSearch.search_data,
 	searchTerm: '',
 	isSearchBoxFocused: false,
@@ -48,6 +48,14 @@ const reducer = ( state = DEFAULT_STATE, action ) => {
 				selectedItem: {},
 				searchTerm: '',
 				isSearchBoxFocused: false,
+			};
+
+		case 'RESET_TO_FIRST_STEP':
+			return {
+				...state,
+				step: 1,
+				searchTerm: state.selectedItem.title,
+				selectedItem: {},
 			};
 
 		default:

@@ -5,6 +5,7 @@ import Fuse from 'fuse.js';
 import ListPreview from './ListPreview.js';
 import NoDataFound from './NoDataFound.js';
 import ResultComponent from './ResultComponent';
+import { BACKSPACE } from '@wordpress/keycodes';
 
 const SearchResult = () => {
 	const [ items, setItems ] = useState( [] );
@@ -26,6 +27,7 @@ const SearchResult = () => {
 	const resetSearch = actions && actions.resetSearch;
 	const setSearchTerm = actions && actions.setSearchTerm;
 	const setStep = actions && actions.setStep;
+	const resetToFirstStep = actions && actions.resetToFirstStep;
 
 	const handleItemSelect = ( value ) => {
 		if ( 'menu' === value.type ) {
@@ -44,6 +46,14 @@ const SearchResult = () => {
 		return item.title;
 	}
 
+	const onBackSpaceKeyDown = ( event ) => {
+		const { keyCode } = event;
+
+		if ( keyCode === BACKSPACE && 2 === step && '' === searchTerm ) {
+			resetToFirstStep();
+		}
+	}
+
 	useEffect( () => {
 		if ( searchTerm ) {
 			const options = {
@@ -56,6 +66,12 @@ const SearchResult = () => {
 			const result = fuse.search( searchTerm );
 			searchItems = map( result, 'item' );
 			setItems( searchItems );
+		}
+
+		window.addEventListener( 'keydown', onBackSpaceKeyDown );
+
+		return () => {
+			window.removeEventListener( 'keydown', onBackSpaceKeyDown );
 		}
 	}, [ searchTerm ] );
 

@@ -20,6 +20,8 @@ const ListPreview = ( { items, handleItemSelect, group, renderLabel } ) => {
 
 		// move up
 		if ( key === 'ArrowUp' ) {
+			e.preventDefault();
+
 			setFocusedIndex( ( prevState ) => {
 				return prevState > 0 ? prevState - 1 : items.length - 1
 			} );
@@ -29,6 +31,8 @@ const ListPreview = ( { items, handleItemSelect, group, renderLabel } ) => {
 
 		// move down
 		if ( key === 'ArrowDown' ) {
+			e.preventDefault();
+
 			setFocusedIndex( ( prevState ) => {
 				return prevState < items.length - 1 ? prevState + 1 : 0
 			} );
