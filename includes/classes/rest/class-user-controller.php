@@ -45,9 +45,7 @@ class User_Controller {
 	 *
 	 * @return void
 	 */
-	public function add_edit_link_user_response( $request ): void {
-		global $wp_request;
-
+	public function add_edit_link_user_response(): void {
 		register_rest_field(
 			'user',
             'edit_link',

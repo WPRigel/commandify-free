@@ -68,6 +68,7 @@ class Api_Controller {
 	public function map_classes(): array {
 		return [
 			User_Controller::class,
+			Post_Controller::class,
 		];
 	}
 

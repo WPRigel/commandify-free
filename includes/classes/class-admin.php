@@ -78,7 +78,8 @@ class Admin {
 		wp_enqueue_style( 'wpss-main-style' );
 
 		wp_localize_script( 'wpss-main-script', 'wpSpotSearch', [
-			'search_data' => apply_filters( 'wp_spot_search_get_search_data', $this->get_all_menues() ),
+			'search_data'   => apply_filters( 'wp_spot_search_get_search_data', $this->get_all_menues() ),
+			'enabled_trash' => defined( 'EMPTY_TRASH_DAYS' ) && EMPTY_TRASH_DAYS > 0,
 		] );
 	}
 
@@ -110,7 +111,7 @@ class Admin {
 	 *
 	 * @return array
 	 */
-	public function get_all_menues() {
+	public function get_all_menues(): array {
 		global $submenu, $menu;
 
 		$full_array = [];

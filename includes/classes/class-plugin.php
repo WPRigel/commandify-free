@@ -67,6 +67,7 @@ class Plugin {
 		if ( is_admin() ) {
 			Admin::get_instance();
 			Users::get_instance();
+			Posts::get_instance();
 		}
 	}
 }

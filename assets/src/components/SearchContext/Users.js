@@ -1,5 +1,5 @@
 import { useState, useEffect } from "@wordpress/element";
-import { Modal, Button } from "@wordpress/components";
+import { __experimentalConfirmDialog as ConfirmDialog, Notice } from "@wordpress/components";
 import ListPreview from '../ListPreview.js';
 import Loader from '../Loader';
 import apiFetch from '@wordpress/api-fetch';
@@ -55,7 +55,8 @@ const Users = () => {
 	const itemSelect = ( item ) => {
 		if ( 'wp-action-edit-user' === selectedSearch.slug )  {
 			if ( item.editLink ) {
-				window.location.assign( item.editLink );
+				console.log( item.editLink );
+				// window.location.assign( item.editLink );
 			}
 		}
 
@@ -123,13 +124,14 @@ const Users = () => {
 
 	return (
 		<>
-			{ isOpen && (
-				<Modal __experimentalHideHeader={true} onRequestClose={ () => setOpen( false ) } style={ { 'maxWidth': '100px' } }>
-					<p>Do you want to delete this user? Once you delete it all posts and content related to this use will be moved to site admin.</p>
-					<Button variant="primary" onClick={ deleteUser }>Delete</Button>
-					&nbsp;<Button variant="secondary" onClick={ () => setOpen(false) }>Cancel</Button>
-				</Modal>
-			) }
+			<ConfirmDialog
+				isOpen={ isOpen }
+				onConfirm={ deleteUser }
+				onCancel={ () => setOpen( false ) }
+				confirmButtonText='Delete'
+			>
+            	Are you sure want to delete this user? <strong>This action cannot be undone!</strong>
+        	</ConfirmDialog>
 			<ListPreview
 				items={ users }
 				filteredItem={ users }
