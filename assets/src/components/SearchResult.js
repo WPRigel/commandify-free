@@ -35,7 +35,6 @@ const SearchResult = () => {
 			setSelectedSearch( value );
 			resetSearch();
 
-			console.log( value.url );
 			window.location.replace( value.url );
 			return;
 		}

@@ -219,8 +219,6 @@ class Admin {
 			}
 		}
 
-		error_log( print_r( $full_array, true ) );
-
 		return $full_array;
 	}
 
