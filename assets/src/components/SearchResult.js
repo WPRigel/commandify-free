@@ -34,6 +34,8 @@ const SearchResult = () => {
 		if ( 'menu' === value.type ) {
 			setSelectedSearch( value );
 			resetSearch();
+
+			console.log( value.url );
 			window.location.replace( value.url );
 			return;
 		}

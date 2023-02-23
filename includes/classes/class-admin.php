@@ -183,9 +183,9 @@ class Admin {
 							$sub_item_url = add_query_arg( array( 'page' => $sub_item[2] ), 'admin.php' );
 						}
 
-						$temp['url'] = get_admin_url( null, esc_url( $sub_item_url ) );
+						$temp['url'] = wp_specialchars_decode( get_admin_url( null, $sub_item_url ) );
 					} else {
-						$temp['url'] = get_admin_url( null, $sub_item[2] );
+						$temp['url'] = wp_specialchars_decode( get_admin_url( null, $sub_item[2] ) );
 					}
 
 					$full_array[] = $temp;
@@ -200,9 +200,9 @@ class Admin {
 				}
 
 				if ( ! empty( $menu_hook ) || ( ( 'index.php' != $item[2] ) && file_exists( WP_PLUGIN_DIR . "/$menu_file" ) && ! file_exists( ABSPATH . "/wp-admin/$menu_file" ) ) ) {
-					$temp['url'] = 'admin.php?page=' . $item[2];
+					$temp['url'] = wp_specialchars_decode( get_admin_url( null, add_query_arg( array( 'page' => $item[2] ), 'admin.php' ) ) );
 				} else {
-					$temp['url'] = $item[2];
+					$temp['url'] = wp_specialchars_decode( get_admin_url( null, $item[2] ) );
 				}
 
 				$temp['title']    = wptexturize( $item[0] );
@@ -218,6 +218,8 @@ class Admin {
 				$full_array[] = $temp;
 			}
 		}
+
+		error_log( print_r( $full_array, true ) );
 
 		return $full_array;
 	}

@@ -143,8 +143,6 @@ class Post_Controller extends WP_REST_Controller {
 			);
 		}
 
-	sabbuir
-
 		return $response;
 	}
 
