@@ -1,5 +1,6 @@
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
+import { isURL } from '@wordpress/url';
 import { map } from 'lodash';
 import Fuse from 'fuse.js';
 import ListPreview from './ListPreview.js';
@@ -43,7 +44,30 @@ const SearchResult = () => {
 	};
 
 	const renderLabel = ( item ) => {
-		return item.title;
+		let icon = '<span class="dashicons-before dashicons-admin-generic"></span>';
+
+		if ( typeof item.icon !== 'undefined' ) {
+			if ( item.icon.indexOf( 'dashicons' ) !== -1 ) {
+				icon = '<span class="dashicons-before ' + item.icon + '"></span>';
+			}
+
+			if ( item.icon.indexOf( 'svg' ) !== -1 ) {
+				const url = "background-image:url('"+item.icon+"') !important;";
+				icon = '<span class="wp-menu-image svg" style="'+url+'"></span>';
+			}
+
+			if ( isURL( item.icon ) && item.icon.indexOf( 'svg' ) === -1 ) {
+				icon = '<span class="wp-menu-image img"><img src="' + item.icon + '" /></span>';
+			}
+		}
+
+		let label = icon + '<span class="title">' + item.title + '</span>';
+
+		if ( typeof item.subtitle !== 'undefined' && '' != item.subtitle ) {
+			label += '<span class="subtitle">' + item.subtitle + '</span>';
+		}
+
+		return label;
 	}
 
 	const onBackSpaceKeyDown = ( event ) => {

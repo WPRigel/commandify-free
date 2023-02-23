@@ -104,6 +104,7 @@ class Admin {
 				'title' => __( 'Search anything', 'wp-spot-search' ), //This title will show on hover.
 			]
         ) );
+
 	}
 
 	/**
@@ -121,20 +122,13 @@ class Admin {
 				continue;
 			}
 
+			$icons = end( $item );
+
 			$submenu_items = [];
 
 			if ( ! empty( $submenu[ $item[2] ] ) ) {
 				$submenu_items = $submenu[ $item[2] ];
 			}
-
-			$temp          = [];
-			$temp['title'] = wptexturize( $item[0] );
-            $temp['group'] = 'Menu';
-			$temp['type']  = 'menu';
-			$temp['term']  = [
-				'menu',
-				trim( preg_replace('/[0-9]+/', '', wp_strip_all_tags( $temp['title'] ) ) ),
-			];
 
 			if ( ! empty( $submenu_items ) ) {
 				$submenu_items = array_values( $submenu_items );
@@ -152,7 +146,7 @@ class Admin {
 	            	$temp['url'] = get_admin_url( null, $submenu_items[0][2] );
 				}
 
-				$full_array[] = $temp;
+				$temp = [];
 
 				foreach ( $submenu_items as $sub_item ) {
 					$menu_file = $item[2];
@@ -170,11 +164,12 @@ class Admin {
 						$sub_file = substr( $sub_file, 0, $pos );
 					}
 
-					$temp          = [];
-					$temp['title'] = wptexturize( $item[0] ) . '<span class = "dashicons dashicons-arrow-right-alt"></span>' . wptexturize( $sub_item[0] );
-		            $temp['group'] = 'Menu';
-		            $temp['type']  = 'menu';
-					$temp['terms'] = [
+					$temp['title']    = wptexturize( $sub_item[0] );
+					$temp['subtitle'] = wptexturize( $item[0] );
+		            $temp['group']    = 'Menu';
+		            $temp['type']     = 'menu';
+					$temp['icon']     = $icons;
+					$temp['terms']    = [
 						'menu',
 						trim( preg_replace('/[0-9]+/', '', wp_strip_all_tags( $item[0] ) ) ),
 						trim( preg_replace('/[0-9]+/', '', wp_strip_all_tags( wptexturize( $sub_item[0] ) ) ) ),
@@ -195,6 +190,32 @@ class Admin {
 
 					$full_array[] = $temp;
 				}
+			} else {
+				$menu_hook = get_plugin_page_hook( $item[2], 'admin.php' );
+				$menu_file = $item[2];
+				$pos       = strpos( $menu_file, '?' );
+
+				if ( false !== $pos ) {
+					$menu_file = substr( $menu_file, 0, $pos );
+				}
+
+				if ( ! empty( $menu_hook ) || ( ( 'index.php' != $item[2] ) && file_exists( WP_PLUGIN_DIR . "/$menu_file" ) && ! file_exists( ABSPATH . "/wp-admin/$menu_file" ) ) ) {
+					$temp['url'] = 'admin.php?page=' . $item[2];
+				} else {
+					$temp['url'] = $item[2];
+				}
+
+				$temp['title']    = wptexturize( $item[0] );
+				$temp['subtitle'] = wptexturize( $item[0] );
+				$temp['group']    = 'Menu';
+				$temp['type']     = 'menu';
+				$temp['icon']     = $icons;
+				$temp['terms']    = [
+					'menu',
+					trim( preg_replace('/[0-9]+/', '', wp_strip_all_tags( $item[0] ) ) ),
+				];
+
+				$full_array[] = $temp;
 			}
 		}
 

@@ -2,7 +2,7 @@
 const DEFAULT_STATE = {
 	step: 1,
 	selectedItem: {},
-	isSearchBoxOpen: true,
+	isSearchBoxOpen: false,
 	searchItems: wpSpotSearch.search_data,
 	searchTerm: '',
 	isSearchBoxFocused: false,

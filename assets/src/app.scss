@@ -127,39 +127,57 @@ $border-radius: 8px;
 					li {
 						margin-bottom: 0px;
 						padding: 10px 10px;
-						font-size: 14px;
+						font-size: 15px;
 						list-style-type: none;
 						border-radius: 5px;
-						color: #444;
 
 						&.active {
 							background-color: #f6f6f6;
 						}
 
-						.update-plugins {
-							display: inline-block;
-							vertical-align: top;
-							box-sizing: border-box;
-							margin: 1px 0 -1px 2px;
-							padding: 0 5px;
-							min-width: 18px;
-							height: 18px;
-							border-radius: 9px;
-							background-color: #d63638;
-							color: #fff;
-							font-size: 11px;
-							line-height: 1.6;
-							text-align: center;
-							z-index: 26;
+						.update-plugins,
+						.awaiting-mod {
+							display: none;
 						}
 
-						.dashicons-arrow-right-alt {
-							font-size: 12px;
-							position: relative;
-							margin: 0px 4px;
-							top: 4.5px;
-							font-weight: lighter;
-							color: #999;
+						span.dashicons-before {
+							color: #a7a7a7;
+							margin-right: 8px;
+
+							&::before {
+								width: 24px;
+								height: 24px;
+							}
+						}
+
+						span.wp-menu-image {
+							display: inline-block;
+							width: 24px;
+							height: 24px;
+							vertical-align: middle;
+							margin-right: 8px;
+
+							&.img img {
+								width: 20px;
+								height: 20px;
+								background-color: #BEC1C2;
+    							padding: 2px;
+							}
+						}
+
+						span.title, span.subtitle {
+							font-size: 16px;
+							vertical-align: middle;
+						}
+
+						span.title {
+							color: #4e4e4e;
+						}
+
+						span.subtitle {
+							color: #afafaf;
+							margin-left: 15px;
+							padding: 0px;
 						}
 					}
 				}
