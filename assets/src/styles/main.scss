@@ -1,0 +1,316 @@
+// Variables
+$primary-color: #2271b1;
+$success-color: #00a32a;
+$error-color: #d63638;
+$text-primary: #1d2327;
+$text-secondary: #50575e;
+$border-color: #dcdcde;
+$background: #ffffff;
+$overlay: rgba(0, 0, 0, 0.5);
+
+// Import components
+@import 'toast';
+@import 'confirm';
+
+// Overlay
+.commandify-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: $overlay;
+    z-index: 999999;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 20vh;
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+// Palette container
+.commandify-palette {
+    background: $background;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+    width: 600px;
+    max-width: calc(100vw - 40px);
+    max-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Breadcrumb
+.commandify-breadcrumb {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid $border-color;
+    background: #f6f7f7;
+    gap: 8px;
+}
+
+.commandify-back-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover {
+        background: rgba(0, 0, 0, 0.05);
+    }
+
+    .dashicons {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: $text-secondary;
+    }
+}
+
+.commandify-breadcrumb-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: $text-primary;
+}
+
+// Search input
+.commandify-search {
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid $border-color;
+    height: 60px;
+
+    .dashicons {
+        color: $text-secondary;
+        font-size: 20px;
+        margin-right: 12px;
+    }
+
+    &-input {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 16px;
+        color: $text-primary;
+        background: transparent;
+
+        &::placeholder {
+            color: $text-secondary;
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    }
+}
+
+// Results container
+.commandify-results {
+    overflow-y: auto;
+    max-height: calc(60vh - 60px);
+    padding: 8px;
+}
+
+// Command item
+.commandify-command {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.1s ease;
+
+    &:hover,
+    &.is-selected {
+        background: #f6f7f7;
+    }
+
+    &.is-selected {
+        background: $primary-color;
+        color: #fff;
+
+        .commandify-command-description,
+        .commandify-command-badge {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .dashicons {
+            color: #fff;
+        }
+    }
+
+    &.is-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    &.is-executing {
+        background: #f6f7f7;
+        opacity: 1;
+        pointer-events: none;
+
+        .dashicons {
+            color: $primary-color;
+        }
+    }
+
+    &-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        margin-right: 12px;
+        flex-shrink: 0;
+
+        .dashicons {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            color: $text-secondary;
+        }
+
+        &-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+    }
+
+    &-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: $text-primary;
+        margin-bottom: 2px;
+    }
+
+    &-description {
+        font-size: 12px;
+        color: $text-secondary;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &-badge {
+        font-size: 11px;
+        color: $text-secondary;
+        background: #f0f0f1;
+        padding: 4px 8px;
+        border-radius: 4px;
+        margin-left: 12px;
+        white-space: nowrap;
+    }
+
+    &.is-selected &-title {
+        color: #fff;
+    }
+}
+
+// Loading state
+.commandify-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    color: $text-secondary;
+
+    .dashicons {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        margin-bottom: 12px;
+
+        &.spin {
+            animation: spin 1s linear infinite;
+        }
+    }
+
+    span:last-child {
+        font-size: 14px;
+    }
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// Empty state
+.commandify-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    color: $text-secondary;
+
+    .dashicons {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 12px;
+        opacity: 0.5;
+    }
+
+    p {
+        margin: 0;
+        font-size: 14px;
+    }
+}
+
+// Responsive
+@media (max-width: 768px) {
+    .commandify-overlay {
+        padding-top: 10vh;
+    }
+
+    .commandify-palette {
+        max-height: 80vh;
+    }
+}
+

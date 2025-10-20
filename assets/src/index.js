@@ -1,12 +1,10 @@
-import { render, StrictMode } from '@wordpress/element';
+import { render } from '@wordpress/element';
 import App from './App';
-import './store';
+import './styles/main.scss';
 
-import './app.scss';
+const rootElement = document.getElementById('commandify-root');
 
-render(
-	<StrictMode>
-		<App />
-	</StrictMode>,
-	document.getElementById( 'wp-spot-search' )
-);
+if (rootElement) {
+    render(<App />, rootElement);
+}
+

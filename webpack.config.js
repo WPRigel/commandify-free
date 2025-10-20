@@ -1,22 +1,14 @@
-const path = require( 'path' );
-const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
+const defaultConfig = require('@wordpress/scripts/config/webpack.config');
+const path = require('path');
 
 module.exports = {
-	...defaultConfig,
-
-	entry: {
-		main: './assets/src/index.js',
-	},
-
-	output: {
-		...defaultConfig.output,
-		filename: '[name].js',
-		path: path.resolve( __dirname, 'assets/build' ),
-		chunkFilename: 'chunks/[chunkhash].js',
-	},
-	resolve: {
-		fallback: {
-			fs: false,
-		},
-	},
+    ...defaultConfig,
+    entry: {
+        index: path.resolve(process.cwd(), 'assets/src', 'index.js'),
+    },
+    output: {
+        path: path.resolve(process.cwd(), 'assets/build'),
+        filename: '[name].js',
+    },
 };
+

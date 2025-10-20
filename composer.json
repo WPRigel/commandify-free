@@ -1,28 +1,18 @@
 {
-    "name": "chilidevs/user-insider",
-    "description": "Anyalysis and automate WordPress user in one place.",
-    "require-dev": {
-        "squizlabs/php_codesniffer": "^3.5",
-        "dealerdirect/phpcodesniffer-composer-installer": "^0.7.1",
-        "wp-coding-standards/wpcs": "^2.3",
-        "sirbrillig/phpcs-variable-analysis": "^2.10",
-        "automattic/vipwpcs": "^2.2",
-        "phpcompatibility/phpcompatibility-wp": "^2.1",
-        "phpunit/phpunit": "8.5",
-        "10up/wp_mock": "0.4.2"
+    "name": "wprigel/commandify",
+    "description": "Command palette for WordPress admin",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4"
     },
-    "scripts": {
-        "cs": "@php ./vendor/bin/phpcs . --ignore=tests",
-        "cs:fix": "@php ./vendor/bin/phpcbf plugins.php src/",
-        "tests:unit": "@php ./vendor/bin/phpunit tests/php/Unit/",
-        "qa": [
-            "@cs",
-            "@tests"
+    "autoload": {
+        "psr-4": {
+            "WpRigel\\Commandify\\": "includes/"
+        },
+        "files": [
+            "includes/functions.php"
         ]
-    },
-    "config": {
-        "allow-plugins": {
-            "dealerdirect/phpcodesniffer-composer-installer": true
-        }
     }
 }
+

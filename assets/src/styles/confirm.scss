@@ -1,0 +1,122 @@
+// Confirm Dialog Overlay
+.commandify-confirm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: $overlay;
+    z-index: 9999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.2s ease-out;
+}
+
+// Confirm Dialog
+.commandify-confirm-dialog {
+    background: $background;
+    border-radius: 8px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+    width: 480px;
+    max-width: calc(100vw - 40px);
+    animation: slideInScale 0.2s ease-out;
+}
+
+@keyframes slideInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+// Confirm Header
+.commandify-confirm-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid $border-color;
+
+    h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: $text-primary;
+    }
+}
+
+// Confirm Body
+.commandify-confirm-body {
+    padding: 24px;
+
+    p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: $text-secondary;
+    }
+}
+
+// Confirm Footer
+.commandify-confirm-footer {
+    padding: 16px 24px;
+    border-top: 1px solid $border-color;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+// Confirm Buttons
+.commandify-confirm-cancel,
+.commandify-confirm-button {
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid $border-color;
+
+    &:focus {
+        outline: 2px solid $primary-color;
+        outline-offset: 2px;
+    }
+}
+
+.commandify-confirm-cancel {
+    background: $background;
+    color: $text-primary;
+
+    &:hover {
+        background: #f6f7f7;
+    }
+}
+
+.commandify-confirm-button {
+    background: $primary-color;
+    color: #fff;
+    border-color: $primary-color;
+
+    &:hover {
+        background: darken($primary-color, 5%);
+    }
+
+    &.is-destructive {
+        background: $error-color;
+        border-color: $error-color;
+
+        &:hover {
+            background: darken($error-color, 5%);
+        }
+    }
+}
+
+// Responsive
+@media (max-width: 480px) {
+    .commandify-confirm-dialog {
+        width: calc(100vw - 40px);
+    }
+}
+
