@@ -107,7 +107,7 @@ $overlay: rgba(0, 0, 0, 0.5);
 .commandify-search {
     display: flex;
     align-items: center;
-    padding: 0 20px;
+    padding: 8px 20px;
     border-bottom: 1px solid $border-color;
     height: 60px;
     gap: 12px;
@@ -119,11 +119,14 @@ $overlay: rgba(0, 0, 0, 0.5);
 
     &-input {
         flex: 1;
-        border: none;
-        outline: none;
+        border: none !important;
+        outline: none !important;
         font-size: 16px;
         color: $text-primary;
         background: transparent;
+		box-shadow: none !important;
+		padding-top: 4px !important;
+		padding-bottom: 4px !important;
 
         &::placeholder {
             color: $text-secondary;
@@ -133,6 +136,11 @@ $overlay: rgba(0, 0, 0, 0.5);
             opacity: 0.6;
             cursor: not-allowed;
         }
+
+		&:focus {
+			border-color: none;
+    		box-shadow: none;
+		}
     }
 
     &-time {
@@ -158,10 +166,6 @@ $overlay: rgba(0, 0, 0, 0.5);
     padding: 12px;
     border-radius: 6px;
     cursor: pointer;
-
-    &.is-selected {
-        background: #f6f7f7;
-    }
 
     &.is-selected {
         background: $primary-color;
@@ -245,6 +249,7 @@ $overlay: rgba(0, 0, 0, 0.5);
         border-radius: 4px;
         margin-left: 12px;
         white-space: nowrap;
+        text-transform: capitalize;
     }
 
     &.is-selected &-title {

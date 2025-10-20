@@ -8,7 +8,7 @@ import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
 import useToast from '../hooks/useToast';
 
-function CommandPalette({ isOpen, onClose }) {
+function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     const [query, setQuery] = useState('');
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [confirmDialog, setConfirmDialog] = useState(null);
@@ -20,7 +20,19 @@ function CommandPalette({ isOpen, onClose }) {
     const [navigationStack, setNavigationStack] = useState([]);
     const [mouseHoverEnabled, setMouseHoverEnabled] = useState(true);
     const { commands, loading } = useCommands();
-    const { results, searching, searchTime } = useSearch(query, commands);
+
+    // Use preferences for debounce delay and results limit
+    const debounceDelay = preferences?.debounce_delay || 150;
+    const resultsPerPage = preferences?.results_per_page || 50;
+    const hiddenCommands = preferences?.hidden_commands || [];
+
+    const { results: filteredResults, searching, searchTime } = useSearch(query, commands, debounceDelay);
+
+    // Filter out hidden commands and limit results
+    const results = filteredResults
+        .filter(cmd => !hiddenCommands.includes(cmd.id))
+        .slice(0, resultsPerPage);
+
     const { toasts, success, error, removeToast } = useToast();
     const overlayRef = useRef(null);
 
@@ -219,6 +231,25 @@ function CommandPalette({ isOpen, onClose }) {
 
             if (result.success) {
                 success(result.message || __('Command executed successfully', 'commandify'));
+
+                // If the result contains updated preferences, reload them
+                if (result.data && command.id && command.id.startsWith('set-')) {
+                    // Reload preferences from the server
+                    try {
+                        const prefResponse = await fetch(commandifyData.apiUrl + '/preferences', {
+                            method: 'GET',
+                            headers: {
+                                'X-WP-Nonce': commandifyData.nonce
+                            }
+                        });
+                        const prefResult = await prefResponse.json();
+                        if (prefResult.success) {
+                            setPreferences(prefResult.data);
+                        }
+                    } catch (error) {
+                        console.error('Failed to reload preferences:', error);
+                    }
+                }
 
                 // If the action returned updated_actions (e.g., after plugin install), show them
                 if (result.updated_actions && result.updated_actions.length > 0) {

@@ -34,6 +34,7 @@ function SearchInput({ value, onChange, placeholder, disabled, searchTime }) {
                 aria-autocomplete="list"
                 aria-expanded={true}
                 disabled={disabled}
+				name="commandify-input-name"
             />
             <span className="commandify-search-time" aria-live="polite">
                 {formatTime(searchTime)}

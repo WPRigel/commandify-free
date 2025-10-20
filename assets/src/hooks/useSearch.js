@@ -9,12 +9,23 @@ function searchCommands(commands, query) {
     const searchQuery = query.toLowerCase().trim();
     const searchWords = searchQuery.split(/\s+/);
 
+    // Special handling: if query is exactly "go to" or "navigate", only show navigation commands
+    const isNavigateQuery = searchQuery === 'go to' || searchQuery === 'navigate';
+
     const scored = commands.map(cmd => {
         let score = 0;
         const title = (cmd.title || '').toLowerCase();
         const description = (cmd.description || '').toLowerCase();
         const keywords = Array.isArray(cmd.keywords) ? cmd.keywords.map(k => k.toLowerCase()) : [];
         const category = (cmd.category || '').toLowerCase();
+
+        // Filter for navigate-only queries
+        if (isNavigateQuery) {
+            if (category !== 'navigation') {
+                return { cmd, score: 0 };
+            }
+            score += 2000; // Very high priority for navigation category
+        }
 
         // 1. Exact match in title (highest priority)
         if (title === searchQuery) {
@@ -81,10 +92,10 @@ function searchCommands(commands, query) {
         .map(item => item.cmd);
 }
 
-function useSearch(query, commands) {
+function useSearch(query, commands, debounceDelay = 150) {
     const [results, setResults] = useState(commands);
     const [searchTime, setSearchTime] = useState(0);
-    const debouncedQuery = useDebounce(query, 150);
+    const debouncedQuery = useDebounce(query, debounceDelay);
 
     const sortedCommands = useMemo(() => {
         if (!Array.isArray(commands)) {

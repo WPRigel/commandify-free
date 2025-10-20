@@ -27,33 +27,34 @@ define('COMMANDIFY_URL', plugin_dir_url(__FILE__));
 require_once COMMANDIFY_PATH . 'vendor/autoload.php';
 
 /**
- * Initialize plugin
+ * Initialize plugin - early
  */
-function init() {
-    // Load text domain
-    load_plugin_textdomain('commandify', false, dirname(plugin_basename(__FILE__)) . '/languages');
-
+function early_init() {
     // Initialize core classes
     Registry::get_instance();
     RestApi::init();
     Assets::init();
     Cache::init_hooks();
-
-    // Register core commands
-    add_action('commandify_register_commands', __NAMESPACE__ . '\\register_core_commands', 10);
+    Settings::get_instance();
 }
-add_action('plugins_loaded', __NAMESPACE__ . '\\init', 1);
+add_action('plugins_loaded', __NAMESPACE__ . '\\early_init', 1);
 
 /**
- * Register core WordPress commands
+ * Initialize plugin - after init for translations
  */
-function register_core_commands() {
+function init() {
+    // Load text domain
+    load_plugin_textdomain('commandify', false, dirname(plugin_basename(__FILE__)) . '/languages');
+
+    // Load core command files (they register hooks)
     require_once COMMANDIFY_PATH . 'includes/core-commands/navigation-commands.php';
     require_once COMMANDIFY_PATH . 'includes/core-commands/action-commands.php';
     require_once COMMANDIFY_PATH . 'includes/core-commands/search-commands.php';
     require_once COMMANDIFY_PATH . 'includes/core-commands/installation-commands.php';
     require_once COMMANDIFY_PATH . 'includes/core-commands/plugin-theme-commands.php';
+    require_once COMMANDIFY_PATH . 'includes/core-commands/user-commands.php';
 }
+add_action('init', __NAMESPACE__ . '\\init', 5);
 
 /**
  * Activation hook

@@ -48,6 +48,28 @@ class RestApi {
                 ]
             ]
         ]);
+
+        // GET user preferences
+        register_rest_route(self::$namespace, '/preferences', [
+            'methods' => 'GET',
+            'callback' => [__CLASS__, 'get_preferences'],
+            'permission_callback' => function() {
+                return is_user_logged_in();
+            }
+        ]);
+
+        // POST update preferences
+        register_rest_route(self::$namespace, '/preferences', [
+            'methods' => 'POST',
+            'callback' => [__CLASS__, 'update_preferences'],
+            'permission_callback' => [__CLASS__, 'verify_nonce'],
+            'args' => [
+                'preferences' => [
+                    'required' => true,
+                    'type' => 'object'
+                ]
+            ]
+        ]);
     }
 
     public static function get_commands($request) {
@@ -632,6 +654,35 @@ class RestApi {
         }
 
         return false;
+    }
+
+    public static function get_preferences($request) {
+        $preferences = Settings::get_effective_preferences();
+
+        return rest_ensure_response([
+            'success' => true,
+            'data' => $preferences
+        ]);
+    }
+
+    public static function update_preferences($request) {
+        $preferences = $request->get_param('preferences');
+
+        if (!is_array($preferences)) {
+            return new \WP_Error('invalid_preferences', 'Preferences must be an object', ['status' => 400]);
+        }
+
+        $result = Settings::update_user_preferences($preferences);
+
+        if ($result) {
+            return rest_ensure_response([
+                'success' => true,
+                'message' => __('Preferences updated successfully', 'commandify'),
+                'data' => Settings::get_effective_preferences()
+            ]);
+        }
+
+        return new \WP_Error('update_failed', 'Failed to update preferences', ['status' => 500]);
     }
 }
 

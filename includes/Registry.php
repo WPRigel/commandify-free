@@ -16,7 +16,17 @@ class Registry {
     }
 
     private function __construct() {
-        add_action('init', [$this, 'load_commands'], 999);
+        // Load commands after command files are included and admin_menu is ready
+        add_action('admin_menu', [$this, 'load_commands'], 9999);
+        // Also load on init for non-admin contexts (REST API)
+        add_action('init', [$this, 'maybe_load_commands_early'], 999);
+    }
+
+    public function maybe_load_commands_early() {
+        // Only load commands here if not in admin (for REST API requests)
+        if (!is_admin()) {
+            $this->load_commands();
+        }
     }
 
     public function load_commands() {
@@ -53,6 +63,11 @@ class Registry {
     }
 
     public function get_commands() {
+        // Ensure commands are loaded if not already (for REST API context)
+        if (empty($this->commands)) {
+            $this->load_commands();
+        }
+
         $user_commands = [];
 
         foreach ($this->commands as $command) {

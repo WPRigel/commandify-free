@@ -43,12 +43,16 @@ class Assets {
             );
         }
 
+        // Get user preferences
+        $preferences = Settings::get_effective_preferences();
+
         // Localize script
         wp_localize_script('commandify', 'commandifyData', [
             'nonce' => wp_create_nonce('wp_rest'),
             'apiUrl' => rest_url('commandify/v1'),
             'userId' => get_current_user_id(),
-            'isRTL' => is_rtl()
+            'isRTL' => is_rtl(),
+            'preferences' => $preferences
         ]);
     }
 
