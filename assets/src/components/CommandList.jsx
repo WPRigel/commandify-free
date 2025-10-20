@@ -4,8 +4,9 @@ import CommandItem from './CommandItem';
 
 function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId }) {
     const containerRef = useRef(null);
+    const previousIndexRef = useRef(selectedIndex);
 
-    // Scroll selected item into view instantly
+    // Scroll selected item into view instantly with proper alignment
     useEffect(() => {
         if (containerRef.current && selectedIndex >= 0) {
             const container = containerRef.current;
@@ -14,16 +15,19 @@ function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isEx
             if (selectedElement) {
                 const containerRect = container.getBoundingClientRect();
                 const itemRect = selectedElement.getBoundingClientRect();
+                const isScrollingDown = selectedIndex > previousIndexRef.current;
 
-                // Check if item is above the visible area
+                // Check if item is above the visible area (scrolling up)
                 if (itemRect.top < containerRect.top) {
-                    selectedElement.scrollIntoView({ behavior: 'instant', block: 'start' });
+                    selectedElement.scrollIntoView({ behavior: 'instant', block: 'nearest' });
                 }
-                // Check if item is below the visible area
+                // Check if item is below the visible area (scrolling down)
                 else if (itemRect.bottom > containerRect.bottom) {
-                    selectedElement.scrollIntoView({ behavior: 'instant', block: 'end' });
+                    selectedElement.scrollIntoView({ behavior: 'instant', block: 'nearest' });
                 }
             }
+
+            previousIndexRef.current = selectedIndex;
         }
     }, [selectedIndex]);
     if (loading) {

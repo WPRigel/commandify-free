@@ -1,6 +1,16 @@
 import { useEffect, useRef } from '@wordpress/element';
 
-function SearchInput({ value, onChange, placeholder, disabled }) {
+function formatTime(ms) {
+    if (typeof ms !== 'number' || !isFinite(ms) || ms < 0) {
+        return '';
+    }
+
+    // Always show milliseconds
+    const decimals = ms < 10 ? 2 : ms < 100 ? 1 : 0;
+    return `${ms.toFixed(decimals)}ms`;
+}
+
+function SearchInput({ value, onChange, placeholder, disabled, searchTime }) {
     const inputRef = useRef(null);
 
     useEffect(() => {
@@ -25,6 +35,9 @@ function SearchInput({ value, onChange, placeholder, disabled }) {
                 aria-expanded={true}
                 disabled={disabled}
             />
+            <span className="commandify-search-time" aria-live="polite">
+                {formatTime(searchTime)}
+            </span>
         </div>
     );
 }

@@ -18,8 +18,9 @@ function CommandPalette({ isOpen, onClose }) {
     const [searchResults, setSearchResults] = useState([]);
     const [searchLoading, setSearchLoading] = useState(false);
     const [navigationStack, setNavigationStack] = useState([]);
+    const [mouseHoverEnabled, setMouseHoverEnabled] = useState(true);
     const { commands, loading } = useCommands();
-    const { results, searching } = useSearch(query, commands);
+    const { results, searching, searchTime } = useSearch(query, commands);
     const { toasts, success, error, removeToast } = useToast();
     const overlayRef = useRef(null);
 
@@ -52,6 +53,7 @@ function CommandPalette({ isOpen, onClose }) {
                 }
             } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
+                setMouseHoverEnabled(false);
                 setSelectedIndex(prev => {
                     const nextIndex = prev + 1;
                     // Loop to first item if at the end
@@ -59,6 +61,7 @@ function CommandPalette({ isOpen, onClose }) {
                 });
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
+                setMouseHoverEnabled(false);
                 setSelectedIndex(prev => {
                     const prevIndex = prev - 1;
                     // Loop to last item if at the beginning
@@ -277,6 +280,18 @@ function CommandPalette({ isOpen, onClose }) {
         }
     };
 
+    const handleHover = (index) => {
+        if (mouseHoverEnabled) {
+            setSelectedIndex(index);
+        }
+    };
+
+    const handleMouseMove = () => {
+        if (!mouseHoverEnabled) {
+            setMouseHoverEnabled(true);
+        }
+    };
+
     return (
         <>
             {isOpen && (
@@ -285,7 +300,7 @@ function CommandPalette({ isOpen, onClose }) {
                     ref={overlayRef}
                     onClick={handleOverlayClick}
                 >
-                    <div className="commandify-palette">
+                    <div className="commandify-palette" onMouseMove={handleMouseMove}>
                         {searchMode && (
                             <div className="commandify-breadcrumb">
                                 <button onClick={handleBackFromSearch} className="commandify-back-button">
@@ -299,12 +314,13 @@ function CommandPalette({ isOpen, onClose }) {
                             onChange={setQuery}
                             placeholder={searchMode ? searchMode.placeholder : __('Type a command or search...', 'commandify')}
                             disabled={isExecuting}
+                            searchTime={!searchMode ? searchTime : 0}
                         />
                         <CommandList
                             commands={searchMode ? searchResults : results}
                             selectedIndex={selectedIndex}
                             onSelect={handleExecute}
-                            onHover={setSelectedIndex}
+                            onHover={handleHover}
                             loading={searchMode ? searchLoading : (loading || searching)}
                             isExecuting={isExecuting}
                             executingCommandId={executingCommandId}
