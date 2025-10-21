@@ -1,6 +1,8 @@
 <?php
 namespace WpRigel\Commandify;
 
+use Composer\Installers\ElggInstaller;
+
 defined('ABSPATH') || exit;
 
 class Registry {
@@ -16,27 +18,28 @@ class Registry {
     }
 
     private function __construct() {
-        // Load commands after command files are included and admin_menu is ready
-        add_action('admin_menu', [$this, 'load_commands'], 9999);
-        // Also load on init for non-admin contexts (REST API)
-        add_action('init', [$this, 'maybe_load_commands_early'], 999);
-    }
-
-    public function maybe_load_commands_early() {
-        // Only load commands here if not in admin (for REST API requests)
-        if (!is_admin()) {
-            $this->load_commands();
-        }
+        // Load commands on init at priority 10 (after all command files have registered their hooks on plugins_loaded)
+        add_action('init', [$this, 'load_commands'], 10);
     }
 
     public function load_commands() {
-        // Don't use cache - commands may contain closures which can't be serialized
-        // Always register commands on each request
+        // Don't run if already loaded
+        if (!empty($this->commands)) {
+            return;
+        }
+
+        // Fire the action for all command sources to register
         do_action('commandify_register_commands');
     }
 
     public function register_command($command) {
         $validation = $this->validate_command($command);
+
+		// error_log('-------------------------' );
+		// error_log('Command id: ' . print_r($command, true));
+		// error_log('Command id: ' . print_r($command['id'], true));
+		// // error_log('Command id: ' . print_r($command['capability'], true));
+		// error_log('-------------------------' );
 
         if (is_wp_error($validation)) {
             return $validation;
@@ -71,22 +74,24 @@ class Registry {
         $user_commands = [];
 
         foreach ($this->commands as $command) {
-            // Check capability
-            $capability = $command['capability'];
-            if (is_array($capability)) {
-                $has_cap = false;
-                foreach ($capability as $cap) {
-                    if (current_user_can($cap)) {
-                        $has_cap = true;
-                        break;
+            // Check capability - skip in non-web contexts (CLI/REST without user)
+            if (is_user_logged_in() || is_admin()) {
+                $capability = $command['capability'];
+                if (is_array($capability)) {
+                    $has_cap = false;
+                    foreach ($capability as $cap) {
+                        if (current_user_can($cap)) {
+                            $has_cap = true;
+                            break;
+                        }
                     }
-                }
-                if (!$has_cap) {
-                    continue;
-                }
-            } else {
-                if (!current_user_can($capability)) {
-                    continue;
+                    if (!$has_cap) {
+                        continue;
+                    }
+                } else {
+                    if (!current_user_can($capability)) {
+                        continue;
+                    }
                 }
             }
 
@@ -124,7 +129,7 @@ class Registry {
 
         // Validate ID format
         if (!preg_match('/^[a-z0-9-]+$/', $command['id'])) {
-            return new \WP_Error('invalid_id', 'Command ID must be lowercase alphanumeric with hyphens');
+            return new \WP_Error('invalid_id', 'Command ID must be lowercase alphanumeric with hyphens only.');
         }
 
         // Check for duplicate ID

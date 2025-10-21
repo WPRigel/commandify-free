@@ -3,75 +3,115 @@ namespace WpRigel\Commandify;
 
 defined('ABSPATH') || exit;
 
-// Search Posts
-commandify_register_command([
-    'id' => 'search-posts',
-    'title' => __('Search Posts', 'commandify'),
-    'description' => __('Find posts by title or content', 'commandify'),
-    'type' => 'search',
-    'callback' => 'WpRigel\Commandify\search_posts_callback',
-    'category' => 'content',
-    'icon' => 'dashicons-admin-post',
-    'keywords' => ['search', 'posts', 'find', 'articles'],
-    'capability' => 'edit_posts',
-    'priority' => 70,
-    'placeholder' => __('Search posts...', 'commandify'),
-    'min_chars' => 2
-]);
+/**
+ * Register search commands for all post types and other content
+ * Hooks into commandify_register_commands at priority 10 (before navigation at 20)
+ */
+add_action('commandify_register_commands', function() {
+    // Register search commands for all public post types dynamically
+    $post_types = get_post_types(['show_ui' => true, 'show_in_menu' => true], 'objects');
 
-// Search Pages
-commandify_register_command([
-    'id' => 'search-pages',
-    'title' => __('Search Pages', 'commandify'),
-    'description' => __('Find pages by title or content', 'commandify'),
-    'type' => 'search',
-    'callback' => 'WpRigel\Commandify\search_pages_callback',
-    'category' => 'content',
-    'icon' => 'dashicons-admin-page',
-    'keywords' => ['search', 'pages', 'find'],
-    'capability' => 'edit_pages',
-    'priority' => 65,
-    'placeholder' => __('Search pages...', 'commandify'),
-    'min_chars' => 2
-]);
+    foreach ($post_types as $post_type) {
+        // Skip attachments as we handle them separately
+        if ($post_type->name === 'attachment') {
+            continue;
+        }
 
-// Search Users
-commandify_register_command([
-    'id' => 'search-users',
-    'title' => __('Search Users', 'commandify'),
-    'description' => __('Find users by name or email', 'commandify'),
-    'type' => 'search',
-    'callback' => 'WpRigel\Commandify\search_users_callback',
-    'category' => 'users',
-    'icon' => 'dashicons-admin-users',
-    'keywords' => ['search', 'users', 'find', 'people'],
-    'capability' => 'list_users',
-    'priority' => 60,
-    'placeholder' => __('Search users...', 'commandify'),
-    'min_chars' => 2
-]);
+        // Get post type labels
+        $label = $post_type->labels->name;
+        $singular = $post_type->labels->singular_name;
 
-// Search Media
-commandify_register_command([
-    'id' => 'search-media',
-    'title' => __('Search Media', 'commandify'),
-    'description' => __('Find media files by name', 'commandify'),
-    'type' => 'search',
-    'callback' => 'WpRigel\Commandify\search_media_callback',
-    'category' => 'content',
-    'icon' => 'dashicons-admin-media',
-    'keywords' => ['search', 'media', 'find', 'images', 'files'],
-    'capability' => 'upload_files',
-    'priority' => 55,
-    'placeholder' => __('Search media...', 'commandify'),
-    'min_chars' => 2
-]);
+        // Determine icon
+        $icon = 'dashicons-admin-post';
+        if (isset($post_type->menu_icon) && !empty($post_type->menu_icon)) {
+            $icon = $post_type->menu_icon;
+        } elseif ($post_type->name === 'post') {
+            $icon = 'dashicons-admin-post';
+        } elseif ($post_type->name === 'page') {
+            $icon = 'dashicons-admin-page';
+        }
 
-// Callback functions
-function search_posts_callback($query, $context) {
+        // Determine capability
+        $capability = $post_type->cap->edit_posts ?? 'edit_posts';
+
+        // Build keywords
+        $keywords = ['search', 'find'];
+        $keywords[] = strtolower($label);
+        $keywords[] = strtolower($singular);
+        if ($post_type->name === 'post') {
+            $keywords[] = 'articles';
+            $keywords[] = 'blog';
+        }
+
+        // Determine priority
+        $priority = 50;
+        if ($post_type->name === 'post') {
+            $priority = 70;
+        } elseif ($post_type->name === 'page') {
+            $priority = 65;
+        }
+
+        commandify_register_command([
+            'id' => 'search-' . $post_type->name,
+            'title' => sprintf(__('Search %s', 'commandify'), $label),
+            'description' => sprintf(__('Find %s by title or content', 'commandify'), strtolower($label)),
+            'type' => 'search',
+            'callback' => function($query, $context) use ($post_type) {
+                return search_post_type_callback($query, $context, $post_type->name);
+            },
+            'category' => 'content',
+            'icon' => $icon,
+            'keywords' => $keywords,
+            'capability' => $capability,
+            'priority' => $priority,
+            'placeholder' => sprintf(__('Search %s...', 'commandify'), strtolower($label)),
+            'min_chars' => 2
+        ]);
+    }
+
+    // Search Users
+    commandify_register_command([
+        'id' => 'search-users',
+        'title' => __('Search Users', 'commandify'),
+        'description' => __('Find users by name or email', 'commandify'),
+        'type' => 'search',
+        'callback' => 'WpRigel\Commandify\search_users_callback',
+        'category' => 'users',
+        'icon' => 'dashicons-admin-users',
+        'keywords' => ['search', 'users', 'find', 'people'],
+        'capability' => 'list_users',
+        'priority' => 60,
+        'placeholder' => __('Search users...', 'commandify'),
+        'min_chars' => 2
+    ]);
+
+    // Search Media
+    commandify_register_command([
+        'id' => 'search-media',
+        'title' => __('Search Media', 'commandify'),
+        'description' => __('Find media files by name', 'commandify'),
+        'type' => 'search',
+        'callback' => 'WpRigel\Commandify\search_media_callback',
+        'category' => 'content',
+        'icon' => 'dashicons-admin-media',
+        'keywords' => ['search', 'media', 'find', 'images', 'files'],
+        'capability' => 'upload_files',
+        'priority' => 55,
+        'placeholder' => __('Search media...', 'commandify'),
+        'min_chars' => 2
+    ]);
+}, 10);
+
+// Unified callback function for all post types
+function search_post_type_callback($query, $context, $post_type_name) {
+    $post_type_obj = get_post_type_object($post_type_name);
+    if (!$post_type_obj) {
+        return [];
+    }
+
     $args = [
         's' => sanitize_text_field($query),
-        'post_type' => 'post',
+        'post_type' => $post_type_name,
         'post_status' => 'any',
         'posts_per_page' => 10,
         'orderby' => 'relevance'
@@ -80,100 +120,65 @@ function search_posts_callback($query, $context) {
     $posts = get_posts($args);
     $results = [];
 
+    // Get icon
+    $icon = 'dashicons-admin-post';
+    if (isset($post_type_obj->menu_icon) && !empty($post_type_obj->menu_icon)) {
+        $icon = $post_type_obj->menu_icon;
+    } elseif ($post_type_name === 'page') {
+        $icon = 'dashicons-admin-page';
+    }
+
     foreach ($posts as $post) {
         $status_text = ucfirst($post->post_status);
         $date_text = get_the_date('M j, Y', $post);
 
-        $results[] = [
-            'id' => 'post-' . $post->ID,
-            'title' => $post->post_title ?: __('(No title)', 'commandify'),
-            'description' => sprintf(__('%s • %s • %s', 'commandify'), $status_text, $date_text, get_the_author_meta('display_name', $post->post_author)),
-            'type' => 'submenu',
-            'icon' => 'dashicons-admin-post',
-            'category' => 'posts',
-            'actions' => [
-                [
-                    'id' => 'edit-post-' . $post->ID,
-                    'title' => __('Edit', 'commandify'),
-                    'type' => 'navigation',
-                    'callback' => get_edit_post_link($post->ID, 'raw'),
-                    'icon' => 'dashicons-edit'
-                ],
-                [
-                    'id' => 'view-post-' . $post->ID,
-                    'title' => __('View', 'commandify'),
-                    'type' => 'navigation',
-                    'callback' => get_permalink($post->ID),
-                    'icon' => 'dashicons-visibility'
-                ],
-                [
-                    'id' => 'trash-post-' . $post->ID,
-                    'title' => $post->post_status === 'trash' ? __('Delete Permanently', 'commandify') : __('Move to Trash', 'commandify'),
-                    'type' => 'action',
-                    'icon' => 'dashicons-trash',
-                    'has_dynamic_callback' => true,
-                    'confirm' => $post->post_status === 'trash' ? [
-                        'message' => __('Permanently delete this post?', 'commandify'),
-                        'destructive' => true
-                    ] : false
-                ]
+        $description_parts = [$status_text, $date_text];
+        if ($post_type_name === 'post') {
+            $description_parts[] = get_the_author_meta('display_name', $post->post_author);
+        }
+
+        $actions = [
+            [
+                'id' => 'edit-' . $post_type_name . '-' . $post->ID,
+                'title' => __('Edit', 'commandify'),
+                'type' => 'navigation',
+                'callback' => get_edit_post_link($post->ID, 'raw'),
+                'icon' => 'dashicons-edit'
             ]
         ];
-    }
 
-    return $results;
-}
+        // Add view action if post type is publicly viewable
+        if ($post_type_obj->public && get_permalink($post->ID)) {
+            $actions[] = [
+                'id' => 'view-' . $post_type_name . '-' . $post->ID,
+                'title' => __('View', 'commandify'),
+                'type' => 'navigation',
+                'callback' => get_permalink($post->ID),
+                'icon' => 'dashicons-visibility'
+            ];
+        }
 
-function search_pages_callback($query, $context) {
-    $args = [
-        's' => sanitize_text_field($query),
-        'post_type' => 'page',
-        'post_status' => 'any',
-        'posts_per_page' => 10,
-        'orderby' => 'relevance'
-    ];
-
-    $pages = get_posts($args);
-    $results = [];
-
-    foreach ($pages as $page) {
-        $status_text = ucfirst($page->post_status);
-        $date_text = get_the_date('M j, Y', $page);
+        // Add trash/delete action
+        $actions[] = [
+            'id' => 'trash-' . $post_type_name . '-' . $post->ID,
+            'title' => $post->post_status === 'trash' ? __('Delete Permanently', 'commandify') : __('Move to Trash', 'commandify'),
+            'type' => 'action',
+            'icon' => 'dashicons-trash',
+            'has_dynamic_callback' => true,
+            'confirm' => $post->post_status === 'trash' ? [
+                'message' => sprintf(__('Permanently delete this %s?', 'commandify'), strtolower($post_type_obj->labels->singular_name)),
+                'destructive' => true
+            ] : false
+        ];
 
         $results[] = [
-            'id' => 'page-' . $page->ID,
-            'title' => $page->post_title ?: __('(No title)', 'commandify'),
-            'description' => sprintf(__('%s • %s', 'commandify'), $status_text, $date_text),
+            'id' => $post_type_name . '-' . $post->ID,
+            'title' => $post->post_title ?: __('(No title)', 'commandify'),
+            'description' => implode(' • ', $description_parts),
             'type' => 'submenu',
-            'icon' => 'dashicons-admin-page',
-            'category' => 'pages',
-            'actions' => [
-                [
-                    'id' => 'edit-page-' . $page->ID,
-                    'title' => __('Edit', 'commandify'),
-                    'type' => 'navigation',
-                    'callback' => get_edit_post_link($page->ID, 'raw'),
-                    'icon' => 'dashicons-edit'
-                ],
-                [
-                    'id' => 'view-page-' . $page->ID,
-                    'title' => __('View', 'commandify'),
-                    'type' => 'navigation',
-                    'callback' => get_permalink($page->ID),
-                    'icon' => 'dashicons-visibility'
-                ],
-                [
-                    'id' => 'trash-page-' . $page->ID,
-                    'title' => $page->post_status === 'trash' ? __('Delete Permanently', 'commandify') : __('Move to Trash', 'commandify'),
-                    'type' => 'action',
-                    'icon' => 'dashicons-trash',
-                    'has_dynamic_callback' => true,
-                    'confirm' => $page->post_status === 'trash' ? [
-                        'message' => __('Permanently delete this page?', 'commandify'),
-                        'destructive' => true
-                    ] : false
-                ]
-            ]
+            'icon' => $icon,
+            'category' => $post_type_name,
+            'actions' => $actions
         ];
     }
 

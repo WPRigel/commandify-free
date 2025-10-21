@@ -3,11 +3,11 @@ import useDebounce from './useDebounce';
 
 /**
  * Custom lightweight search algorithm
- * Scores commands based on multiple match types for fast performance
+ * Only matches in title and keywords for accurate results
  */
 function searchCommands(commands, query) {
     const searchQuery = query.toLowerCase().trim();
-    const searchWords = searchQuery.split(/\s+/);
+    const searchWords = searchQuery.split(/\s+/).filter(w => w.length > 0);
 
     // Special handling: if query is exactly "go to" or "navigate", only show navigation commands
     const isNavigateQuery = searchQuery === 'go to' || searchQuery === 'navigate';
@@ -15,7 +15,6 @@ function searchCommands(commands, query) {
     const scored = commands.map(cmd => {
         let score = 0;
         const title = (cmd.title || '').toLowerCase();
-        const description = (cmd.description || '').toLowerCase();
         const keywords = Array.isArray(cmd.keywords) ? cmd.keywords.map(k => k.toLowerCase()) : [];
         const category = (cmd.category || '').toLowerCase();
 
@@ -27,6 +26,9 @@ function searchCommands(commands, query) {
             score += 2000; // Very high priority for navigation category
         }
 
+        // Split title into words (by space, dash, arrow)
+        const titleWords = title.split(/[\s\-→]+/).filter(w => w.length > 0);
+
         // 1. Exact match in title (highest priority)
         if (title === searchQuery) {
             score += 1000;
@@ -34,49 +36,78 @@ function searchCommands(commands, query) {
 
         // 2. Title starts with query (very high priority)
         if (title.startsWith(searchQuery)) {
-            score += 500;
+            score += 800;
         }
 
-        // 3. Word boundary match in title (high priority)
-        const titleWords = title.split(/\s+/);
-        searchWords.forEach(word => {
-            if (titleWords.some(tw => tw.startsWith(word))) {
-                score += 200;
+        // 3. All search words must match in title or keywords
+        // This is the key change - check if ALL words in the query exist
+        const allWordsMatch = searchWords.every(searchWord => {
+            // Check if word exists in title words (starts with or exact match)
+            const inTitle = titleWords.some(tw =>
+                tw === searchWord || tw.startsWith(searchWord) || title.includes(searchWord)
+            );
+
+            // Check if word exists in keywords
+            const inKeywords = keywords.some(k =>
+                k === searchWord || k.startsWith(searchWord) || k.includes(searchWord)
+            );
+
+            return inTitle || inKeywords;
+        });
+
+        // If not all words match, return 0 score (exclude this result)
+        if (!allWordsMatch && !isNavigateQuery) {
+            return { cmd, score: 0 };
+        }
+
+        // 4. Word boundary matches in title (high priority)
+        // Count how many search words are found at word boundaries
+        let wordBoundaryMatches = 0;
+        searchWords.forEach(searchWord => {
+            if (titleWords.some(tw => tw.startsWith(searchWord))) {
+                wordBoundaryMatches++;
+                score += 300;
             }
         });
 
-        // 4. Title contains query (medium-high priority)
+        // 5. Exact word match in title (high priority)
+        searchWords.forEach(searchWord => {
+            if (titleWords.some(tw => tw === searchWord)) {
+                score += 250;
+            }
+        });
+
+        // 6. Title contains full query phrase (medium-high priority)
         if (title.includes(searchQuery)) {
-            score += 100;
+            score += 150;
         }
 
-        // 5. Keyword exact match (medium priority)
+        // 7. Keyword exact match (medium priority)
         if (keywords.some(k => k === searchQuery)) {
+            score += 120;
+        }
+
+        // 8. Keyword starts with query (medium priority)
+        if (keywords.some(k => k.startsWith(searchQuery))) {
             score += 80;
         }
 
-        // 6. Keyword contains query (medium priority)
-        if (keywords.some(k => k.includes(searchQuery))) {
-            score += 50;
-        }
-
-        // 7. Category match (medium priority)
-        if (category.includes(searchQuery)) {
-            score += 40;
-        }
-
-        // 8. Description contains query (lower priority)
-        if (description.includes(searchQuery)) {
-            score += 30;
-        }
-
-        // 9. Multi-word matching in description
-        const descWords = description.split(/\s+/);
-        searchWords.forEach(word => {
-            if (descWords.some(dw => dw.includes(word))) {
-                score += 10;
+        // 9. Keyword contains query words (lower medium priority)
+        searchWords.forEach(searchWord => {
+            if (keywords.some(k => k.includes(searchWord))) {
+                score += 30;
             }
         });
+
+        // 10. Category match (medium priority)
+        if (category === searchQuery) {
+            score += 60;
+        }
+
+        // 11. Bonus for matching more words
+        if (wordBoundaryMatches === searchWords.length) {
+            score += 100; // All words matched at boundaries
+        }
 
         // Boost score by priority if set
         const priorityBoost = typeof cmd.priority === 'number' ? cmd.priority * 5 : 0;

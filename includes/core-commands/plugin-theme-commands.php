@@ -3,53 +3,59 @@ namespace WpRigel\Commandify;
 
 defined('ABSPATH') || exit;
 
-// Activate Plugins - Show all inactive plugins
-commandify_register_command([
-    'id' => 'activate-plugins',
-    'title' => __('Activate Plugins', 'commandify'),
-    'description' => __('View and activate inactive plugins', 'commandify'),
-    'type' => 'search',
-    'callback' => __NAMESPACE__ . '\\get_inactive_plugins_callback',
-    'category' => 'plugins',
-    'icon' => 'dashicons-admin-plugins',
-    'placeholder' => __('Search inactive plugins...', 'commandify'),
-    'min_chars' => 0,
-    'capability' => 'activate_plugins',
-    'keywords' => ['activate', 'enable', 'plugin'],
-    'priority' => 40
-]);
+/**
+ * Register plugin and theme commands
+ * Hooks into commandify_register_commands at priority 35 (before installation at 50)
+ */
+add_action('commandify_register_commands', function() {
+    // Activate Plugins - Show all inactive plugins
+    commandify_register_command([
+        'id' => 'activate-plugins',
+        'title' => __('Activate Plugins', 'commandify'),
+        'description' => __('View and activate inactive plugins', 'commandify'),
+        'type' => 'search',
+        'callback' => __NAMESPACE__ . '\\get_inactive_plugins_callback',
+        'category' => 'plugins',
+        'icon' => 'dashicons-admin-plugins',
+        'placeholder' => __('Search inactive plugins...', 'commandify'),
+        'min_chars' => 0,
+        'capability' => 'activate_plugins',
+        'keywords' => ['activate', 'enable', 'plugin'],
+        'priority' => 40
+    ]);
 
-// Deactivate Plugins - Show all active plugins
-commandify_register_command([
-    'id' => 'deactivate-plugins',
-    'title' => __('Deactivate Plugins', 'commandify'),
-    'description' => __('View and deactivate active plugins', 'commandify'),
-    'type' => 'search',
-    'callback' => __NAMESPACE__ . '\\get_active_plugins_callback',
-    'category' => 'plugins',
-    'icon' => 'dashicons-admin-plugins',
-    'placeholder' => __('Search active plugins...', 'commandify'),
-    'min_chars' => 0,
-    'capability' => 'activate_plugins',
-    'keywords' => ['deactivate', 'disable', 'plugin'],
-    'priority' => 35
-]);
+    // Deactivate Plugins - Show all active plugins
+    commandify_register_command([
+        'id' => 'deactivate-plugins',
+        'title' => __('Deactivate Plugins', 'commandify'),
+        'description' => __('View and deactivate active plugins', 'commandify'),
+        'type' => 'search',
+        'callback' => __NAMESPACE__ . '\\get_active_plugins_callback',
+        'category' => 'plugins',
+        'icon' => 'dashicons-admin-plugins',
+        'placeholder' => __('Search active plugins...', 'commandify'),
+        'min_chars' => 0,
+        'capability' => 'activate_plugins',
+        'keywords' => ['deactivate', 'disable', 'plugin'],
+        'priority' => 35
+    ]);
 
-// Switch Theme - Show all available themes
-commandify_register_command([
-    'id' => 'switch-theme',
-    'title' => __('Switch Theme', 'commandify'),
-    'description' => __('Browse and activate themes', 'commandify'),
-    'type' => 'search',
-    'callback' => __NAMESPACE__ . '\\get_available_themes_callback',
-    'category' => 'themes',
-    'icon' => 'dashicons-admin-appearance',
-    'placeholder' => __('Search themes...', 'commandify'),
-    'min_chars' => 0,
-    'capability' => 'switch_themes',
-    'keywords' => ['switch', 'change', 'theme', 'appearance'],
-    'priority' => 30
-]);
+    // Switch Theme - Show all available themes
+    commandify_register_command([
+        'id' => 'switch-theme',
+        'title' => __('Switch Theme', 'commandify'),
+        'description' => __('Browse and activate themes', 'commandify'),
+        'type' => 'search',
+        'callback' => __NAMESPACE__ . '\\get_available_themes_callback',
+        'category' => 'themes',
+        'icon' => 'dashicons-admin-appearance',
+        'placeholder' => __('Search themes...', 'commandify'),
+        'min_chars' => 0,
+        'capability' => 'switch_themes',
+        'keywords' => ['switch', 'change', 'theme', 'appearance'],
+        'priority' => 30
+    ]);
+});
 
 /**
  * Get inactive plugins

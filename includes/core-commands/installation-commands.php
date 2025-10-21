@@ -3,37 +3,43 @@ namespace WpRigel\Commandify;
 
 defined('ABSPATH') || exit;
 
-// Install Plugin
-commandify_register_command([
-    'id' => 'install-plugin',
-    'title' => __('Install Plugin', 'commandify'),
-    'description' => __('Search and install plugins from WordPress.org', 'commandify'),
-    'type' => 'search',
-    'callback' => 'WpRigel\Commandify\search_plugins_callback',
-    'category' => 'plugins',
-    'icon' => 'dashicons-admin-plugins',
-    'keywords' => ['install', 'plugin', 'add', 'download'],
-    'capability' => 'install_plugins',
-    'priority' => 50,
-    'placeholder' => __('Search WordPress.org plugins...', 'commandify'),
-    'min_chars' => 3
-]);
+/**
+ * Register installation commands
+ * Hooks into commandify_register_commands at priority 50 (after other commands)
+ */
+add_action('commandify_register_commands', function() {
+    // Install Plugin
+    commandify_register_command([
+        'id' => 'install-plugin',
+        'title' => __('Install Plugin', 'commandify'),
+        'description' => __('Search and install plugins from WordPress.org', 'commandify'),
+        'type' => 'search',
+        'callback' => 'WpRigel\Commandify\search_plugins_callback',
+        'category' => 'plugins',
+        'icon' => 'dashicons-admin-plugins',
+        'keywords' => ['install', 'plugin', 'add', 'download'],
+        'capability' => 'install_plugins',
+        'priority' => 50,
+        'placeholder' => __('Search WordPress.org plugins...', 'commandify'),
+        'min_chars' => 3
+    ]);
 
-// Install Theme
-commandify_register_command([
-    'id' => 'install-theme',
-    'title' => __('Install Theme', 'commandify'),
-    'description' => __('Search and install themes from WordPress.org', 'commandify'),
-    'type' => 'search',
-    'callback' => 'WpRigel\Commandify\search_themes_callback',
-    'category' => 'themes',
-    'icon' => 'dashicons-admin-appearance',
-    'keywords' => ['install', 'theme', 'add', 'download'],
-    'capability' => 'install_themes',
-    'priority' => 45,
-    'placeholder' => __('Search WordPress.org themes...', 'commandify'),
-    'min_chars' => 3
-]);
+    // Install Theme
+    commandify_register_command([
+        'id' => 'install-theme',
+        'title' => __('Install Theme', 'commandify'),
+        'description' => __('Search and install themes from WordPress.org', 'commandify'),
+        'type' => 'search',
+        'callback' => 'WpRigel\Commandify\search_themes_callback',
+        'category' => 'themes',
+        'icon' => 'dashicons-admin-appearance',
+        'keywords' => ['install', 'theme', 'add', 'download'],
+        'capability' => 'install_themes',
+        'priority' => 45,
+        'placeholder' => __('Search WordPress.org themes...', 'commandify'),
+        'min_chars' => 3
+    ]);
+});
 
 // Callback functions
 function search_plugins_callback($query, $context) {

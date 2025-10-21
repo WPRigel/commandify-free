@@ -1,10 +1,116 @@
 <?php
 namespace WpRigel\Commandify;
 
+use Composer\Installers\ElggInstaller;
+
 defined('ABSPATH') || exit;
 
 /**
- * Cache the admin menu for use in REST API context
+ * Build a minimal WordPress menu programmatically
+ * Used when the real menu isn't available (no cache, REST/CLI context)
+ */
+function build_minimal_wordpress_menu() {
+    $menu = [];
+    $submenu = [];
+    $post_types = get_post_types(['show_ui' => true], 'objects');
+
+    // Dashboard
+    $menu[2] = ['Dashboard', 'read', 'index.php', 'Dashboard', 'menu-dashboard', 'menu-top menu-icon-dashboard', 'dashicons-dashboard'];
+
+    // Posts
+    if (isset($post_types['post'])) {
+        $menu[5] = ['Posts', 'edit_posts', 'edit.php', 'Posts', 'menu-posts', 'menu-top menu-icon-post', 'dashicons-admin-post'];
+        $submenu['edit.php'] = [
+            ['All Posts', 'edit_posts', 'edit.php'],
+            ['Add New', 'edit_posts', 'post-new.php'],
+            ['Categories', 'manage_categories', 'edit-tags.php?taxonomy=category'],
+            ['Tags', 'manage_categories', 'edit-tags.php?taxonomy=post_tag'],
+        ];
+    }
+
+    // Media
+    $menu[10] = ['Media', 'upload_files', 'upload.php', 'Media', 'menu-media', 'menu-top menu-icon-media', 'dashicons-admin-media'];
+    $submenu['upload.php'] = [
+        ['Library', 'upload_files', 'upload.php'],
+        ['Add New', 'upload_files', 'media-new.php'],
+    ];
+
+    // Pages
+    if (isset($post_types['page'])) {
+        $menu[20] = ['Pages', 'edit_pages', 'edit.php?post_type=page', 'Pages', 'menu-pages', 'menu-top menu-icon-page', 'dashicons-admin-page'];
+        $submenu['edit.php?post_type=page'] = [
+            ['All Pages', 'edit_pages', 'edit.php?post_type=page'],
+            ['Add New', 'edit_pages', 'post-new.php?post_type=page'],
+        ];
+    }
+
+    // Comments
+    $menu[25] = ['Comments', 'edit_posts', 'edit-comments.php', 'Comments', 'menu-comments', 'menu-top menu-icon-comments', 'dashicons-admin-comments'];
+
+    // Custom Post Types
+    $position = 30;
+    foreach ($post_types as $post_type => $post_type_obj) {
+        if (in_array($post_type, ['post', 'page', 'attachment'])) {
+            continue;
+        }
+
+        if (isset($post_type_obj->show_in_menu) && $post_type_obj->show_in_menu === false) {
+            continue;
+        }
+
+        $menu_slug = 'edit.php?post_type=' . $post_type;
+        $menu[$position] = [
+            $post_type_obj->labels->name,
+            $post_type_obj->cap->edit_posts,
+            $menu_slug,
+            $post_type_obj->labels->name,
+            'menu-' . $post_type,
+            'menu-top',
+            $post_type_obj->menu_icon ?: 'dashicons-admin-post'
+        ];
+
+        $submenu[$menu_slug] = [
+            ['All ' . $post_type_obj->labels->name, $post_type_obj->cap->edit_posts, $menu_slug],
+            ['Add New', $post_type_obj->cap->create_posts ?? $post_type_obj->cap->edit_posts, 'post-new.php?post_type=' . $post_type],
+        ];
+
+        $position += 5;
+    }
+
+    // Users
+    $menu[70] = ['Users', 'list_users', 'users.php', 'Users', 'menu-users', 'menu-top menu-icon-users', 'dashicons-admin-users'];
+    $submenu['users.php'] = [
+        ['All Users', 'list_users', 'users.php'],
+        ['Add New', 'create_users', 'user-new.php'],
+        ['Profile', 'read', 'profile.php'],
+    ];
+
+    // Tools
+    $menu[75] = ['Tools', 'edit_posts', 'tools.php', 'Tools', 'menu-tools', 'menu-top menu-icon-tools', 'dashicons-admin-tools'];
+    $submenu['tools.php'] = [
+        ['Available Tools', 'edit_posts', 'tools.php'],
+        ['Import', 'import', 'import.php'],
+        ['Export', 'export', 'export.php'],
+    ];
+
+    // Settings
+    $menu[80] = ['Settings', 'manage_options', 'options-general.php', 'Settings', 'menu-settings', 'menu-top menu-icon-settings', 'dashicons-admin-settings'];
+    $submenu['options-general.php'] = [
+        ['General', 'manage_options', 'options-general.php'],
+        ['Writing', 'manage_options', 'options-writing.php'],
+        ['Reading', 'manage_options', 'options-reading.php'],
+        ['Discussion', 'manage_options', 'options-discussion.php'],
+        ['Media', 'manage_options', 'options-media.php'],
+        ['Permalinks', 'manage_options', 'options-permalink.php'],
+        ['Privacy', 'manage_privacy_options', 'options-privacy.php'],
+    ];
+
+    return ['menu' => $menu, 'submenu' => $submenu];
+}
+
+/**
+ * Store admin menu data for later use in REST API context
+ * This runs on admin_menu at high priority to capture the complete menu
  */
 add_action('admin_menu', function() {
     global $menu, $submenu;
@@ -19,30 +125,65 @@ add_action('admin_menu', function() {
 
 /**
  * Register WordPress admin menu as navigation commands
- * This needs to run after admin_menu has fired to access the global menu
+ * This hooks into commandify_register_commands which is fired from Registry::load_commands()
+ * Priority 20 ensures it runs after early commands but before late commands
  */
 add_action('commandify_register_commands', function() {
     global $menu, $submenu;
 
-    // If menu is empty (REST API context), try to get from cache
-    if (empty($menu)) {
+    // Strategy: Always ensure we have a complete menu structure
+    // 1. If global menu exists (admin context), use it
+    // 2. If empty, check cache from previous admin page load
+    // 3. If cache also empty, build a minimal menu programmatically
+
+    // Use local variables to avoid modifying globals
+    $current_menu = null;
+    $current_submenu = null;
+
+    if (!empty($menu)) {
+        // Use global menu (admin context)
+        $current_menu = $menu;
+        $current_submenu = $submenu;
+    } else {
+        // Try cache first
         $cached_menu = get_transient('commandify_menu_data');
-        if ($cached_menu) {
-            $menu = $cached_menu['menu'];
-            $submenu = $cached_menu['submenu'];
+        if ($cached_menu && !empty($cached_menu['menu'])) {
+            $current_menu = $cached_menu['menu'];
+            $current_submenu = $cached_menu['submenu'];
         } else {
-            // No menu available, skip navigation commands
-            return;
+            // Cache is empty - build a minimal but useful menu programmatically
+            // This provides basic navigation even if admin hasn't been visited yet
+            $built_menu = build_minimal_wordpress_menu();
+            $current_menu = $built_menu['menu'];
+            $current_submenu = $built_menu['submenu'];
+
+            // Cache it for next time
+            if (!empty($current_menu)) {
+                set_transient('commandify_menu_data', [
+                    'menu' => $current_menu,
+                    'submenu' => $current_submenu
+                ], HOUR_IN_SECONDS);
+            }
         }
+    }
+
+    // If still empty, skip
+    if (empty($current_menu)) {
+        return;
     }
 
     $priority = 100;
 
-    foreach ($menu as $menu_key => $menu_item) {
+    foreach ($current_menu as $menu_item) {
         // Skip separators and invalid items
         if (empty($menu_item[0]) || strpos($menu_item[0], 'separator') !== false) {
             continue;
         }
+
+		// Check if has capablities for the menu item
+		if ( ! empty( $menu_item[1] ) && !current_user_can($menu_item[1])) {
+			continue;
+		}
 
         // Extract menu data
         $menu_title_raw = $menu_item[0];
@@ -54,11 +195,6 @@ add_action('commandify_register_commands', function() {
         $menu_capability = $menu_item[1] ?? 'read';
         $menu_slug = $menu_item[2] ?? '';
         $menu_icon = $menu_item[6] ?? 'dashicons-admin-generic';
-
-        // Skip if user doesn't have capability
-        if (!current_user_can($menu_capability)) {
-            continue;
-        }
 
         // Build menu URL
         $menu_url = menu_page_url($menu_slug, false);
@@ -73,18 +209,18 @@ add_action('commandify_register_commands', function() {
         }
 
         // Generate command ID from slug
-        $command_id = 'nav-' . sanitize_title($menu_slug);
+        $command_id = str_replace(['_', ' '], '-', 'nav-' . sanitize_title($menu_slug) );
 
         // Extract keywords from menu title
         $title_words = explode(' ', strtolower($menu_title));
         $keywords = array_merge(['go to', 'navigate'], $title_words);
 
         // Check if this menu has submenus
-        $has_submenu = isset($submenu[$menu_slug]) && !empty($submenu[$menu_slug]);
+        $has_submenu = isset($current_submenu[$menu_slug]) && !empty($current_submenu[$menu_slug]);
 
         if ($has_submenu) {
             // Register submenus with parent → child format
-            foreach ($submenu[$menu_slug] as $submenu_item) {
+            foreach ($current_submenu[$menu_slug] as $submenu_item) {
                 $submenu_title_raw = $submenu_item[0];
                 // Remove all span tags (update badges, counts, etc.) BEFORE stripping tags
                 $submenu_title_raw = preg_replace('/<span[^>]*>.*?<\/span>/is', '', $submenu_title_raw);
@@ -93,11 +229,6 @@ add_action('commandify_register_commands', function() {
 
                 $submenu_capability = $submenu_item[1] ?? 'read';
                 $submenu_slug = $submenu_item[2] ?? '';
-
-                // Skip if user doesn't have capability
-                if (!current_user_can($submenu_capability)) {
-                    continue;
-                }
 
                 // Build submenu URL
                 if (strpos($submenu_slug, '.php') !== false) {
@@ -109,12 +240,12 @@ add_action('commandify_register_commands', function() {
                 // Hierarchical title format: "Parent → Child"
                 $hierarchical_title = $menu_title . ' → ' . $submenu_title;
 
-                // Generate command ID
-                $submenu_command_id = 'nav-' . sanitize_title($menu_slug . '-' . $submenu_slug);
+                // Generate command ID only allowed characters are letters, numbers, and hyphens.
+                $submenu_command_id = str_replace(['_', ' '], '-', 'nav-' . sanitize_title($menu_slug . '-' . $submenu_slug) );
 
                 // Extract keywords from both parent and submenu titles
                 $submenu_keywords = array_merge(
-                    ['go to', 'navigate'],
+					['go to', 'navigate'],
                     explode(' ', strtolower($menu_title)),
                     explode(' ', strtolower($submenu_title))
                 );
@@ -149,5 +280,6 @@ add_action('commandify_register_commands', function() {
             ]);
         }
     }
+
 }, 20);
 

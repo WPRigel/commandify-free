@@ -6,6 +6,8 @@ function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isEx
     const containerRef = useRef(null);
     const previousIndexRef = useRef(selectedIndex);
 
+	console.log(commands);
+
     // Scroll selected item into view instantly with proper alignment
     useEffect(() => {
         if (containerRef.current && selectedIndex >= 0) {
@@ -15,7 +17,6 @@ function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isEx
             if (selectedElement) {
                 const containerRect = container.getBoundingClientRect();
                 const itemRect = selectedElement.getBoundingClientRect();
-                const isScrollingDown = selectedIndex > previousIndexRef.current;
 
                 // Check if item is above the visible area (scrolling up)
                 if (itemRect.top < containerRect.top) {

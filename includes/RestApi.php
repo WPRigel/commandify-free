@@ -318,43 +318,40 @@ class RestApi {
             $slug = substr($command_id, strlen('activate-theme-'));
         }
 
-        // Handle trash/delete post
-        if (strpos($command_id, 'trash-post-') === 0) {
+        // Handle trash/delete for any post type (dynamically)
+        // Pattern: trash-{post_type}-{id}
+        if (strpos($command_id, 'trash-') === 0 && $item_id) {
+            // Extract post type from command_id
+            preg_match('/^trash\-([a-z_\-]+)\-\d+$/', $command_id, $type_matches);
+            $post_type = !empty($type_matches[1]) ? $type_matches[1] : 'post';
+
+            // Get the post
+            $post = get_post($item_id);
+            if (!$post || $post->post_type !== $post_type) {
+                return new \WP_Error('post_not_found', 'Item not found', ['status' => 404]);
+            }
+
+            // Check permissions
             if (!current_user_can('delete_post', $item_id)) {
                 return new \WP_Error('insufficient_permissions', 'You do not have permission', ['status' => 403]);
             }
 
-            $post = get_post($item_id);
-            if (!$post) {
-                return new \WP_Error('post_not_found', 'Post not found', ['status' => 404]);
-            }
+            // Get post type object for labels
+            $post_type_obj = get_post_type_object($post_type);
+            $label = $post_type_obj ? strtolower($post_type_obj->labels->singular_name) : 'item';
 
             if ($post->post_status === 'trash') {
                 wp_delete_post($item_id, true);
-                return rest_ensure_response(['success' => true, 'message' => __('Post deleted permanently', 'commandify')]);
+                return rest_ensure_response([
+                    'success' => true,
+                    'message' => sprintf(__('%s deleted permanently', 'commandify'), ucfirst($label))
+                ]);
             } else {
                 wp_trash_post($item_id);
-                return rest_ensure_response(['success' => true, 'message' => __('Post moved to trash', 'commandify')]);
-            }
-        }
-
-        // Handle trash/delete page
-        if (strpos($command_id, 'trash-page-') === 0) {
-            if (!current_user_can('delete_page', $item_id)) {
-                return new \WP_Error('insufficient_permissions', 'You do not have permission', ['status' => 403]);
-            }
-
-            $page = get_post($item_id);
-            if (!$page) {
-                return new \WP_Error('page_not_found', 'Page not found', ['status' => 404]);
-            }
-
-            if ($page->post_status === 'trash') {
-                wp_delete_post($item_id, true);
-                return rest_ensure_response(['success' => true, 'message' => __('Page deleted permanently', 'commandify')]);
-            } else {
-                wp_trash_post($item_id);
-                return rest_ensure_response(['success' => true, 'message' => __('Page moved to trash', 'commandify')]);
+                return rest_ensure_response([
+                    'success' => true,
+                    'message' => sprintf(__('%s moved to trash', 'commandify'), ucfirst($label))
+                ]);
             }
         }
 

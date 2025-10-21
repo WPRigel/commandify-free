@@ -7,7 +7,8 @@ defined('ABSPATH') || exit;
  * Register a command
  */
 function commandify_register_command($command) {
-    return Registry::get_instance()->register_command($command);
+    $result = Registry::get_instance()->register_command($command);
+    return $result;
 }
 
 /**

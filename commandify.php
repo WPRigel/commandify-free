@@ -26,8 +26,32 @@ define('COMMANDIFY_URL', plugin_dir_url(__FILE__));
 // Composer autoloader
 require_once COMMANDIFY_PATH . 'vendor/autoload.php';
 
+// Load plugin functions early
+require_once COMMANDIFY_PATH . 'includes/functions.php';
+
 /**
- * Initialize plugin - early
+ * Load text domain - must be first so translations are available for command files
+ */
+function load_textdomain() {
+    load_plugin_textdomain('commandify', false, dirname(plugin_basename(__FILE__)) . '/languages');
+}
+add_action('plugins_loaded', __NAMESPACE__ . '\\load_textdomain', 1);
+
+/**
+ * Load core command files - must load after textdomain, before Registry
+ */
+function load_command_files() {
+    require_once COMMANDIFY_PATH . 'includes/core-commands/navigation-commands.php';
+    require_once COMMANDIFY_PATH . 'includes/core-commands/action-commands.php';
+    require_once COMMANDIFY_PATH . 'includes/core-commands/search-commands.php';
+    require_once COMMANDIFY_PATH . 'includes/core-commands/installation-commands.php';
+    require_once COMMANDIFY_PATH . 'includes/core-commands/plugin-theme-commands.php';
+    require_once COMMANDIFY_PATH . 'includes/core-commands/user-commands.php';
+}
+add_action('plugins_loaded', __NAMESPACE__ . '\\load_command_files', 2);
+
+/**
+ * Initialize plugin - after command files are loaded
  */
 function early_init() {
     // Initialize core classes
@@ -37,24 +61,7 @@ function early_init() {
     Cache::init_hooks();
     Settings::get_instance();
 }
-add_action('plugins_loaded', __NAMESPACE__ . '\\early_init', 1);
-
-/**
- * Initialize plugin - after init for translations
- */
-function init() {
-    // Load text domain
-    load_plugin_textdomain('commandify', false, dirname(plugin_basename(__FILE__)) . '/languages');
-
-    // Load core command files (they register hooks)
-    require_once COMMANDIFY_PATH . 'includes/core-commands/navigation-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/action-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/search-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/installation-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/plugin-theme-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/user-commands.php';
-}
-add_action('init', __NAMESPACE__ . '\\init', 5);
+add_action('plugins_loaded', __NAMESPACE__ . '\\early_init', 3);
 
 /**
  * Activation hook

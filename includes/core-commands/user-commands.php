@@ -3,16 +3,22 @@ namespace WpRigel\Commandify;
 
 defined('ABSPATH') || exit;
 
-commandify_register_command([
-    'id' => 'user-preferences',
-    'title' => __('User Preferences', 'commandify'),
-    'description' => __('Customize your command palette preferences', 'commandify'),
-    'category' => 'settings',
-    'keywords' => ['settings', 'preferences', 'customize', 'config', 'keyboard', 'shortcut'],
-    'icon' => 'dashicons-admin-users',
-    'type' => 'submenu',
-    'callback' => __NAMESPACE__ . '\\get_user_preferences_callback'
-]);
+/**
+ * Register user commands
+ * Hooks into commandify_register_commands at priority 40 (after other commands)
+ */
+add_action('commandify_register_commands', function() {
+    commandify_register_command([
+        'id' => 'user-preferences',
+        'title' => __('User Preferences', 'commandify'),
+        'description' => __('Customize your command palette preferences', 'commandify'),
+        'category' => 'settings',
+        'keywords' => ['settings', 'preferences', 'customize', 'config', 'keyboard', 'shortcut'],
+        'icon' => 'dashicons-admin-users',
+        'type' => 'submenu',
+        'callback' => __NAMESPACE__ . '\\get_user_preferences_callback'
+    ]);
+}, 40);
 
 function get_user_preferences_callback($query, $context = []) {
     $settings = Settings::get_instance();
@@ -132,15 +138,20 @@ function get_user_preferences_callback($query, $context = []) {
     ];
 }
 
-// Register settings link command
-commandify_register_command([
-    'id' => 'open-settings',
-    'title' => __('Plugin Settings', 'commandify'),
-    'description' => __('Open Commandify plugin settings page', 'commandify'),
-    'category' => 'settings',
-    'keywords' => ['settings', 'plugin', 'admin', 'config'],
-    'icon' => 'dashicons-admin-settings',
-    'type' => 'navigation',
-    'callback' => admin_url('options-general.php?page=commandify-settings')
-]);
+/**
+ * Register settings command
+ * Extends the commandify_register_commands hook
+ */
+add_action('commandify_register_commands', function() {
+    commandify_register_command([
+        'id' => 'open-settings',
+        'title' => __('Plugin Settings', 'commandify'),
+        'description' => __('Open Commandify plugin settings page', 'commandify'),
+        'category' => 'settings',
+        'keywords' => ['settings', 'plugin', 'admin', 'config'],
+        'icon' => 'dashicons-admin-settings',
+        'type' => 'navigation',
+        'callback' => admin_url('options-general.php?page=commandify-settings')
+    ]);
+}, 40);
 
