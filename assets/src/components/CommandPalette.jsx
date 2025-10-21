@@ -26,7 +26,8 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     const resultsPerPage = preferences?.results_per_page || 50;
     const hiddenCommands = preferences?.hidden_commands || [];
 
-    const { results: filteredResults, searching, searchTime } = useSearch(query, commands, debounceDelay);
+    // No debouncing for pre-loaded commands (instant filtering)
+    const { results: filteredResults, searching, searchTime } = useSearch(query, commands, 0);
 
     // Filter out hidden commands and limit results
     const results = filteredResults
@@ -181,6 +182,7 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
             return;
         }
 
+        // Use debouncing for API calls (search mode with backend queries)
         const searchTimeout = setTimeout(async () => {
             setSearchLoading(true);
             try {
@@ -205,10 +207,10 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
             } finally {
                 setSearchLoading(false);
             }
-        }, query.length === 0 ? 0 : 300); // No delay for initial load, 300ms for filtering
+        }, query.length === 0 ? 0 : debounceDelay); // No delay for initial load, use preference delay for filtering
 
         return () => clearTimeout(searchTimeout);
-    }, [query, searchMode]);
+    }, [query, searchMode, debounceDelay]);
 
     const executeAction = async (command) => {
         setIsExecuting(true);
