@@ -111,6 +111,7 @@ $overlay: rgba(0, 0, 0, 0.5);
     border-bottom: 1px solid $border-color;
     height: 60px;
     gap: 12px;
+	box-sizing: border-box;
 
     .dashicons {
         color: $text-secondary;
@@ -157,6 +158,8 @@ $overlay: rgba(0, 0, 0, 0.5);
     overflow-y: auto;
     max-height: calc(60vh - 60px);
     padding: 8px;
+	box-sizing: border-box;
+	margin: 8px 0;
 }
 
 // Command item
