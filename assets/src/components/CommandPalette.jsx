@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { applyFilters, doAction } from '@wordpress/hooks';
 import SearchInput from './SearchInput';
 import CommandList from './CommandList';
 import ToastContainer from './Toast';
@@ -19,9 +20,12 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     const [searchLoading, setSearchLoading] = useState(false);
     const [navigationStack, setNavigationStack] = useState([]);
     const [mouseHoverEnabled, setMouseHoverEnabled] = useState(true);
-    const [smartViewTotalCount, setSmartViewTotalCount] = useState(0);
-    const [smartViewCommands, setSmartViewCommands] = useState([]);
     const { commands, loading } = useCommands();
+
+    const proState = applyFilters('commandify.proState', {
+        totalCount: 0,
+        commands: []
+    });
 
     // Use preferences for debounce delay and results limit
     const debounceDelay = preferences?.debounce_delay || 150;
@@ -53,36 +57,22 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         setSelectedIndex(0);
     }, [query]);
 
-    // Track command execution for Pro features
-    const trackCommandExecution = async (commandId) => {
-        try {
-            await fetch(commandifyData.apiUrl + '/track-command', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-WP-Nonce': commandifyData.nonce
-                },
-                body: JSON.stringify({
-                    command_id: commandId
-                })
-            });
-        } catch (err) {
-            // Silently fail - tracking is not critical
-        }
-    };
 
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (!isOpen) return;
 
-            // Determine the total count based on current view
             let totalCount;
             let currentResults;
 
-            // If showing smart default view (empty query and Pro active)
-            if (!searchMode && query === '' && window.CommandifyProSmartView) {
-                totalCount = smartViewTotalCount;
-                currentResults = smartViewCommands; // Use smart view commands
+            const keyboardState = applyFilters('commandify.keyboardState', {
+                totalCount: null,
+                commands: null
+            }, { query, searchMode });
+
+            if (keyboardState.totalCount && keyboardState.commands) {
+                totalCount = keyboardState.totalCount;
+                currentResults = keyboardState.commands;
             } else {
                 currentResults = searchMode ? searchResults : results;
                 totalCount = currentResults.length;
@@ -124,13 +114,10 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
 
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, selectedIndex, results, searchResults, searchMode, query, onClose, smartViewTotalCount, smartViewCommands]);
+    }, [isOpen, selectedIndex, results, searchResults, searchMode, query, onClose, proState.totalCount, proState.commands]);
 
     const handleExecute = (command) => {
-        // Track command execution for Pro features (recent commands)
-        if (window.commandifyPro && window.commandifyPro.enabled) {
-            trackCommandExecution(command.id);
-        }
+        doAction('commandify.beforeExecute', command);
 
         if (command.type === 'navigation') {
             window.location.href = command.callback;
@@ -385,20 +372,7 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                             disabled={isExecuting}
                             searchTime={!searchMode ? searchTime : 0}
                         />
-                        {/* Show Smart Default View when query is empty and Pro is active */}
-                        {!searchMode && query === '' && window.CommandifyProSmartView && (
-                            window.wp.element.createElement(window.CommandifyProSmartView, {
-                                query: query,
-                                onSelect: handleExecute,
-                                isOpen: isOpen,
-                                selectedIndex: selectedIndex,
-                                onHover: handleHover,
-                                onTotalCountChange: setSmartViewTotalCount,
-                                onCommandsChange: setSmartViewCommands
-                            })
-                        )}
-                        {/* Show regular command list when searching or Pro is not active */}
-                        {(searchMode || query !== '' || !window.CommandifyProSmartView) && (
+                        {applyFilters('commandify.results',
                             <CommandList
                                 commands={searchMode ? searchResults : results}
                                 selectedIndex={selectedIndex}
@@ -407,7 +381,23 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                                 loading={searchMode ? searchLoading : (loading || searching)}
                                 isExecuting={isExecuting}
                                 executingCommandId={executingCommandId}
-                            />
+                            />,
+                            {
+                                query,
+                                searchMode,
+                                isOpen,
+                                selectedIndex,
+                                handleExecute,
+                                handleHover,
+                                searchResults,
+                                results,
+                                searchLoading,
+                                loading,
+                                searching,
+                                isExecuting,
+                                executingCommandId,
+                                proState
+                            }
                         )}
                     </div>
                 </div>
