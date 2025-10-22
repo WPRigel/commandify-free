@@ -79,3 +79,25 @@ function deactivate() {
 }
 register_deactivation_hook(__FILE__, __NAMESPACE__ . '\\deactivate');
 
+/**
+ * Load Pro features if available
+ *
+ * Pro features are loaded after free version is initialized
+ * Free version will work normally if pro folder doesn't exist
+ */
+function load_pro_features() {
+    $pro_bootstrap = COMMANDIFY_PATH . 'pro/bootstrap.php';
+
+    // Check if pro folder exists
+    if (!file_exists($pro_bootstrap)) {
+        return;
+    }
+
+    // Load pro bootstrap
+    require_once $pro_bootstrap;
+
+    // Initialize pro features
+    \WpRigel\Commandify\Pro\Bootstrap::init();
+}
+add_action('plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100);
+

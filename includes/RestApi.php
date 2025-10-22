@@ -209,6 +209,9 @@ class RestApi {
 
             do_action('commandify_after_execute', $command_id, $result, $context);
 
+            // Hook for Pro features to track command execution
+            do_action('commandify_command_executed', $command_id, $command);
+
             if (is_array($result)) {
                 return rest_ensure_response($result);
             }

@@ -19,6 +19,8 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     const [searchLoading, setSearchLoading] = useState(false);
     const [navigationStack, setNavigationStack] = useState([]);
     const [mouseHoverEnabled, setMouseHoverEnabled] = useState(true);
+    const [smartViewTotalCount, setSmartViewTotalCount] = useState(0);
+    const [smartViewCommands, setSmartViewCommands] = useState([]);
     const { commands, loading } = useCommands();
 
     // Use preferences for debounce delay and results limit
@@ -51,11 +53,40 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         setSelectedIndex(0);
     }, [query]);
 
+    // Track command execution for Pro features
+    const trackCommandExecution = async (commandId) => {
+        try {
+            await fetch(commandifyData.apiUrl + '/track-command', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-WP-Nonce': commandifyData.nonce
+                },
+                body: JSON.stringify({
+                    command_id: commandId
+                })
+            });
+        } catch (err) {
+            // Silently fail - tracking is not critical
+        }
+    };
+
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (!isOpen) return;
 
-            const currentResults = searchMode ? searchResults : results;
+            // Determine the total count based on current view
+            let totalCount;
+            let currentResults;
+
+            // If showing smart default view (empty query and Pro active)
+            if (!searchMode && query === '' && window.CommandifyProSmartView) {
+                totalCount = smartViewTotalCount;
+                currentResults = smartViewCommands; // Use smart view commands
+            } else {
+                currentResults = searchMode ? searchResults : results;
+                totalCount = currentResults.length;
+            }
 
             if (e.key === 'Escape') {
                 e.preventDefault();
@@ -70,7 +101,7 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                 setSelectedIndex(prev => {
                     const nextIndex = prev + 1;
                     // Loop to first item if at the end
-                    return nextIndex >= currentResults.length ? 0 : nextIndex;
+                    return nextIndex >= totalCount ? 0 : nextIndex;
                 });
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
@@ -78,11 +109,11 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                 setSelectedIndex(prev => {
                     const prevIndex = prev - 1;
                     // Loop to last item if at the beginning
-                    return prevIndex < 0 ? currentResults.length - 1 : prevIndex;
+                    return prevIndex < 0 ? totalCount - 1 : prevIndex;
                 });
             } else if (e.key === 'Enter') {
                 e.preventDefault();
-                if (currentResults[selectedIndex]) {
+                if (currentResults && currentResults[selectedIndex]) {
                     handleExecute(currentResults[selectedIndex]);
                 }
             } else if (e.key === 'Backspace' && query === '' && searchMode) {
@@ -93,9 +124,14 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
 
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, selectedIndex, results, searchResults, searchMode, query, onClose]);
+    }, [isOpen, selectedIndex, results, searchResults, searchMode, query, onClose, smartViewTotalCount, smartViewCommands]);
 
     const handleExecute = (command) => {
+        // Track command execution for Pro features (recent commands)
+        if (window.commandifyPro && window.commandifyPro.enabled) {
+            trackCommandExecution(command.id);
+        }
+
         if (command.type === 'navigation') {
             window.location.href = command.callback;
         } else if (command.type === 'search') {
@@ -269,7 +305,7 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                         handleBackFromSearch();
                     } else if (searchMode && !searchMode.isSubmenu) {
                         // If we're in a search mode, refresh the current list
-                        const searchTimeout = setTimeout(async () => {
+                        setTimeout(async () => {
                             try {
                                 const response = await fetch(commandifyData.apiUrl + '/execute', {
                                     method: 'POST',
@@ -349,15 +385,30 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                             disabled={isExecuting}
                             searchTime={!searchMode ? searchTime : 0}
                         />
-                        <CommandList
-                            commands={searchMode ? searchResults : results}
-                            selectedIndex={selectedIndex}
-                            onSelect={handleExecute}
-                            onHover={handleHover}
-                            loading={searchMode ? searchLoading : (loading || searching)}
-                            isExecuting={isExecuting}
-                            executingCommandId={executingCommandId}
-                        />
+                        {/* Show Smart Default View when query is empty and Pro is active */}
+                        {!searchMode && query === '' && window.CommandifyProSmartView && (
+                            window.wp.element.createElement(window.CommandifyProSmartView, {
+                                query: query,
+                                onSelect: handleExecute,
+                                isOpen: isOpen,
+                                selectedIndex: selectedIndex,
+                                onHover: handleHover,
+                                onTotalCountChange: setSmartViewTotalCount,
+                                onCommandsChange: setSmartViewCommands
+                            })
+                        )}
+                        {/* Show regular command list when searching or Pro is not active */}
+                        {(searchMode || query !== '' || !window.CommandifyProSmartView) && (
+                            <CommandList
+                                commands={searchMode ? searchResults : results}
+                                selectedIndex={selectedIndex}
+                                onSelect={handleExecute}
+                                onHover={handleHover}
+                                loading={searchMode ? searchLoading : (loading || searching)}
+                                isExecuting={isExecuting}
+                                executingCommandId={executingCommandId}
+                            />
+                        )}
                     </div>
                 </div>
             )}
