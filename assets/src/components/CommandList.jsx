@@ -4,31 +4,32 @@ import CommandItem from './CommandItem';
 
 function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId }) {
     const containerRef = useRef(null);
-    const previousIndexRef = useRef(selectedIndex);
 
-	console.log(commands);
+    const isGrouped = commands.length > 0 && commands[0].hasOwnProperty('group');
 
-    // Scroll selected item into view instantly with proper alignment
     useEffect(() => {
         if (containerRef.current && selectedIndex >= 0) {
             const container = containerRef.current;
-            const selectedElement = container.children[selectedIndex];
+
+            if (selectedIndex === 0) {
+                container.scrollTop = 0;
+                return;
+            }
+
+            const allCommandElements = container.querySelectorAll('.commandify-command');
+            const selectedElement = allCommandElements[selectedIndex];
 
             if (selectedElement) {
                 const containerRect = container.getBoundingClientRect();
                 const itemRect = selectedElement.getBoundingClientRect();
 
-                // Check if item is above the visible area (scrolling up)
                 if (itemRect.top < containerRect.top) {
                     selectedElement.scrollIntoView({ behavior: 'instant', block: 'nearest' });
                 }
-                // Check if item is below the visible area (scrolling down)
                 else if (itemRect.bottom > containerRect.bottom) {
                     selectedElement.scrollIntoView({ behavior: 'instant', block: 'nearest' });
                 }
             }
-
-            previousIndexRef.current = selectedIndex;
         }
     }, [selectedIndex]);
     if (loading) {
@@ -45,6 +46,44 @@ function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isEx
             <div className="commandify-empty">
                 <span className="dashicons dashicons-search"></span>
                 <p>{__('No commands found', 'commandify')}</p>
+            </div>
+        );
+    }
+
+    if (isGrouped) {
+        const groups = {};
+        let flatIndex = 0;
+
+        commands.forEach(command => {
+            if (!groups[command.group]) {
+                groups[command.group] = [];
+            }
+            groups[command.group].push({ ...command, flatIndex: flatIndex++ });
+        });
+
+        return (
+            <div className="commandify-results" role="listbox" ref={containerRef}>
+                {Object.entries(groups).map(([groupName, groupCommands]) => (
+                    <div key={groupName} className="commandify-group">
+                        <div className="commandify-group-header">
+                            <span className="commandify-group-icon">{groupCommands[0].groupIcon || '📁'}</span>
+                            <span className="commandify-group-title">{groupName}</span>
+                        </div>
+                        <div className="commandify-group-items">
+                            {groupCommands.map((command) => (
+                                <CommandItem
+                                    key={command.id}
+                                    command={command}
+                                    isSelected={command.flatIndex === selectedIndex}
+                                    onClick={() => !isExecuting && onSelect(command)}
+                                    onMouseEnter={() => !isExecuting && onHover(command.flatIndex)}
+                                    isExecuting={isExecuting && executingCommandId === command.id}
+                                    disabled={isExecuting}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                ))}
             </div>
         );
     }

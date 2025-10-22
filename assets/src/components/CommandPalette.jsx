@@ -20,12 +20,14 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     const [searchLoading, setSearchLoading] = useState(false);
     const [navigationStack, setNavigationStack] = useState([]);
     const [mouseHoverEnabled, setMouseHoverEnabled] = useState(true);
+    const [proReady, setProReady] = useState(false);
     const { commands, loading } = useCommands();
 
-    const proState = applyFilters('commandify.proState', {
-        totalCount: 0,
-        commands: []
-    });
+    useEffect(() => {
+        const handleProLoaded = () => setProReady(true);
+        window.addEventListener('commandify-pro-loaded', handleProLoaded);
+        return () => window.removeEventListener('commandify-pro-loaded', handleProLoaded);
+    }, []);
 
     // Use preferences for debounce delay and results limit
     const debounceDelay = preferences?.debounce_delay || 150;
@@ -36,9 +38,11 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     const { results: filteredResults, searching, searchTime } = useSearch(query, commands, 0);
 
     // Filter out hidden commands and limit results
-    const results = filteredResults
+    let results = filteredResults
         .filter(cmd => !hiddenCommands.includes(cmd.id))
         .slice(0, resultsPerPage);
+
+    results = applyFilters('commandify.commands', results, { query, searchMode, isOpen, proReady });
 
     const { toasts, success, error, removeToast } = useToast();
     const overlayRef = useRef(null);
@@ -62,21 +66,8 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         const handleKeyDown = (e) => {
             if (!isOpen) return;
 
-            let totalCount;
-            let currentResults;
-
-            const keyboardState = applyFilters('commandify.keyboardState', {
-                totalCount: null,
-                commands: null
-            }, { query, searchMode });
-
-            if (keyboardState.totalCount && keyboardState.commands) {
-                totalCount = keyboardState.totalCount;
-                currentResults = keyboardState.commands;
-            } else {
-                currentResults = searchMode ? searchResults : results;
-                totalCount = currentResults.length;
-            }
+            const currentResults = searchMode ? searchResults : results;
+            const totalCount = currentResults.length;
 
             if (e.key === 'Escape') {
                 e.preventDefault();
@@ -114,7 +105,7 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
 
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, selectedIndex, results, searchResults, searchMode, query, onClose, proState.totalCount, proState.commands]);
+    }, [isOpen, selectedIndex, results, searchResults, searchMode, query, onClose]);
 
     const handleExecute = (command) => {
         doAction('commandify.beforeExecute', command);
@@ -372,33 +363,15 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                             disabled={isExecuting}
                             searchTime={!searchMode ? searchTime : 0}
                         />
-                        {applyFilters('commandify.results',
-                            <CommandList
-                                commands={searchMode ? searchResults : results}
-                                selectedIndex={selectedIndex}
-                                onSelect={handleExecute}
-                                onHover={handleHover}
-                                loading={searchMode ? searchLoading : (loading || searching)}
-                                isExecuting={isExecuting}
-                                executingCommandId={executingCommandId}
-                            />,
-                            {
-                                query,
-                                searchMode,
-                                isOpen,
-                                selectedIndex,
-                                handleExecute,
-                                handleHover,
-                                searchResults,
-                                results,
-                                searchLoading,
-                                loading,
-                                searching,
-                                isExecuting,
-                                executingCommandId,
-                                proState
-                            }
-                        )}
+                        <CommandList
+                            commands={searchMode ? searchResults : results}
+                            selectedIndex={selectedIndex}
+                            onSelect={handleExecute}
+                            onHover={handleHover}
+                            loading={searchMode ? searchLoading : (loading || searching)}
+                            isExecuting={isExecuting}
+                            executingCommandId={executingCommandId}
+                        />
                     </div>
                 </div>
             )}
