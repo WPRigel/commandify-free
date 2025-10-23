@@ -71,6 +71,9 @@ class Settings {
             ]
         );
 
+        // Allow Pro features to register their own settings
+        do_action('commandify_register_settings', $this);
+
         // Performance Settings Section
         add_settings_section(
             'commandify_performance_section',
@@ -264,6 +267,9 @@ class Settings {
         if ($sanitized['cache_ttl'] < 1) $sanitized['cache_ttl'] = 1;
         if ($sanitized['cache_ttl'] > 24) $sanitized['cache_ttl'] = 24;
 
+        // Allow Pro features to sanitize their own settings
+        $sanitized = apply_filters('commandify_sanitize_settings', $sanitized, $input);
+
         return $sanitized;
     }
 
@@ -275,6 +281,9 @@ class Settings {
             'debounce_delay' => 150,
             'cache_ttl' => 1
         ];
+
+        // Allow Pro features to add their own defaults
+        $defaults = apply_filters('commandify_settings_defaults', $defaults);
 
         $settings = get_option(self::OPTION_KEY, []);
         return wp_parse_args($settings, $defaults);

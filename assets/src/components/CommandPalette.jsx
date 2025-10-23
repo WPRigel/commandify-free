@@ -21,13 +21,45 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     const [navigationStack, setNavigationStack] = useState([]);
     const [mouseHoverEnabled, setMouseHoverEnabled] = useState(true);
     const [proReady, setProReady] = useState(false);
+    const [favoriteIds, setFavoriteIds] = useState([]);
     const { commands, loading } = useCommands();
 
     useEffect(() => {
-        const handleProLoaded = () => setProReady(true);
+        const handleProLoaded = () => {
+            setProReady(true);
+            // Load favorite IDs when Pro loads
+            loadFavoriteIds();
+        };
         window.addEventListener('commandify-pro-loaded', handleProLoaded);
+
+        // Also load on mount if Pro is already available
+        if (window.commandifyPro && window.commandifyPro.features && window.commandifyPro.features.favorites) {
+            loadFavoriteIds();
+        }
+
         return () => window.removeEventListener('commandify-pro-loaded', handleProLoaded);
     }, []);
+
+    const loadFavoriteIds = async () => {
+        if (!window.commandifyPro || !window.commandifyPro.features || !window.commandifyPro.features.favorites) {
+            return;
+        }
+
+        try {
+            const response = await fetch(commandifyData.apiUrl + '/default-view', {
+                headers: {
+                    'X-WP-Nonce': commandifyData.nonce
+                }
+            });
+            const data = await response.json();
+            if (data.favorites) {
+                const ids = data.favorites.map(cmd => cmd.id);
+                setFavoriteIds(ids);
+            }
+        } catch (err) {
+            console.error('Failed to load favorites:', err);
+        }
+    };
 
     // Use preferences for debounce delay and results limit
     const debounceDelay = preferences?.debounce_delay || 150;
@@ -339,6 +371,39 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         }
     };
 
+    const handleFavoriteToggle = async (commandId) => {
+        if (!window.commandifyPro || !window.commandifyPro.features || !window.commandifyPro.features.favorites) {
+            return;
+        }
+
+        try {
+            const response = await fetch(commandifyData.apiUrl + '/favorites/' + commandId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-WP-Nonce': commandifyData.nonce
+                }
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                // Update local state
+                if (data.is_favorite) {
+                    setFavoriteIds(prev => [...prev, commandId]);
+                } else {
+                    setFavoriteIds(prev => prev.filter(id => id !== commandId));
+                }
+
+                // Reload Pro data to update default view
+                window.dispatchEvent(new CustomEvent('commandify-reload-pro'));
+            }
+        } catch (err) {
+            console.error('Failed to toggle favorite:', err);
+        }
+    };
+
+    const showFavoriteButton = !!(window.commandifyPro?.features?.favorites);
+
     return (
         <>
             {isOpen && (
@@ -371,6 +436,9 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                             loading={searchMode ? searchLoading : (loading || searching)}
                             isExecuting={isExecuting}
                             executingCommandId={executingCommandId}
+                            onFavoriteToggle={handleFavoriteToggle}
+                            favoriteIds={favoriteIds}
+                            showFavoriteButton={showFavoriteButton}
                         />
                     </div>
                 </div>

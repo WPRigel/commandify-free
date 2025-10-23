@@ -1,9 +1,18 @@
-function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, disabled }) {
+import { useState, useEffect } from '@wordpress/element';
+
+function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, disabled, onFavoriteToggle, isFavorite, showFavoriteButton }) {
     const isCommandDisabled = command.disabled || disabled;
     const className = `commandify-command ${isSelected ? 'is-selected' : ''} ${isCommandDisabled ? 'is-disabled' : ''} ${isExecuting ? 'is-executing' : ''}`;
 
     // Check if icon is a URL or dashicon class
     const isImageIcon = command.icon && (command.icon.startsWith('http://') || command.icon.startsWith('https://'));
+
+    const handleFavoriteClick = (e) => {
+        e.stopPropagation(); // Prevent command execution
+        if (onFavoriteToggle) {
+            onFavoriteToggle(command.id);
+        }
+    };
 
     return (
         <div
@@ -31,9 +40,18 @@ function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, 
             {command.category && (
                 <div className="commandify-command-badge">{command.category}</div>
             )}
+            {showFavoriteButton && (
+                <button
+                    className={`commandify-favorite-btn ${isFavorite ? 'is-favorite' : ''}`}
+                    onClick={handleFavoriteClick}
+                    aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                    title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                >
+                    {isFavorite ? '★' : '☆'}
+                </button>
+            )}
         </div>
     );
 }
 
 export default CommandItem;
-

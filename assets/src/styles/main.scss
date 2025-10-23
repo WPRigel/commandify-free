@@ -265,6 +265,42 @@ $overlay: rgba(0, 0, 0, 0.5);
         color: $text-secondary;
         background: #f0f0f1;
     }
+
+    // Show favorite button on hover or selection
+    &:hover, &.is-selected {
+		.commandify-favorite-btn {
+			opacity: 1;
+		}
+	}
+}
+
+// Favorite button
+.commandify-favorite-btn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin-left: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    line-height: 1;
+    color: #d1d5db;
+
+    &:hover {
+        color: #f0c000;
+    }
+
+    &.is-favorite {
+        color: #f0c000;
+        opacity: 1;
+    }
 }
 
 // Loading state

@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { useEffect, useRef } from '@wordpress/element';
 import CommandItem from './CommandItem';
 
-function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId }) {
+function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId, onFavoriteToggle, favoriteIds, showFavoriteButton }) {
     const containerRef = useRef(null);
 
     const isGrouped = commands.length > 0 && commands[0].hasOwnProperty('group');
@@ -79,6 +79,9 @@ function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isEx
                                     onMouseEnter={() => !isExecuting && onHover(command.flatIndex)}
                                     isExecuting={isExecuting && executingCommandId === command.id}
                                     disabled={isExecuting}
+                                    onFavoriteToggle={onFavoriteToggle}
+                                    isFavorite={favoriteIds && favoriteIds.includes(command.id)}
+                                    showFavoriteButton={showFavoriteButton}
                                 />
                             ))}
                         </div>
@@ -99,6 +102,9 @@ function CommandList({ commands, selectedIndex, onSelect, onHover, loading, isEx
                     onMouseEnter={() => !isExecuting && onHover(index)}
                     isExecuting={isExecuting && executingCommandId === command.id}
                     disabled={isExecuting}
+                    onFavoriteToggle={onFavoriteToggle}
+                    isFavorite={favoriteIds && favoriteIds.includes(command.id)}
+                    showFavoriteButton={showFavoriteButton}
                 />
             ))}
         </div>
