@@ -46,9 +46,12 @@ class Assets {
         // Get user preferences
         $preferences = Settings::get_effective_preferences();
 
-        // Localize script
+        // Get current screen
         $current_screen = get_current_screen();
         $screen_id = $current_screen ? $current_screen->id : '';
+
+        // Get all commands filtered by capability
+        $commands = Registry::get_instance()->get_commands();
 
         wp_localize_script('commandify', 'commandifyData', [
             'nonce' => wp_create_nonce('wp_rest'),
@@ -56,7 +59,8 @@ class Assets {
             'userId' => get_current_user_id(),
             'isRTL' => is_rtl(),
             'preferences' => $preferences,
-            'currentScreen' => $screen_id
+            'currentScreen' => $screen_id,
+            'commands' => $commands
         ]);
     }
 

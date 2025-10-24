@@ -12,29 +12,7 @@ class RestApi {
     }
 
     public static function register_routes() {
-        // GET commands
-        register_rest_route(self::$namespace, '/commands', [
-            'methods' => 'GET',
-            'callback' => [__CLASS__, 'get_commands'],
-            'permission_callback' => function() {
-                return current_user_can('read');
-            }
-        ]);
-
-        // GET search
-        register_rest_route(self::$namespace, '/search', [
-            'methods' => 'GET',
-            'callback' => [__CLASS__, 'search_commands'],
-            'permission_callback' => function() {
-                return current_user_can('read');
-            },
-            'args' => [
-                'query' => [
-                    'required' => true,
-                    'sanitize_callback' => 'sanitize_text_field'
-                ]
-            ]
-        ]);
+        // Note: /commands and /search endpoints removed - commands now passed via wp_localize_script
 
         // POST execute
         register_rest_route(self::$namespace, '/execute', [
@@ -72,68 +50,8 @@ class RestApi {
         ]);
     }
 
-    public static function get_commands($request) {
-        // Check rate limit
-        if (!self::check_rate_limit()) {
-            return new \WP_Error('rate_limit_exceeded', 'Too many requests. Please wait.', ['status' => 429]);
-        }
-
-        $commands = Registry::get_instance()->get_commands();
-
-        return rest_ensure_response([
-            'data' => $commands,
-            'total' => count($commands),
-            'user_id' => get_current_user_id()
-        ]);
-    }
-
-    public static function search_commands($request) {
-        // Check rate limit
-        if (!self::check_rate_limit()) {
-            return new \WP_Error('rate_limit_exceeded', 'Too many requests. Please wait.', ['status' => 429]);
-        }
-
-        $query = $request->get_param('query');
-        $commands = Registry::get_instance()->get_commands();
-
-        if (empty($query)) {
-            return rest_ensure_response([
-                'results' => $commands,
-                'query' => $query,
-                'total_results' => count($commands)
-            ]);
-        }
-
-        $results = [];
-        $query_lower = strtolower(trim($query));
-
-        foreach ($commands as $command) {
-            $score_data = self::score_command($command, $query_lower);
-
-            if ($score_data['score'] > 0) {
-                $command['score'] = $score_data['score'];
-                $command['matched_field'] = $score_data['matched_field'];
-                $results[] = $command;
-            }
-        }
-
-        // Sort by score descending
-        usort($results, function($a, $b) {
-            if ($a['score'] === $b['score']) {
-                return $a['priority'] <=> $b['priority'];
-            }
-            return $b['score'] <=> $a['score'];
-        });
-
-        // Limit to 50 results
-        $results = array_slice($results, 0, 50);
-
-        return rest_ensure_response([
-            'results' => $results,
-            'query' => $query,
-            'total_results' => count($results)
-        ]);
-    }
+    // Removed get_commands() and search_commands() - commands now passed via wp_localize_script
+    // Searching/filtering happens on client-side using global commands object
 
     public static function execute_command($request) {
         $command_id = $request->get_param('command_id');

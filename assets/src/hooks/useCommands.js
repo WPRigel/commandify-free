@@ -1,29 +1,19 @@
 import { useState, useEffect } from '@wordpress/element';
-import apiFetch from '@wordpress/api-fetch';
 
 function useCommands() {
     const [commands, setCommands] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        const fetchCommands = async () => {
-            try {
-                setLoading(true);
-                const response = await apiFetch({
-                    path: '/commandify/v1/commands'
-                });
-                setCommands(response.data || []);
-                setError(null);
-            } catch (err) {
-                setError(err.message);
-                setCommands([]);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchCommands();
+        // Get commands from global object (passed via wp_localize_script)
+        if (window.commandifyData && window.commandifyData.commands) {
+            setCommands(window.commandifyData.commands);
+            setLoading(false);
+        } else {
+            setError('Commands not available');
+            setLoading(false);
+        }
     }, []);
 
     return { commands, loading, error };
