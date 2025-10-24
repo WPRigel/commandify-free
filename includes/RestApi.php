@@ -205,7 +205,8 @@ class RestApi {
         do_action('commandify_before_execute', $command_id, $context);
 
         try {
-            $result = call_user_func($command['callback'], $context);
+            // Pass the full request object to callback so it can access all params
+            $result = call_user_func($command['callback'], $request);
 
             do_action('commandify_after_execute', $command_id, $result, $context);
 

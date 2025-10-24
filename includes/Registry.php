@@ -55,6 +55,7 @@ class Registry {
             'priority' => 10,
             'source' => $this->detect_source(),
             'disabled' => false,
+            'context' => [],
         ];
 
         $command = wp_parse_args($command, $defaults);

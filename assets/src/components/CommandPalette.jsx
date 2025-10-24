@@ -74,7 +74,16 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         .filter(cmd => !hiddenCommands.includes(cmd.id))
         .slice(0, resultsPerPage);
 
-    results = applyFilters('commandify.commands', results, { query, searchMode, isOpen, proReady });
+    // Filter by context - show contextual commands only on matching screens
+    const currentScreen = commandifyData.currentScreen || '';
+    if (currentScreen && query !== '') {
+        results = results.filter(cmd => {
+            if (!cmd.context || cmd.context.length === 0) return true;
+            return cmd.context.includes(currentScreen);
+        });
+    }
+
+    results = applyFilters('commandify.commands', results, { query, searchMode, isOpen, proReady, currentScreen });
 
     const { toasts, success, error, removeToast } = useToast();
     const overlayRef = useRef(null);
@@ -263,6 +272,10 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         setExecutingCommandId(command.id);
 
         try {
+            // Get current post ID from URL or WordPress globals
+            const urlParams = new URLSearchParams(window.location.search);
+            const postId = urlParams.get('post') || (window.wp && window.wp.data && window.wp.data.select('core/editor')?.getCurrentPostId());
+
             const response = await fetch(commandifyData.apiUrl + '/execute', {
                 method: 'POST',
                 headers: {
@@ -271,14 +284,73 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                 },
                 body: JSON.stringify({
                     command_id: command.id,
-                    context: {}
+                    context: {},
+                    post_id: postId || null
                 })
             });
 
             const result = await response.json();
 
             if (result.success) {
-                success(result.message || __('Command executed successfully', 'commandify'));
+                // Show toast message only if not silent
+                if (!result.silent) {
+                    success(result.message || __('Command executed successfully', 'commandify'));
+                }
+
+                // If the result contains a JavaScript action, execute it
+                if (result.js_action) {
+                    const actionParts = result.js_action.split(':');
+                    const action = actionParts[0];
+                    const target = actionParts.slice(1).join(':'); // Handle URLs with colons
+
+                    if (action === 'click') {
+                        const element = document.querySelector(target);
+                        if (element) {
+                            element.click();
+                            onClose();
+                            return;
+                        }
+                    } else if (action === 'doubleclick' || action === 'dblclick' ) {
+                        // Support for double-click actions
+                        const element = document.querySelector(target);
+                        if (element) {
+                            // Dispatch both 'click' and 'dblclick' events to ensure compatibility with different handlers
+                            // Instead of simulating two clicks, dispatch a real dblclick event
+                            const dblClickEvent = new MouseEvent('dblclick', { bubbles: true, cancelable: true });
+                            element.dispatchEvent(dblClickEvent);
+                            onClose();
+                            return;
+                        }
+                    } else if (action === 'focus') {
+                        const element = document.querySelector(target);
+                        if (element) {
+                            onClose();
+                            setTimeout(() => {
+                                element.focus();
+                                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }, 100);
+                            return;
+                        }
+                    } else if (action === 'open') {
+                        window.open(target, '_blank');
+                        onClose();
+                        return;
+                    }
+                }
+
+                // If the result contains a reload flag, reload the page
+                if (result.reload) {
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000); // Wait 1 second to show the toast message
+                    return;
+                }
+
+                // If the result contains a redirect, navigate to it
+                if (result.redirect) {
+                    window.location.href = result.redirect;
+                    return;
+                }
 
                 // If the result contains updated preferences, reload them
                 if (result.data && command.id && command.id.startsWith('set-')) {
