@@ -54,6 +54,9 @@ class Assets {
         // Get all commands filtered by capability
         $commands = Registry::get_instance()->get_commands();
 
+        // Allow Pro features to enrich commands (add metadata, state, etc.)
+        $commands = apply_filters('commandify_get_commands', $commands);
+
         wp_localize_script('commandify', 'commandifyData', [
             'nonce' => wp_create_nonce('wp_rest'),
             'apiUrl' => rest_url('commandify/v1'),

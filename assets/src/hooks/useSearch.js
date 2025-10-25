@@ -152,6 +152,19 @@ function useSearch(query, commands, debounceDelay = 150) {
             return;
         }
 
+        // Special queries that should bypass search and let filters handle them
+        const specialQueries = [
+            debouncedQuery.trim().startsWith('>'),          // Namespace mode
+            debouncedQuery.trim().toLowerCase().startsWith('toggle')  // Toggle prefix
+        ];
+
+        if (specialQueries.some(Boolean)) {
+            // Don't filter - return all commands so filters can process them
+            setResults(sortedCommands);
+            setSearchTime(0);
+            return;
+        }
+
         const start = performance.now();
         const filtered = searchCommands(sortedCommands, debouncedQuery);
         const duration = performance.now() - start;

@@ -118,9 +118,9 @@ class Registry {
         }
 
         // Validate type
-        $valid_types = ['navigation', 'action', 'search'];
+        $valid_types = ['navigation', 'action', 'search', 'toggle'];
         if (!in_array($command['type'], $valid_types, true)) {
-            return new \WP_Error('invalid_type', 'Command type must be navigation, action, or search');
+            return new \WP_Error('invalid_type', 'Command type must be navigation, action, search, or toggle');
         }
 
         // Validate ID format

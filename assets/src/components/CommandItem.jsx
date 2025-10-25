@@ -12,6 +12,11 @@ function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, 
     const isUserPreview = hasMetadata && command.metadata.type === 'user';
     const isPostPreview = hasMetadata && command.metadata.type === 'post';
 
+    // Check if this is a toggle command
+    const isToggle = command.type === 'toggle';
+    const toggleState = command.toggle_state;
+    const stateLabel = command.state_label || (toggleState ? 'ON' : 'OFF');
+
     const handleFavoriteClick = (e) => {
         e.stopPropagation(); // Prevent command execution
         if (onFavoriteToggle) {
@@ -107,14 +112,21 @@ function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, 
                     </div>
                 ) : (
                     <>
-                        <div className="commandify-command-title">{command.title}</div>
+                        <div className="commandify-command-title">
+                            {command.title}
+                            {isToggle && (
+                                <span className={`commandify-toggle-indicator ${toggleState ? 'is-on' : 'is-off'}`}>
+                                    {toggleState ? '🟢' : '🔘'} {stateLabel}
+                                </span>
+                            )}
+                        </div>
                         {command.description && (
                             <div className="commandify-command-description">{command.description}</div>
                         )}
                     </>
                 )}
             </div>
-            {command.category && (
+            {command.category && !isToggle && (
                 <div className="commandify-command-badge">{command.category}</div>
             )}
             {showFavoriteButton && (

@@ -219,6 +219,19 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
             setSearchResults(command.actions);
             setQuery('');
             setSelectedIndex(0);
+        } else if (command.type === 'toggle') {
+            // Toggle commands use custom handler
+            if (window.commandifyExecuteToggle) {
+                window.commandifyExecuteToggle(command, {
+                    setIsExecuting,
+                    setExecutingCommandId,
+                    success,
+                    error,
+                    onClose
+                });
+            } else {
+                error(__('Toggle handler not loaded', 'commandify'));
+            }
         } else if (command.type === 'action') {
             // Check if command needs confirmation
             if (command.confirm) {
