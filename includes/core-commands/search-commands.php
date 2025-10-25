@@ -51,6 +51,13 @@ add_action('commandify_register_commands', function() {
             $priority = 65;
         }
 
+        // Determine context screens where this search is contextually relevant
+        $search_context = [
+            'edit-' . $post_type->name,  // List screen (e.g., edit-post)
+            $post_type->name,             // Edit screen (e.g., post)
+            $post_type->name === 'post' ? 'post-new' : $post_type->name . '-new'  // New screen
+        ];
+
         commandify_register_command([
             'id' => 'search-' . $post_type->name,
             'title' => sprintf(__('Search %s', 'commandify'), $label),
@@ -65,7 +72,8 @@ add_action('commandify_register_commands', function() {
             'capability' => $capability,
             'priority' => $priority,
             'placeholder' => sprintf(__('Search %s...', 'commandify'), strtolower($label)),
-            'min_chars' => 2
+            'min_chars' => 2,
+            'context' => $search_context
         ]);
     }
 
@@ -82,7 +90,8 @@ add_action('commandify_register_commands', function() {
         'capability' => 'list_users',
         'priority' => 60,
         'placeholder' => __('Search users...', 'commandify'),
-        'min_chars' => 2
+        'min_chars' => 2,
+        'context' => ['users', 'user-edit', 'user-new']
     ]);
 
     // Search Media
@@ -98,7 +107,8 @@ add_action('commandify_register_commands', function() {
         'capability' => 'upload_files',
         'priority' => 55,
         'placeholder' => __('Search media...', 'commandify'),
-        'min_chars' => 2
+        'min_chars' => 2,
+        'context' => ['upload', 'attachment']
     ]);
 }, 10);
 

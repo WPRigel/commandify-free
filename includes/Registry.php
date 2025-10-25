@@ -19,7 +19,7 @@ class Registry {
 
     private function __construct() {
         // Load commands on init at priority 10 (after all command files have registered their hooks on plugins_loaded)
-        add_action('init', [$this, 'load_commands'], 10);
+        add_action('init', [$this, 'load_commands'], 9999);
     }
 
     public function load_commands() {
@@ -35,11 +35,6 @@ class Registry {
     public function register_command($command) {
         $validation = $this->validate_command($command);
 
-		// error_log('-------------------------' );
-		// error_log('Command id: ' . print_r($command, true));
-		// error_log('Command id: ' . print_r($command['id'], true));
-		// // error_log('Command id: ' . print_r($command['capability'], true));
-		// error_log('-------------------------' );
 
         if (is_wp_error($validation)) {
             return $validation;
@@ -129,8 +124,8 @@ class Registry {
         }
 
         // Validate ID format
-        if (!preg_match('/^[a-z0-9-]+$/', $command['id'])) {
-            return new \WP_Error('invalid_id', 'Command ID must be lowercase alphanumeric with hyphens only.');
+        if (!preg_match('/^[a-z0-9_-]+$/', $command['id'])) {
+            return new \WP_Error('invalid_id', 'Command ID must be lowercase alphanumeric with hyphens and underscores only.');
         }
 
         // Check for duplicate ID

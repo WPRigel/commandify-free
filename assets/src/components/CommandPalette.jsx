@@ -74,12 +74,44 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         .filter(cmd => !hiddenCommands.includes(cmd.id))
         .slice(0, resultsPerPage);
 
-    // Filter by context - show contextual commands only on matching screens
+    // Note: Context filtering is now handled by Pro JavaScript for smart grouping
+    // Pro will show contextual commands in CONTEXTUAL group when they match,
+    // and in ALL COMMANDS group when they don't match
     const currentScreen = commandifyData.currentScreen || '';
-    if (currentScreen && query !== '') {
+
+    // Filter contextual commands based on post status (published vs draft)
+    if (window.wp && window.wp.data && window.wp.data.select('core/editor')) {
+        const postStatus = window.wp.data.select('core/editor').getEditedPostAttribute('status');
+        const isPublished = postStatus === 'publish';
+        const isNewPost = !window.wp.data.select('core/editor').getCurrentPostId();
+
         results = results.filter(cmd => {
-            if (!cmd.context || cmd.context.length === 0) return true;
-            return cmd.context.includes(currentScreen);
+            // Check for draft/update commands
+            if (cmd.id && cmd.id.includes('-draft')) {
+                // Show draft commands only for unpublished/new posts
+                return !isPublished;
+            }
+
+            // Check for save/update commands (but not draft)
+            if (cmd.id && (cmd.id.startsWith('save-') || cmd.id.startsWith('update-')) && !cmd.id.includes('-draft')) {
+                // Show update commands only for published posts
+                return isPublished;
+            }
+
+            // Check for view commands
+            if (cmd.id && cmd.id.startsWith('view-')) {
+                // Show view commands only for published posts
+                return isPublished;
+            }
+
+            // Check for trash commands
+            if (cmd.id && cmd.id.startsWith('trash-')) {
+                // Show trash only on edit screens (not new post)
+                return !isNewPost;
+            }
+
+            // All other commands pass through
+            return true;
         });
     }
 

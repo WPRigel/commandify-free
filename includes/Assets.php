@@ -50,6 +50,7 @@ class Assets {
         $current_screen = get_current_screen();
         $screen_id = $current_screen ? $current_screen->id : '';
 
+
         // Get all commands filtered by capability
         $commands = Registry::get_instance()->get_commands();
 

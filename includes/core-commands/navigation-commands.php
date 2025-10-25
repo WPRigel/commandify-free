@@ -250,8 +250,53 @@ add_action('commandify_register_commands', function() {
                     explode(' ', strtolower($submenu_title))
                 );
 
-                // Register submenu command
-                commandify_register_command([
+                // Determine context for this submenu based on its purpose
+                $submenu_context = [];
+
+                // "Add New", "Add Post", "Add Page" etc. submenus should appear on list screens
+                if (stripos($submenu_title, 'Add New') !== false ||
+                    stripos($submenu_title, 'Add Post') !== false ||
+                    stripos($submenu_title, 'Add Page') !== false ||
+                    stripos($submenu_title, 'Add ') === 0) {
+
+                    // Extract post type from menu slug
+                    if (strpos($menu_slug, 'post_type=') !== false) {
+                        preg_match('/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches);
+                        if (!empty($matches[1])) {
+                            $submenu_context[] = 'edit-' . $matches[1]; // e.g., edit-page
+                        }
+                    } elseif ($menu_slug === 'edit.php') {
+                        $submenu_context[] = 'edit-post'; // Posts list page
+                    } elseif ($menu_slug === 'upload.php') {
+                        $submenu_context[] = 'upload'; // Media library
+                    } elseif ($menu_slug === 'users.php') {
+                        $submenu_context[] = 'users'; // Users list page
+                    }
+                }
+
+                // "All X" submenus should appear on edit/new screens
+                if (stripos($submenu_title, 'All ') === 0) {
+                    // Extract post type from menu slug
+                    if (strpos($menu_slug, 'post_type=') !== false) {
+                        preg_match('/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches);
+                        if (!empty($matches[1])) {
+                            $post_type = $matches[1];
+                            $submenu_context[] = $post_type; // e.g., page (edit screen)
+                            $submenu_context[] = $post_type . '-new'; // e.g., page-new
+                        }
+                    } elseif ($menu_slug === 'edit.php') {
+                        $submenu_context[] = 'post'; // Post edit screen
+                        $submenu_context[] = 'post-new'; // New post screen
+                    } elseif ($menu_slug === 'upload.php') {
+                        $submenu_context[] = 'attachment'; // Media edit
+                    } elseif ($menu_slug === 'users.php') {
+                        $submenu_context[] = 'user-edit'; // User edit
+                        $submenu_context[] = 'user-new'; // New user
+                    }
+                }
+
+                // Build command array
+                $submenu_command = [
                     'id' => $submenu_command_id,
                     'title' => $hierarchical_title,
                     'description' => sprintf(__('Navigate to %s', 'commandify'), $submenu_title),
@@ -262,11 +307,32 @@ add_action('commandify_register_commands', function() {
                     'keywords' => array_unique($submenu_keywords),
                     'capability' => $submenu_capability,
                     'priority' => $priority--
-                ]);
+                ];
+
+                // Only add context if it has values (don't add empty arrays)
+                if (!empty($submenu_context)) {
+                    $submenu_command['context'] = $submenu_context;
+                }
+
+                // Register submenu command
+                commandify_register_command($submenu_command);
             }
         } else {
-            // Register top-level menu without submenus
-            commandify_register_command([
+            // Determine context for top-level menus
+            // For custom post types, the top-level menu goes to the list page,
+            // so it should be contextual on edit/new screens
+            $menu_context = [];
+            if (strpos($menu_slug, 'post_type=') !== false) {
+                preg_match('/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches);
+                if (!empty($matches[1])) {
+                    $post_type = $matches[1];
+                    $menu_context[] = $post_type; // Edit screen (e.g., ap_announcement)
+                    $menu_context[] = $post_type . '-new'; // New screen (e.g., ap_announcement-new)
+                }
+            }
+
+            // Build command array
+            $menu_command = [
                 'id' => $command_id,
                 'title' => $menu_title,
                 'description' => sprintf(__('Navigate to %s', 'commandify'), $menu_title),
@@ -277,7 +343,15 @@ add_action('commandify_register_commands', function() {
                 'keywords' => array_unique($keywords),
                 'capability' => $menu_capability,
                 'priority' => $priority--
-            ]);
+            ];
+
+            // Only add context if it has values
+            if (!empty($menu_context)) {
+                $menu_command['context'] = $menu_context;
+            }
+
+            // Register top-level menu without submenus
+            commandify_register_command($menu_command);
         }
     }
 
