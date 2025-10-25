@@ -22,6 +22,7 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     const [mouseHoverEnabled, setMouseHoverEnabled] = useState(true);
     const [proReady, setProReady] = useState(false);
     const [favoriteIds, setFavoriteIds] = useState([]);
+    const [patternUpdate, setPatternUpdate] = useState(0);
     const { commands, loading } = useCommands();
 
     useEffect(() => {
@@ -38,6 +39,16 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         }
 
         return () => window.removeEventListener('commandify-pro-loaded', handleProLoaded);
+    }, []);
+
+    useEffect(() => {
+        const handlePatternUpdated = () => {
+            // Force re-render when pattern data arrives
+            setPatternUpdate(prev => prev + 1);
+        };
+        window.addEventListener('commandify-pattern-updated', handlePatternUpdated);
+
+        return () => window.removeEventListener('commandify-pattern-updated', handlePatternUpdated);
     }, []);
 
     const loadFavoriteIds = async () => {
@@ -115,7 +126,7 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         });
     }
 
-    results = applyFilters('commandify.commands', results, { query, searchMode, isOpen, proReady, currentScreen });
+    results = applyFilters('commandify.commands', results, { query, searchMode, isOpen, proReady, currentScreen, patternUpdate });
 
     const { toasts, success, error, removeToast } = useToast();
     const overlayRef = useRef(null);

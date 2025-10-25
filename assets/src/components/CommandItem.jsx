@@ -7,6 +7,11 @@ function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, 
     // Check if icon is a URL or dashicon class
     const isImageIcon = command.icon && (command.icon.startsWith('http://') || command.icon.startsWith('https://'));
 
+    // Check if this is a rich preview command with metadata
+    const hasMetadata = command.metadata && typeof command.metadata === 'object';
+    const isUserPreview = hasMetadata && command.metadata.type === 'user';
+    const isPostPreview = hasMetadata && command.metadata.type === 'post';
+
     const handleFavoriteClick = (e) => {
         e.stopPropagation(); // Prevent command execution
         if (onFavoriteToggle) {
@@ -16,7 +21,7 @@ function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, 
 
     return (
         <div
-            className={className}
+            className={`${className} ${hasMetadata ? 'has-preview' : ''}`}
             onClick={isCommandDisabled ? undefined : onClick}
             onMouseEnter={isCommandDisabled ? undefined : onMouseEnter}
             role="option"
@@ -25,6 +30,8 @@ function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, 
             <div className="commandify-command-icon">
                 {isExecuting ? (
                     <span className="dashicons dashicons-update spin"></span>
+                ) : isUserPreview && command.metadata.avatar ? (
+                    <img src={command.metadata.avatar} alt="" className="commandify-command-avatar" />
                 ) : isImageIcon ? (
                     <img src={command.icon} alt="" className="commandify-command-icon-img" />
                 ) : (
@@ -32,9 +39,79 @@ function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, 
                 )}
             </div>
             <div className="commandify-command-content">
-                <div className="commandify-command-title">{command.title}</div>
-                {command.description && (
-                    <div className="commandify-command-description">{command.description}</div>
+                {isPostPreview ? (
+                    <div className="commandify-preview-post">
+                        <div className="commandify-preview-header">
+                            <div className="commandify-preview-title">{command.metadata.title}</div>
+                            <div className="commandify-preview-id">ID: {command.metadata.post_id}</div>
+                        </div>
+                        <div className="commandify-preview-meta">
+                            <span className="commandify-preview-meta-item">
+                                <span className="dashicons dashicons-admin-post"></span>
+                                {command.metadata.post_type}
+                            </span>
+                            <span className="commandify-preview-meta-item">
+                                <span className="dashicons dashicons-calendar"></span>
+                                {command.metadata.date}
+                            </span>
+                            <span className="commandify-preview-meta-item">
+                                <span className="dashicons dashicons-admin-users"></span>
+                                {command.metadata.author}
+                            </span>
+                            <span className="commandify-preview-meta-item">
+                                <span className="dashicons dashicons-flag"></span>
+                                {command.metadata.status}
+                            </span>
+                        </div>
+                        {command.metadata.categories && command.metadata.categories.length > 0 && (
+                            <div className="commandify-preview-taxonomy">
+                                <span className="commandify-preview-taxonomy-label">Categories:</span>
+                                {command.metadata.categories.map((cat, index) => (
+                                    <span key={index} className="commandify-preview-tag">{cat}</span>
+                                ))}
+                            </div>
+                        )}
+                        {command.metadata.tags && command.metadata.tags.length > 0 && (
+                            <div className="commandify-preview-taxonomy">
+                                <span className="commandify-preview-taxonomy-label">Tags:</span>
+                                {command.metadata.tags.map((tag, index) => (
+                                    <span key={index} className="commandify-preview-tag">{tag}</span>
+                                ))}
+                            </div>
+                        )}
+                        {command.metadata.excerpt && (
+                            <div className="commandify-preview-excerpt">{command.metadata.excerpt}</div>
+                        )}
+                    </div>
+                ) : isUserPreview ? (
+                    <div className="commandify-preview-user">
+                        <div className="commandify-preview-header">
+                            <div className="commandify-preview-title">{command.metadata.display_name}</div>
+                            <div className="commandify-preview-id">ID: {command.metadata.user_id}</div>
+                        </div>
+                        <div className="commandify-preview-user-email">{command.metadata.email}</div>
+                        <div className="commandify-preview-meta">
+                            <span className="commandify-preview-meta-item">
+                                <span className="dashicons dashicons-admin-users"></span>
+                                {command.metadata.role}
+                            </span>
+                            <span className="commandify-preview-meta-item">
+                                <span className="dashicons dashicons-calendar"></span>
+                                Registered {command.metadata.registered}
+                            </span>
+                            <span className="commandify-preview-meta-item">
+                                <span className="dashicons dashicons-admin-post"></span>
+                                {command.metadata.post_count} posts
+                            </span>
+                        </div>
+                    </div>
+                ) : (
+                    <>
+                        <div className="commandify-command-title">{command.title}</div>
+                        {command.description && (
+                            <div className="commandify-command-description">{command.description}</div>
+                        )}
+                    </>
                 )}
             </div>
             {command.category && (
