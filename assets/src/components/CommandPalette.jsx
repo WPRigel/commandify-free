@@ -80,52 +80,35 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     // No debouncing for pre-loaded commands (instant filtering)
     const { results: filteredResults, searching, searchTime } = useSearch(query, commands, 0);
 
-    // Filter out hidden commands and limit results
+    // Filter out hidden commands
     let results = filteredResults
-        .filter(cmd => !hiddenCommands.includes(cmd.id))
-        .slice(0, resultsPerPage);
+        .filter(cmd => !hiddenCommands.includes(cmd.id));
 
-    // Note: Context filtering is now handled by Pro JavaScript for smart grouping
-    // Pro will show contextual commands in CONTEXTUAL group when they match,
-    // and in ALL COMMANDS group when they don't match
     const currentScreen = commandifyData.currentScreen || '';
 
-    // Filter contextual commands based on post status (published vs draft)
-    if (window.wp && window.wp.data && window.wp.data.select('core/editor')) {
-        const postStatus = window.wp.data.select('core/editor').getEditedPostAttribute('status');
-        const isPublished = postStatus === 'publish';
-        const isNewPost = !window.wp.data.select('core/editor').getCurrentPostId();
-
+    // Filter by screen context BEFORE smart-default-view runs
+    // Post status filtering happens inside smart-default-view
+    if (currentScreen) {
         results = results.filter(cmd => {
-            // Check for draft/update commands
-            if (cmd.id && cmd.id.includes('-draft')) {
-                // Show draft commands only for unpublished/new posts
-                return !isPublished;
+            // Keep global commands (no context)
+            if (!cmd.context || cmd.context.length === 0) {
+                return true;
             }
 
-            // Check for save/update commands (but not draft)
-            if (cmd.id && (cmd.id.startsWith('save-') || cmd.id.startsWith('update-')) && !cmd.id.includes('-draft')) {
-                // Show update commands only for published posts
-                return isPublished;
+            // Keep navigation and search commands regardless
+            if (cmd.type === 'navigation' || cmd.type === 'search') {
+                return true;
             }
 
-            // Check for view commands
-            if (cmd.id && cmd.id.startsWith('view-')) {
-                // Show view commands only for published posts
-                return isPublished;
-            }
-
-            // Check for trash commands
-            if (cmd.id && cmd.id.startsWith('trash-')) {
-                // Show trash only on edit screens (not new post)
-                return !isNewPost;
-            }
-
-            // All other commands pass through
-            return true;
+            // Check if current screen matches command's context
+            return cmd.context.includes(currentScreen);
         });
     }
 
+    // Limit results
+    results = results.slice(0, resultsPerPage);
+
+    // Apply filters (smart-default-view will handle post status filtering and grouping)
     results = applyFilters('commandify.commands', results, { query, searchMode, isOpen, proReady, currentScreen, patternUpdate });
 
     const { toasts, success, error, removeToast } = useToast();
