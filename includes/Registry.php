@@ -70,6 +70,12 @@ class Registry {
         $user_commands = [];
 
         foreach ($this->commands as $command) {
+            // Skip pattern type commands - they're used internally for dynamic pattern detection
+            // Patterns are passed separately to JavaScript via commandifyPro.patterns
+            if ($command['type'] === 'pattern') {
+                continue;
+            }
+
             // Check capability - skip in non-web contexts (CLI/REST without user)
             if (is_user_logged_in() || is_admin()) {
                 $capability = $command['capability'];
@@ -107,6 +113,22 @@ class Registry {
         return $this->commands[$command_id] ?? null;
     }
 
+    /**
+     * Get all registered commands including pattern types
+     * Used internally by features like DynamicPatterns
+     * Does not filter by capability or type
+     *
+     * @return array
+     */
+    public function get_all_commands_internal() {
+        // Ensure commands are loaded
+        if (empty($this->commands)) {
+            $this->load_commands();
+        }
+
+        return $this->commands;
+    }
+
     private function validate_command($command) {
         // Required fields
         $required = ['id', 'title', 'type'];
@@ -118,9 +140,9 @@ class Registry {
         }
 
         // Validate type
-        $valid_types = ['navigation', 'action', 'search', 'toggle'];
+        $valid_types = ['navigation', 'action', 'search', 'toggle', 'pattern'];
         if (!in_array($command['type'], $valid_types, true)) {
-            return new \WP_Error('invalid_type', 'Command type must be navigation, action, search, or toggle');
+            return new \WP_Error('invalid_type', 'Command type must be navigation, action, search, toggle, or pattern');
         }
 
         // Validate ID format

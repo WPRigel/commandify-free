@@ -1,5 +1,32 @@
 import { useState, useEffect } from '@wordpress/element';
 
+/**
+ * Sanitize HTML to prevent XSS attacks
+ * Allows safe HTML tags and attributes
+ */
+function sanitizeHtml(html) {
+    if (!html) return '';
+
+    const div = document.createElement('div');
+    div.innerHTML = html;
+
+    // Remove script tags and event handlers
+    const scripts = div.querySelectorAll('script');
+    scripts.forEach(script => script.remove());
+
+    // Remove on* event attributes
+    const allElements = div.querySelectorAll('*');
+    allElements.forEach(el => {
+        Array.from(el.attributes).forEach(attr => {
+            if (attr.name.startsWith('on')) {
+                el.removeAttribute(attr.name);
+            }
+        });
+    });
+
+    return div.innerHTML;
+}
+
 function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, disabled, onFavoriteToggle, isFavorite, showFavoriteButton }) {
     const isCommandDisabled = command.disabled || disabled;
     const className = `commandify-command ${isSelected ? 'is-selected' : ''} ${isCommandDisabled ? 'is-disabled' : ''} ${isExecuting ? 'is-executing' : ''}`;
@@ -11,6 +38,7 @@ function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, 
     const hasMetadata = command.metadata && typeof command.metadata === 'object';
     const isUserPreview = hasMetadata && command.metadata.type === 'user';
     const isPostPreview = hasMetadata && command.metadata.type === 'post';
+    const hasCustomHtml = hasMetadata && command.metadata.html;
 
     // Check if this is a toggle command
     const isToggle = command.type === 'toggle';
@@ -44,7 +72,12 @@ function CommandItem({ command, isSelected, onClick, onMouseEnter, isExecuting, 
                 )}
             </div>
             <div className="commandify-command-content">
-                {isPostPreview ? (
+                {hasCustomHtml ? (
+                    <div
+                        className={`commandify-preview-custom ${command.metadata.css_class || ''}`}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(command.metadata.html) }}
+                    />
+                ) : isPostPreview ? (
                     <div className="commandify-preview-post">
                         <div className="commandify-preview-header">
                             <div className="commandify-preview-title">{command.metadata.title}</div>
