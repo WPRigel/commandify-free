@@ -1,17 +1,17 @@
 import { useState, useEffect } from '@wordpress/element';
 
-function useDebounce(value, delay = 150) {
-    const [debouncedValue, setDebouncedValue] = useState(value);
+function useDebounce( value, delay = 150 ) {
+	const [ debouncedValue, setDebouncedValue ] = useState( value );
 
-    useEffect(() => {
-        const handler = setTimeout(() => {
-            setDebouncedValue(value);
-        }, delay);
+	useEffect( () => {
+		const handler = setTimeout( () => {
+			setDebouncedValue( value );
+		}, delay );
 
-        return () => clearTimeout(handler);
-    }, [value, delay]);
+		return () => clearTimeout( handler );
+	}, [ value, delay ] );
 
-    return debouncedValue;
+	return debouncedValue;
 }
 
 export default useDebounce;

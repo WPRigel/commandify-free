@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "start": "wp-scripts start",
-    "build": "wp-scripts build"
+    "build": "wp-scripts build",
+    "lint": "wp-scripts lint-js ./assets/src --fix",
+    "lint:check": "wp-scripts lint-js ./assets/src"
   },
   "devDependencies": {
     "@wordpress/scripts": "^26.19.0"

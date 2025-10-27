@@ -4,180 +4,182 @@ import useDebounce from './useDebounce';
 /**
  * Custom lightweight search algorithm
  * Only matches in title and keywords for accurate results
+ * @param commands
+ * @param query
  */
-function searchCommands(commands, query) {
-    const searchQuery = query.toLowerCase().trim();
-    const searchWords = searchQuery.split(/\s+/).filter(w => w.length > 0);
+function searchCommands( commands, query ) {
+	const searchQuery = query.toLowerCase().trim();
+	const searchWords = searchQuery.split( /\s+/ ).filter( ( w ) => w.length > 0 );
 
-    // Special handling: if query is exactly "go to" or "navigate", only show navigation commands
-    const isNavigateQuery = searchQuery === 'go to' || searchQuery === 'navigate';
+	// Special handling: if query is exactly "go to" or "navigate", only show navigation commands
+	const isNavigateQuery = searchQuery === 'go to' || searchQuery === 'navigate';
 
-    const scored = commands.map(cmd => {
-        let score = 0;
-        const title = (cmd.title || '').toLowerCase();
-        const keywords = Array.isArray(cmd.keywords) ? cmd.keywords.map(k => k.toLowerCase()) : [];
-        const category = (cmd.category || '').toLowerCase();
+	const scored = commands.map( ( cmd ) => {
+		let score = 0;
+		const title = ( cmd.title || '' ).toLowerCase();
+		const keywords = Array.isArray( cmd.keywords ) ? cmd.keywords.map( ( k ) => k.toLowerCase() ) : [];
+		const category = ( cmd.category || '' ).toLowerCase();
 
-        // Filter for navigate-only queries
-        if (isNavigateQuery) {
-            if (category !== 'navigation') {
-                return { cmd, score: 0 };
-            }
-            score += 2000; // Very high priority for navigation category
-        }
+		// Filter for navigate-only queries
+		if ( isNavigateQuery ) {
+			if ( category !== 'navigation' ) {
+				return { cmd, score: 0 };
+			}
+			score += 2000; // Very high priority for navigation category
+		}
 
-        // Split title into words (by space, dash, arrow)
-        const titleWords = title.split(/[\s\-→]+/).filter(w => w.length > 0);
+		// Split title into words (by space, dash, arrow)
+		const titleWords = title.split( /[\s\-→]+/ ).filter( ( w ) => w.length > 0 );
 
-        // 1. Exact match in title (highest priority)
-        if (title === searchQuery) {
-            score += 1000;
-        }
+		// 1. Exact match in title (highest priority)
+		if ( title === searchQuery ) {
+			score += 1000;
+		}
 
-        // 2. Title starts with query (very high priority)
-        if (title.startsWith(searchQuery)) {
-            score += 800;
-        }
+		// 2. Title starts with query (very high priority)
+		if ( title.startsWith( searchQuery ) ) {
+			score += 800;
+		}
 
-        // 3. All search words must match in title or keywords
-        // This is the key change - check if ALL words in the query exist
-        const allWordsMatch = searchWords.every(searchWord => {
-            // Check if word exists in title words (starts with or exact match)
-            const inTitle = titleWords.some(tw =>
-                tw === searchWord || tw.startsWith(searchWord) || title.includes(searchWord)
-            );
+		// 3. All search words must match in title or keywords
+		// This is the key change - check if ALL words in the query exist
+		const allWordsMatch = searchWords.every( ( searchWord ) => {
+			// Check if word exists in title words (starts with or exact match)
+			const inTitle = titleWords.some( ( tw ) =>
+				tw === searchWord || tw.startsWith( searchWord ) || title.includes( searchWord ),
+			);
 
-            // Check if word exists in keywords
-            const inKeywords = keywords.some(k =>
-                k === searchWord || k.startsWith(searchWord) || k.includes(searchWord)
-            );
+			// Check if word exists in keywords
+			const inKeywords = keywords.some( ( k ) =>
+				k === searchWord || k.startsWith( searchWord ) || k.includes( searchWord ),
+			);
 
-            return inTitle || inKeywords;
-        });
+			return inTitle || inKeywords;
+		} );
 
-        // If not all words match, return 0 score (exclude this result)
-        if (!allWordsMatch && !isNavigateQuery) {
-            return { cmd, score: 0 };
-        }
+		// If not all words match, return 0 score (exclude this result)
+		if ( ! allWordsMatch && ! isNavigateQuery ) {
+			return { cmd, score: 0 };
+		}
 
-        // 4. Word boundary matches in title (high priority)
-        // Count how many search words are found at word boundaries
-        let wordBoundaryMatches = 0;
-        searchWords.forEach(searchWord => {
-            if (titleWords.some(tw => tw.startsWith(searchWord))) {
-                wordBoundaryMatches++;
-                score += 300;
-            }
-        });
+		// 4. Word boundary matches in title (high priority)
+		// Count how many search words are found at word boundaries
+		let wordBoundaryMatches = 0;
+		searchWords.forEach( ( searchWord ) => {
+			if ( titleWords.some( ( tw ) => tw.startsWith( searchWord ) ) ) {
+				wordBoundaryMatches++;
+				score += 300;
+			}
+		} );
 
-        // 5. Exact word match in title (high priority)
-        searchWords.forEach(searchWord => {
-            if (titleWords.some(tw => tw === searchWord)) {
-                score += 250;
-            }
-        });
+		// 5. Exact word match in title (high priority)
+		searchWords.forEach( ( searchWord ) => {
+			if ( titleWords.some( ( tw ) => tw === searchWord ) ) {
+				score += 250;
+			}
+		} );
 
-        // 6. Title contains full query phrase (medium-high priority)
-        if (title.includes(searchQuery)) {
-            score += 150;
-        }
+		// 6. Title contains full query phrase (medium-high priority)
+		if ( title.includes( searchQuery ) ) {
+			score += 150;
+		}
 
-        // 7. Keyword exact match (medium priority)
-        if (keywords.some(k => k === searchQuery)) {
-            score += 120;
-        }
+		// 7. Keyword exact match (medium priority)
+		if ( keywords.some( ( k ) => k === searchQuery ) ) {
+			score += 120;
+		}
 
-        // 8. Keyword starts with query (medium priority)
-        if (keywords.some(k => k.startsWith(searchQuery))) {
-            score += 80;
-        }
+		// 8. Keyword starts with query (medium priority)
+		if ( keywords.some( ( k ) => k.startsWith( searchQuery ) ) ) {
+			score += 80;
+		}
 
-        // 9. Keyword contains query words (lower medium priority)
-        searchWords.forEach(searchWord => {
-            if (keywords.some(k => k.includes(searchWord))) {
-                score += 30;
-            }
-        });
+		// 9. Keyword contains query words (lower medium priority)
+		searchWords.forEach( ( searchWord ) => {
+			if ( keywords.some( ( k ) => k.includes( searchWord ) ) ) {
+				score += 30;
+			}
+		} );
 
-        // 10. Category match (medium priority)
-        if (category === searchQuery) {
-            score += 60;
-        }
+		// 10. Category match (medium priority)
+		if ( category === searchQuery ) {
+			score += 60;
+		}
 
-        // 11. Bonus for matching more words
-        if (wordBoundaryMatches === searchWords.length) {
-            score += 100; // All words matched at boundaries
-        }
+		// 11. Bonus for matching more words
+		if ( wordBoundaryMatches === searchWords.length ) {
+			score += 100; // All words matched at boundaries
+		}
 
-        // Boost score by priority if set
-        const priorityBoost = typeof cmd.priority === 'number' ? cmd.priority * 5 : 0;
-        score += priorityBoost;
+		// Boost score by priority if set
+		const priorityBoost = typeof cmd.priority === 'number' ? cmd.priority * 5 : 0;
+		score += priorityBoost;
 
-        return { cmd, score };
-    });
+		return { cmd, score };
+	} );
 
-    // Filter out zero scores and sort by score descending
-    return scored
-        .filter(item => item.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .map(item => item.cmd);
+	// Filter out zero scores and sort by score descending
+	return scored
+		.filter( ( item ) => item.score > 0 )
+		.sort( ( a, b ) => b.score - a.score )
+		.map( ( item ) => item.cmd );
 }
 
-function useSearch(query, commands, debounceDelay = 150) {
-    const [results, setResults] = useState(commands);
-    const [searchTime, setSearchTime] = useState(0);
-    const debouncedQuery = useDebounce(query, debounceDelay);
+function useSearch( query, commands, debounceDelay = 150 ) {
+	const [ results, setResults ] = useState( commands );
+	const [ searchTime, setSearchTime ] = useState( 0 );
+	const debouncedQuery = useDebounce( query, debounceDelay );
 
-    const sortedCommands = useMemo(() => {
-        if (!Array.isArray(commands)) {
-            return [];
-        }
+	const sortedCommands = useMemo( () => {
+		if ( ! Array.isArray( commands ) ) {
+			return [];
+		}
 
-        return [...commands].sort((a, b) => {
-            const priorityA = typeof a.priority === 'number' ? a.priority : 0;
-            const priorityB = typeof b.priority === 'number' ? b.priority : 0;
+		return [ ...commands ].sort( ( a, b ) => {
+			const priorityA = typeof a.priority === 'number' ? a.priority : 0;
+			const priorityB = typeof b.priority === 'number' ? b.priority : 0;
 
-            if (priorityA === priorityB) {
-                return (a.title || '').localeCompare(b.title || '');
-            }
+			if ( priorityA === priorityB ) {
+				return ( a.title || '' ).localeCompare( b.title || '' );
+			}
 
-            return priorityB - priorityA;
-        });
-    }, [commands]);
+			return priorityB - priorityA;
+		} );
+	}, [ commands ] );
 
-    useEffect(() => {
-        if (!debouncedQuery) {
-            setResults(sortedCommands);
-            setSearchTime(0);
-            return;
-        }
+	useEffect( () => {
+		if ( ! debouncedQuery ) {
+			setResults( sortedCommands );
+			setSearchTime( 0 );
+			return;
+		}
 
-        // Special queries that should bypass search and let filters handle them
-        const specialQueries = [
-            debouncedQuery.trim().startsWith('>'),          // Namespace mode
-            debouncedQuery.trim().toLowerCase().startsWith('toggle')  // Toggle prefix
-        ];
+		// Special queries that should bypass search and let filters handle them
+		const specialQueries = [
+			debouncedQuery.trim().startsWith( '>' ), // Namespace mode
+			debouncedQuery.trim().toLowerCase().startsWith( 'toggle' ), // Toggle prefix
+		];
 
-        if (specialQueries.some(Boolean)) {
-            // Don't filter - return all commands so filters can process them
-            setResults(sortedCommands);
-            setSearchTime(0);
-            return;
-        }
+		if ( specialQueries.some( Boolean ) ) {
+			// Don't filter - return all commands so filters can process them
+			setResults( sortedCommands );
+			setSearchTime( 0 );
+			return;
+		}
 
-        const start = performance.now();
-        const filtered = searchCommands(sortedCommands, debouncedQuery);
-        const duration = performance.now() - start;
+		const start = performance.now();
+		const filtered = searchCommands( sortedCommands, debouncedQuery );
+		const duration = performance.now() - start;
 
-        setResults(filtered);
-        setSearchTime(duration);
-    }, [debouncedQuery, sortedCommands]);
+		setResults( filtered );
+		setSearchTime( duration );
+	}, [ debouncedQuery, sortedCommands ] );
 
-    return {
-        results,
-        searching: false,
-        searchTime
-    };
+	return {
+		results,
+		searching: false,
+		searchTime,
+	};
 }
 
 export default useSearch;
