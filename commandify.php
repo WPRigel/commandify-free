@@ -12,72 +12,74 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: commandify
  * Domain Path: /languages
+ *
+ * @package Commandify
  */
 
 namespace WpRigel\Commandify;
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
-define('COMMANDIFY_VERSION', '1.0.0');
-define('COMMANDIFY_FILE', __FILE__);
-define('COMMANDIFY_PATH', plugin_dir_path(__FILE__));
-define('COMMANDIFY_URL', plugin_dir_url(__FILE__));
+define( 'COMMANDIFY_VERSION', '1.0.0' );
+define( 'COMMANDIFY_FILE', __FILE__ );
+define( 'COMMANDIFY_PATH', plugin_dir_path( __FILE__ ) );
+define( 'COMMANDIFY_URL', plugin_dir_url( __FILE__ ) );
 
-// Composer autoloader
+// Composer autoloader.
 require_once COMMANDIFY_PATH . 'vendor/autoload.php';
 
-// Load plugin functions early
+// Load plugin functions early.
 require_once COMMANDIFY_PATH . 'includes/functions.php';
 
 /**
  * Load text domain - must be first so translations are available for command files
  */
 function load_textdomain() {
-    load_plugin_textdomain('commandify', false, dirname(plugin_basename(__FILE__)) . '/languages');
+	load_plugin_textdomain( 'commandify', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }
-add_action('plugins_loaded', __NAMESPACE__ . '\\load_textdomain', 1);
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_textdomain', 1 );
 
 /**
  * Load core command files - must load after textdomain, before Registry
  */
 function load_command_files() {
-    require_once COMMANDIFY_PATH . 'includes/core-commands/navigation-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/action-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/search-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/installation-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/plugin-theme-commands.php';
-    require_once COMMANDIFY_PATH . 'includes/core-commands/user-commands.php';
+	require_once COMMANDIFY_PATH . 'includes/core-commands/navigation-commands.php';
+	require_once COMMANDIFY_PATH . 'includes/core-commands/action-commands.php';
+	require_once COMMANDIFY_PATH . 'includes/core-commands/search-commands.php';
+	require_once COMMANDIFY_PATH . 'includes/core-commands/installation-commands.php';
+	require_once COMMANDIFY_PATH . 'includes/core-commands/plugin-theme-commands.php';
+	require_once COMMANDIFY_PATH . 'includes/core-commands/user-commands.php';
 }
-add_action('plugins_loaded', __NAMESPACE__ . '\\load_command_files', 2);
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_command_files', 2 );
 
 /**
- * Initialize plugin - after command files are loaded
+ * Initialize plugin - after command files are loaded.
  */
 function early_init() {
-    // Initialize core classes
-    Registry::get_instance();
-    RestApi::init();
-    Assets::init();
-    Cache::init_hooks();
-    Settings::get_instance();
+	// Initialize core classes.
+	Registry::get_instance();
+	RestApi::init();
+	Assets::init();
+	Cache::init_hooks();
+	Settings::get_instance();
 }
-add_action('plugins_loaded', __NAMESPACE__ . '\\early_init', 3);
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\early_init', 3 );
 
 /**
  * Activation hook
  */
 function activate() {
-    Cache::clear();
+	Cache::clear();
 }
-register_activation_hook(__FILE__, __NAMESPACE__ . '\\activate');
+register_activation_hook( __FILE__, __NAMESPACE__ . '\\activate' );
 
 /**
  * Deactivation hook
  */
 function deactivate() {
-    Cache::clear();
+	Cache::clear();
 }
-register_deactivation_hook(__FILE__, __NAMESPACE__ . '\\deactivate');
+register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );
 
 /**
  * Load Pro features if available
@@ -86,18 +88,17 @@ register_deactivation_hook(__FILE__, __NAMESPACE__ . '\\deactivate');
  * Free version will work normally if pro folder doesn't exist
  */
 function load_pro_features() {
-    $pro_bootstrap = COMMANDIFY_PATH . 'pro/bootstrap.php';
+	$pro_bootstrap = COMMANDIFY_PATH . 'pro/bootstrap.php';
 
-    // Check if pro folder exists
-    if (!file_exists($pro_bootstrap)) {
-        return;
-    }
+	// Check if pro folder exists.
+	if ( ! file_exists( $pro_bootstrap ) ) {
+		return;
+	}
 
-    // Load pro bootstrap
-    require_once $pro_bootstrap;
+	// Load pro bootstrap.
+	require_once $pro_bootstrap;
 
-    // Initialize pro features
-    \WpRigel\Commandify\Pro\Bootstrap::init();
+	// Initialize pro features.
+	\WpRigel\Commandify\Pro\Bootstrap::init();
 }
-add_action('plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100);
-
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );

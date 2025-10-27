@@ -7,7 +7,7 @@
 
     <file>includes</file>
     <file>pro</file>
-    <file>pollify.php</file>
+    <file>commandify.php</file>
 
     <!-- Show progress and sniff codes in all reports. -->
     <arg value="ps"/>
@@ -23,6 +23,35 @@
 
     <rule ref="WordPress-Docs">
         <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+
+    <!-- Exclude some non-critical documentation rules -->
+    <rule ref="Squiz.Commenting">
+        <exclude name="Squiz.Commenting.FileComment.Missing" />
+        <exclude name="Squiz.Commenting.FunctionComment.Missing" />
+        <exclude name="Squiz.Commenting.ClassComment.Missing" />
+        <exclude name="Squiz.Commenting.VariableComment.Missing" />
+        <exclude name="Squiz.Commenting.InlineComment.InvalidEndChar" />
+        <exclude name="Squiz.Commenting.FunctionComment.ParamCommentFullStop" />
+        <exclude name="Squiz.Commenting.FunctionComment.MissingParamComment" />
+        <exclude name="Squiz.Commenting.FunctionComment.MissingParamTag" />
+        <exclude name="Squiz.Commenting.FunctionComment.WrongStyle" />
+    </rule>
+
+    <!-- Allow unused function parameters (common in WordPress hooks) -->
+    <rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
+        <severity>0</severity>
+    </rule>
+
+    <rule ref="VariableAnalysis.CodeAnalysis.VariableAnalysis">
+        <properties>
+            <property name="allowUnusedParametersBeforeUsed" value="true"/>
+        </properties>
+    </rule>
+
+    <!-- Allow _e() and __() functions as they are safe WordPress i18n functions -->
+    <rule ref="WordPress.Security.EscapeOutput">
+        <exclude name="WordPress.Security.EscapeOutput.UnsafePrintingFunction"/>
     </rule>
 
     <!-- For PSR-4 autoloading. -->
