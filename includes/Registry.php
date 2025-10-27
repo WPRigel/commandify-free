@@ -76,6 +76,9 @@ class Registry {
                 continue;
             }
 
+            // Setting commands are included but hidden by smart-default-view.js
+            // They only appear when user types ">" namespace
+
             // Check capability - skip in non-web contexts (CLI/REST without user)
             if (is_user_logged_in() || is_admin()) {
                 $capability = $command['capability'];
@@ -140,9 +143,9 @@ class Registry {
         }
 
         // Validate type
-        $valid_types = ['navigation', 'action', 'search', 'toggle', 'pattern'];
+        $valid_types = ['navigation', 'action', 'search', 'toggle', 'pattern', 'setting'];
         if (!in_array($command['type'], $valid_types, true)) {
-            return new \WP_Error('invalid_type', 'Command type must be navigation, action, search, toggle, or pattern');
+            return new \WP_Error('invalid_type', 'Command type must be navigation, action, search, toggle, pattern, or setting');
         }
 
         // Validate ID format

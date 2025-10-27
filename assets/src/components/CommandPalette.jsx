@@ -23,6 +23,7 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
     const [proReady, setProReady] = useState(false);
     const [favoriteIds, setFavoriteIds] = useState([]);
     const [patternUpdate, setPatternUpdate] = useState(0);
+    const [submenuItems, setSubmenuItems] = useState([]);
     const { commands, loading } = useCommands();
 
     useEffect(() => {
@@ -121,6 +122,7 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                 setSearchMode(null);
                 setSearchResults([]);
                 setNavigationStack([]);
+                setSubmenuItems([]);
             }
         }, [isOpen]);
 
@@ -199,11 +201,40 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
                 selectedIndex
             }]);
             setSearchMode({ ...command, isSubmenu: true });
+            setSubmenuItems(command.actions);
             setSearchResults(command.actions);
             setQuery('');
             setSelectedIndex(0);
+        } else if (command.type === 'setting') {
+            if (command.actions && command.actions.length > 0) {
+                // Setting commands with actions (select fields) work like submenu
+                setNavigationStack(prev => [...prev, {
+                    searchMode,
+                    searchResults,
+                    query,
+                    selectedIndex
+                }]);
+                setSearchMode({ ...command, isSubmenu: true });
+                setSubmenuItems(command.actions);
+                setSearchResults(command.actions);
+                setQuery('');
+                setSelectedIndex(0);
+            } else {
+                // Setting commands without actions (toggle, text, etc) use custom handler
+                if (window.commandifyExecuteSetting) {
+                    window.commandifyExecuteSetting(command, {
+                        setIsExecuting,
+                        setExecutingCommandId,
+                        success,
+                        error,
+                        onClose
+                    });
+                } else {
+                    error(__('Settings handler not loaded', 'commandify'));
+                }
+            }
         } else if (command.type === 'toggle') {
-            // Toggle commands use custom handler
+            // Legacy toggle support (should not be used anymore)
             if (window.commandifyExecuteToggle) {
                 window.commandifyExecuteToggle(command, {
                     setIsExecuting,
@@ -306,7 +337,49 @@ function CommandPalette({ isOpen, onClose, preferences, setPreferences }) {
         return () => clearTimeout(searchTimeout);
     }, [query, searchMode, debounceDelay]);
 
+    // Filter submenu items when query changes in submenu mode
+    useEffect(() => {
+        if (!searchMode || !searchMode.isSubmenu) {
+            return;
+        }
+
+        if (!query || query.trim() === '') {
+            // No query, show all submenu items
+            setSearchResults(submenuItems);
+            return;
+        }
+
+        // Filter submenu items based on query
+        const searchQuery = query.toLowerCase().trim();
+        const filtered = submenuItems.filter(item => {
+            const title = (item.title || '').toLowerCase();
+            const description = (item.description || '').toLowerCase();
+
+            return title.includes(searchQuery) || description.includes(searchQuery);
+        });
+
+        setSearchResults(filtered);
+    }, [query, searchMode, submenuItems]);
+
     const executeAction = async (command) => {
+        // Check if this is a setting option action
+        if (command.setting_id && command.value !== undefined) {
+            // Use the custom setting handler
+            if (window.commandifyExecuteSettingOption) {
+                window.commandifyExecuteSettingOption(command.setting_id, command.value, {
+                    setIsExecuting,
+                    setExecutingCommandId,
+                    success,
+                    error,
+                    onClose,
+                    handleBack: handleBackFromSearch
+                });
+            } else {
+                error(__('Settings handler not loaded', 'commandify'));
+            }
+            return;
+        }
+
         setIsExecuting(true);
         setExecutingCommandId(command.id);
 
