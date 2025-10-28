@@ -101,4 +101,5 @@ function load_pro_features() {
 	// Initialize pro features.
 	\WpRigel\Commandify\Pro\Bootstrap::init();
 }
+
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );
