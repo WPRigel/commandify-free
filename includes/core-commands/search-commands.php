@@ -176,14 +176,26 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 			],
 		];
 
-		// Add view action if post type is publicly viewable.
-		if ( $post_type_obj->public && get_permalink( $post->ID ) ) {
+		// Add preview action (works for both published and draft posts).
+		$preview_url = get_preview_post_link( $post->ID );
+		if ( $preview_url ) {
+			$actions[] = [
+				'id'       => 'preview-' . $post_type_name . '-' . $post->ID,
+				'title'    => __( 'Preview', 'commandify' ),
+				'type'     => 'navigation',
+				'callback' => $preview_url,
+				'icon'     => 'dashicons-visibility',
+			];
+		}
+
+		// Add view action if post type is publicly viewable and post is published.
+		if ( $post_type_obj->public && 'publish' === $post->post_status && get_permalink( $post->ID ) ) {
 			$actions[] = [
 				'id'       => 'view-' . $post_type_name . '-' . $post->ID,
 				'title'    => __( 'View', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => get_permalink( $post->ID ),
-				'icon'     => 'dashicons-visibility',
+				'icon'     => 'dashicons-external',
 			];
 		}
 

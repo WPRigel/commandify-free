@@ -181,7 +181,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		doAction( 'commandify.beforeExecute', command );
 
 		if ( command.type === 'navigation' ) {
-			window.location.href = command.callback;
+			if ( command.target === '_blank' ) {
+				window.open( command.callback, '_blank' );
+			} else {
+				window.location.href = command.callback;
+			}
 		} else if ( command.type === 'search' ) {
 			// Push current state to navigation stack
 			setNavigationStack( ( prev ) => [ ...prev, {
@@ -412,43 +416,76 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 				// If the result contains a JavaScript action, execute it
 				if ( result.js_action ) {
-					const actionParts = result.js_action.split( ':' );
-					const action = actionParts[ 0 ];
-					const target = actionParts.slice( 1 ).join( ':' ); // Handle URLs with colons
+					const handleAction = async (singleAction) => {
+						if (typeof singleAction !== 'string') return;
+						const actionParts = singleAction.split(':');
+						const action = actionParts[0];
+						const target = actionParts.slice(1).join(':'); // Handle URLs with colons
 
-					if ( action === 'click' ) {
-						const element = document.querySelector( target );
-						if ( element ) {
-							element.click();
-							onClose();
-							return;
+						if (action === 'click') {
+							const element = document.querySelector(target);
+							if (element) {
+								element.click();
+								return true;
+							}
+						} else if (action === 'doubleclick' || action === 'dblclick') {
+							const element = document.querySelector(target);
+							if (element) {
+								const dblClickEvent = new MouseEvent('dblclick', { bubbles: true, cancelable: true });
+								element.dispatchEvent(dblClickEvent);
+								return true;
+							}
+						} else if (action === 'focus') {
+							const element = document.querySelector(target);
+							if (element) {
+								setTimeout(() => {
+									element.focus();
+									element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+								}, 100);
+								return true;
+							}
+						} else if (action === 'open') {
+							window.open(target, '_blank');
+							return true;
 						}
-					} else if ( action === 'doubleclick' || action === 'dblclick' ) {
-						// Support for double-click actions
-						const element = document.querySelector( target );
-						if ( element ) {
-							// Dispatch both 'click' and 'dblclick' events to ensure compatibility with different handlers
-							// Instead of simulating two clicks, dispatch a real dblclick event
-							const dblClickEvent = new MouseEvent( 'dblclick', { bubbles: true, cancelable: true } );
-							element.dispatchEvent( dblClickEvent );
-							onClose();
-							return;
+						return false;
+					};
+
+					// Implement support for array of actions (PHP can return array for js_action)
+					const jsActions = Array.isArray(result.js_action)
+						? result.js_action.filter(Boolean)
+						: typeof result.js_action === 'string' && result.js_action
+							? [result.js_action]
+							: [];
+
+					const runAllJsActions = async () => {
+						let didAny = false;
+
+						for (let i = 0; i < jsActions.length; i++) {
+							const actionString = jsActions[i];
+							if (!actionString || typeof actionString !== 'string') continue;
+							const success = await handleAction(actionString);
+							if (success) {
+								didAny = true;
+								// Wait only between actions, not after the last one
+								if (i < jsActions.length - 1) {
+									await new Promise(resolve => setTimeout(resolve, 350));
+								}
+							}
 						}
-					} else if ( action === 'focus' ) {
-						const element = document.querySelector( target );
-						if ( element ) {
-							onClose();
-							setTimeout( () => {
-								element.focus();
-								element.scrollIntoView( { behavior: 'smooth', block: 'center' } );
-							}, 100 );
-							return;
+
+						// Only close if any action registered as successful
+						if (didAny) {
+							setTimeout(() => {
+								onClose();
+							}, 100);
 						}
-					} else if ( action === 'open' ) {
-						window.open( target, '_blank' );
-						onClose();
-						return;
+					};
+
+					if (jsActions.length > 0) {
+						runAllJsActions();
 					}
+					return;
 				}
 
 				// If the result contains a reload flag, reload the page
