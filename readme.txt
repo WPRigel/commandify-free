@@ -1,277 +1,212 @@
-=== Pollify - Feedback Polls, Anonymous Polls, Up/down Voting and NPS Surveys ===
+=== Commandify - Universal Command Palette for Admin Dashboards ===
 Contributors: wprigel
-Tags: poll plugin, poll, poll maker, vote, survey
-Requires at least: 6.0
-Tested up to: 6.8.2
-Requires PHP: 8.0
-Stable tag: 1.0.9
+Tags: command, search, keyboard shortcuts, productivity, navigation
+Requires at least: 6.2
+Tested up to: 6.8
+Requires PHP: 7.4
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Poll creator lets you create a poll website in WordPress Gutenberg with advanced polling/voting features to engage your audience like never before
+A lightning-fast WordPress command palette: install plugins, switch themes, manage content, and navigate with Cmd+K or Ctrl+K.
 
 == Description ==
 
-**Pollify** lets you create a poll website in WordPress with awesome polling/online voting capabilities and unlock a series of advanced features to engage your audience like never before.
+**Commandify** brings the power of command palette navigation to WordPress, transforming how you work with your admin dashboard. **Install plugins, switch themes, manage posts, and navigate anywhere** with just a few keystrokes - no more clicking through endless menus.
 
-Using the Pollify poll maker plugin, you can easily integrate polls and surveys directly into your Gutenberg editor, **no shortcode required**.
+Inspired by modern productivity tools like VS Code and Spotlight, Commandify provides a **blazing-fast search interface** that appears instantly with `Cmd+K` (Mac) or `Ctrl+K` (Windows/Linux). Type what you need, and Commandify finds it.
 
-There’s **no capping with the free version**, you can get unlimited votes. Create **dynamic polls** by allowing your users to select from single or multiple options. Also, customize every detail of your online poll including title, description, and vote button text.
+**Perfect for:**
+- Site administrators installing and managing plugins/themes
+- Content creators managing multiple posts and pages
+- Developers who prefer keyboard navigation over mouse clicks
+- Agency owners managing multiple client WordPress sites
+- Anyone who wants to work faster and more efficiently
 
-- [Pollify Poll Creator Features at a glance](https://wprigel.com/pollify/)
-- [Pollify Documentation](https://wprigel.com/docs/pollify/)
-- [Pollify Pro Pricing](https://wprigel.com/pollify-pricing/)
+### 🚀 Why Commandify?
 
-Pollify is the ultimate WordPress poll creator plugin **100% powered by Gutenberg editor**. Add as many polls/surveys as you need, and customize your polls just as you want. **Set a specific timeline** for your polls, schedule a poll for holidays or when you’re on a vacation; it’s all up to you!
+**Manage Plugins & Themes Without Leaving Your Keyboard**
+Install, activate, deactivate plugins and switch themes in seconds. No more navigating through multiple admin pages - everything you need is just a keystroke away.
 
-Design the appearance of your polls/online surveys effortlessly using the Sidebar Settings. From color schemes to button alignment, the Pollify poll creator puts the power of customization in your hands. Whether you’re a beginner or a WordPress expert, you can seamlessly blend your polls with your website's aesthetics.
+**Search Anything Instantly**
+Find and manage your posts, pages, media, and users with lightning-fast search. Commandify's intelligent algorithm shows exactly what you're looking for.
 
-**You can add a poll or survey anywhere in the posts, pages, or any custom post type that supports Gutenberg and the site editor with just a click; no short code is required.**
+**Speed Up Your Workflow**
+Navigate WordPress admin 10x faster with keyboard shortcuts. Install a plugin, switch theme, or find a post - all in under 3 seconds.
 
-You have full control of your polling ecosystem with Pollify's user-friendly Admin Dashboard.
+**Keyboard-First Design**
+Keep your hands on the keyboard. From plugin installation to theme activation to post editing, do everything without touching your mouse.
 
-**Track poll performance, count votes, view real-time survey results**, and dive deep into user engagement metrics with our comprehensive analytics tools. This WP poll maker plugin provides everything you need to make data-driven decisions, from poll lists to IP details.
+**Zero Learning Curve**
+Familiar command palette interface that feels natural if you've used VS Code, Spotlight, or Alfred. If not, you'll master it in minutes.
 
-[wpRigel](https://wprigel.com) provides everything you need to make data-driven decisions, from poll lists to IP details.
+== Core Features ==
 
-Elevate your polling experience with an array of [Pollify premium features](https://wprigel.com/pollify-pricing/). Compare options with VS Type polls, gather user data with custom forms, and add personalized options for enhanced user interaction.
+### 🎯 Navigation Commands
+- **Quick Access to Admin Pages**: Dashboard, Posts, Pages, Media, Comments, Appearance, Plugins, Users, Settings
+- **Custom Post Types**: Automatically detects and adds all your custom post types
+- **Hierarchical Menus**: Access submenu items directly (e.g., "Plugins → Add New")
+- **Smart Contextual Navigation**: Relevant commands appear based on your current screen
 
-Visualize data effortlessly with Results Charts, export insights to CSV(upcoming) for in-depth analysis, and engage users with text-based results and vote reasoning options. Plus, ensure user privacy with **Anonymous Polls** and empower multilingual audiences with **Multilingual Polls**.
+### 🔍 Search Commands
+- **Search Posts**: Find any post by title or content with live search
+- **Search Pages**: Instant page search with fuzzy matching
+- **Search Users**: Quickly find user accounts
+- **Search Media**: Locate media files in your library
+- **Custom Post Type Search**: Automatically adds search for all post types
 
-With the [Pollify](https://wprigel.com/pollify/) WordPress poll plugin, the possibilities are endless. It is the ultimate polling plugin for creating, managing, and analyzing polls on your WordPress website.
+### ⚡ Quick Actions
+- **Check for Updates**: See available WordPress, plugin, and theme updates
+- **Clear Cache**: Flush WordPress caches instantly
+- **Empty Trash**: Permanently delete all trashed items
+- **Contextual Actions**: Edit, view, preview, trash posts directly from search results
 
-=== Features-wise Detailed Overview of Pollify Poll Creator Plugin ===
+### 🔌 Plugin Management
+- **Search Plugins**: Find and install plugins from WordPress.org repository (10,000+ plugins)
+- **Install Plugins**: Install any plugin directly from the command palette
+- **Activate Plugins**: Activate installed plugins with one keystroke
+- **Deactivate Plugins**: Deactivate active plugins instantly
+- **View Plugin Details**: See ratings, install count, and descriptions
+- **One-Click Workflow**: Search → Install → Activate in seconds
 
-**The Gutenberg Editor**
-The Pollify plugin provides a block in the Gutenberg editor named “Poll” to create polls and get your audience’s opinion.
+### 🎨 Theme Management
+- **Search Themes**: Browse and find themes from WordPress.org repository
+- **Install Themes**: Install any theme directly from the palette
+- **Switch Themes**: Activate/switch themes with a single command
+- **View Theme Details**: Check ratings, downloads, and preview screenshots
+- **Instant Theme Switching**: Change your site's look in seconds
 
-**Multivote Functionality**
-Activate in the Choosing type, allowing respondents to select multiple answers within a specified limit.
+### ⚙️ User Preferences
+- **Keyboard Shortcut Customization**: Change the default `Cmd+K` / `Ctrl+K` to your preference
+- **Results Per Page**: Control how many search results display (10-100)
+- **Debounce Delay**: Adjust search responsiveness (0-500ms)
+- **Hidden Commands**: Hide commands you don't use
 
-**Scheduled Polls**
-Plan polls in advance with end dates, streamlining event management and data collection.
-
-**Single Vote Limitation**
-Prevent multiple votes from the same user, ensuring accurate results through various detection methods.
-
-**Front-end Results Display**
-Customize result pages with sorting options, avatars, and individualized messages for enhanced engagement.
-
-**Chart Visualization**
-Visualize results with bar charts with all vote details.
-
-**Anonymous Polls**
-Ensure participant privacy by collecting minimal data, compliant with GDPR
-
-**Email Notifications**
-Receive alerts for each vote submitted, ensuring timely updates without constant dashboard checks. (Upcoming in pro)
-
-**User Role Limitation**
-Specify user roles eligible to participate, ensuring targeted engagement. (Upcoming in pro)
-
-**Redirection Options**
-Redirect voters post-poll, enhancing engagement and driving traffic based on their responses.(Upcoming in Pro)
-
-**Google Recaptcha integration**
-Safeguard poll privacy with Google Recaptcha-protected access, ideal for confidential or targeted surveys. (Upcoming in Pro)
-
-**Mailchimp Integration**
-Seamlessly collect user emails for community building and email marketing efforts. (Upcoming in Pro)
-
-=== Poll Types with Pollify: ===
-**Pollify allows 7 types of polls (including but not limited to)-**
-
-* **Choosing**: Add multiple options for users to choose from, with the option to allow custom entries
-* **Up and Down vote**: Enable users to vote using like/dislike or emojis, providing quick feedback on products or content. (Pro)
-* **Kudos**: feature allows users to give quick, positive feedback — such as clapping or applause — without needing to write anything (Pro)
-* **Rating**: Create rating forms, utilizing stars or emojis, to gauge user opinions on products or topics. (Upcoming in pro)
-* **NPS**: Allow users to select answers within a 1-10 range. (Pro)
-* **VS**: Facilitate competition between two options, such as products or individuals, with stylish versus voting formats. (Upcoming in pro)
-* **Feedback**: Solicit detailed responses from participants, allowing them to provide comprehensive answers using short text or paragraphs. (Upcoming in pro)
-
-=== Pollify Poll Maker Plugin Free Features at a Glance: ===
-
-1. Gutenberg Block - Poll
-    - Ability to create polls within the Gutenberg editor.
-    - Options to add title, description, and poll options.
-    - Customization of the vote button text.
-    - Allow Multivote permits users to cast multiple votes in the poll, if applicable to the context.
-    - Text Instead of Results to display text instead of numerical results for confidentiality or anonymity.
-    - Custom Form Fields enable customization of form fields to collect specific information from users.
-    - Vote Reason Option provides the ability for users to provide reasons for their vote, enhancing feedback. ( Upcoming free )
-    - Anonymous Poll allows users to participate in polls anonymously, preserving privacy.
-    - Multilingual support
-
-2.  Poll Status, Poll Styles, and Toolbar Customization
-    - General Settings:
-        - Poll status (displayed or not or scheduled ).
-        - Confirmation message options: View message with custom text or View result.
-        - Response settings: Single or multiple submissions per user or per computer.
-    - Styles:
-        - Customization of text and background colors for Poll form.
-        - Padding, margin, border, and border-radius adjustments.
-        - Submit button color settings (background, text, hover background, hover text).
-        - Button width and alignment settings.
-        - Closing banner color settings ( background and text color)
-    - Toolbar Settings:
-        - Alignment options: None, Wide width, Full width, Align center.
-
-3. Different Poll Options
-    - Single checkbox for single poll option selection.
-    - Multiple checkboxes for multiple poll option selection.
-
-4. User-Friendly Admin Dashboard (Pollify)
-   - Poll Lists:
-        - View all polls with details like title, type, source/reference, status, total responses, and creation date.
-        - Filtering, sorting, and searching functionality.
-        - Reset poll results option.
-        - Remove vote using IP address.
-    - Poll Overview Page:
-        - At-a-glance overview of poll results.
-        - Popular location analysis with map display.
-        - IP overview with latest IP details and vote counts.
-        - Recent votes display and detailed analysis.
-    - Votes Page:
-        - View all votes or quiz responses related to individual polls.
-        - Data analysis using a votes list table.
-    - IP Details Page:
-        - Display all IP addresses with total vote counts and locations.
-
-=== Pollify Poll Maker Plugin Premium Features at a Glance: ===
-- Kudos Polls allow users to give quick, positive feedback — such as clapping or applause — without needing to write anything.
-- Up and Down Vote Polls enable users to vote using like/dislike or emojis, providing quick feedback on products or content.
-- NPS Polls allow users to select answers within a 1-10 range, ideal for gauging customer satisfaction or loyalty.
-- User Information Form that incorporates a form to gather user details alongside poll participation.
-- Voted User Location displays the geographical location of users who have voted in the poll.
-- Results with Charts presents poll results graphically, offering visual insights for easier interpretation
-- IP blocker allows blocking votes from specific IP addresses, preventing spam or unwanted participation.
-- IP and user wise vote restriction prevents multiple votes from the same IP address or user, ensuring fair polling.
-- VS Type of Poll (Versus) enables the creation of polls comparing options side by side (Upcoming in pro)
-- Import/Export Polls help in Importing and exporting poll configurations for easy sharing or backup. (Upcoming in pro)
-- Send mail to a user (integrated with email services ) (Upcoming in pro).
-- Export Results to CSV allows exporting poll data into CSV format for further analysis or reporting. (Upcoming in pro)
-- Vote by user and role (Upcoming in pro).
-- Email campaign using email services. (Upcoming in pro).
-
-=== Acknowledgements ===
-This plugin utilizes the **ipinfo** service to provide geolocation functionality. This third-party service helps us determine the geographic location of users based on their IP addresses.
-
-Additionally, our plugin uses Google Charts (https://www.gstatic.com/charts/loader.js) for charting and data visualization. For more information on Google Charts' terms of use and privacy policies, please visit Google Charts [Terms of Service](https://developers.google.com/chart/terms) and Google [Privacy Policy](https://developers.google.com/chart/interactive/docs/security_privacy).
-
-= Author =
-Created by [wpRigel](https://wprigel.com)
+### 🎨 User Experience
+- **Instant Search**: Zero lag with client-side filtering
+- **Beautiful UI**: Clean, modern interface that matches WordPress design
+- **Keyboard Navigation**: Full keyboard support - never touch your mouse
+- **Toast Notifications**: Clear success/error messages
+- **Loading States**: Visual feedback for all actions
+- **RTL Support**: Works perfectly with right-to-left languages
 
 == Installation ==
-How to Install the Pollify Plugin:
-- Go to your WordPress admin dashboard and click on → **Add New Plugins**
-- Write Pollify on the search box and click on Install and then **Activate** Button
-- Add a new post from Post→ Add New Post or Page → **Add New Page**
-- You’re done. Now search **Poll** block from the block list or click the “/” button and type **Poll** to create and customize a poll for your posts.
-- Publish and enjoy!!
 
+### Automatic Installation
+1. Go to **Plugins → Add New** in your WordPress admin
+2. Search for "Commandify"
+3. Click **Install Now** and then **Activate**
+4. Press `Cmd+K` (Mac) or `Ctrl+K` (Windows/Linux) to open the command palette
+
+### Manual Installation
+1. Download the plugin ZIP file
+2. Go to **Plugins → Add New → Upload Plugin**
+3. Choose the downloaded file and click **Install Now**
+4. Activate the plugin
+5. Press `Cmd+K` or `Ctrl+K` to start using Commandify
+
+### First Steps
+1. Press `Cmd+K` / `Ctrl+K` to open the command palette
+2. Try these commands:
+   - Type "Install Plugin" to search and install plugins
+   - Type "Activate" to activate installed plugins
+   - Type "Switch Theme" to change your theme
+   - Type "Search Posts" to find your content
+   - Type "Preferences" to customize settings
+3. Use arrow keys to navigate, Enter to execute
+4. Press `Esc` or click outside to close
 
 == Frequently Asked Questions ==
 
-= How can I add a Poll in my site? =
-First, you need to install the Pollify plugin. Now go to any post or page you want to add your poll to. Search for the “poll” block and create a poll for it. That’s it.
-= Are there any limitations in asking questions for polls or getting votes? =
-No. There are no limitations in the way of making questions for the poll. You can make a Poll yourself and add as many questions as you want. Also, there’s no limit with Pollify to generate votes from users.
-= How to upgrade to the Poll PRO version? =
-All you need to do is to click on the Upgrade button from your admin panel. It will redirect you to our [official website](https://wprigel.com/pollify-pricing/). Choose your plan and download and upload the pro version. No worries, you will not lose your previous data. Knock our support team for further help.
-= Is there any way we can check the user's IP address after the vote? =
-Yes, we can check users by IP address from the admin dashboard.
-= How to check the results in Poll? =
-After the installation of the Pollify poll plugin, go to your dashboard and discover a new tab named “Pollify”. Click on it and check all you need. It’s your dedicated dashboard to manage all old/new polls and survey results.
-= Is there any documentation or user guide for this poll plugin? =
-Sure, there is! Check out our [official documentation](https://wprigel.com/docs/pollify/) to find all the features/functionalities the plugin includes. You are welcome to contact us via the Free Support Forum in case of having any questions/queries.
+= How do I open the command palette? =
+
+Press `Cmd+K` on Mac or `Ctrl+K` on Windows/Linux. You can customize this keyboard shortcut in the preferences.
+
+= Can I search for my posts and pages? =
+
+Yes! Type the name of any post or page, and Commandify will find it instantly. You can then edit, view, or trash it directly from the search results.
+
+= Does it work with custom post types? =
+
+Absolutely! Commandify automatically detects all your custom post types and adds navigation and search commands for them.
+
+= Can I disable Commandify on certain pages? =
+
+The command palette appears across all WordPress admin pages. You can hide specific commands you don't use through the preferences system.
+
+= Is there a Pro version? =
+
+Yes! The Pro version includes additional features like smart default views, favorite commands, dynamic command patterns, contextual post actions, and settings management through the command palette. [Learn more](https://wprigel.com/commandify-pricing/)
+
+= Does it slow down my WordPress admin? =
+
+Not at all! Commandify is optimized for performance with client-side command caching and instant filtering. The palette opens in milliseconds.
+
+= Can I change the keyboard shortcut? =
+
+Yes! Go to the command palette (Cmd+K), type "keyboard shortcut", and choose your preferred combination.
+
+= Does it work with multisite? =
+
+Yes, Commandify works perfectly on WordPress multisite installations.
+
+= Is it compatible with other plugins? =
+
+Yes! Commandify is built to work alongside any WordPress plugin. It automatically integrates with admin menus added by other plugins.
+
+= Can I install plugins from the command palette? =
+
+Absolutely! Type "Install Plugin" or just "Install" and start typing the plugin name. Commandify will search WordPress.org's plugin repository in real-time. Select any plugin to see options to install and activate it - all without leaving the command palette.
+
+= How do I activate or deactivate plugins? =
+
+Type "Activate" to see all inactive plugins, or type "Deactivate" to see active plugins. Select any plugin to activate or deactivate it instantly. You can also search for a specific plugin by name.
+
+= Can I switch themes from the command palette? =
+
+Yes! Type "Switch Theme" or "Activate Theme" to see all installed themes. Select one to activate it immediately. You can also type "Install Theme" to search and install themes from WordPress.org.
+
+= How do I install a theme? =
+
+Open the command palette (Cmd+K / Ctrl+K), type "Install Theme", then start typing the theme name. Commandify will search the WordPress.org theme directory in real-time. Select any theme to install and activate it.
 
 == Screenshots ==
-1. Poll Block
-2. General settings
-3. Style settings
-4. Frontend Result view
-5. All poll lists
-6. Single poll details
-7. Vote details
-8. IP details
+
+1. Command Palette - Main interface with instant search
+2. Install Plugins - Search and install from WordPress.org repository
+3. Activate/Deactivate Plugins - Manage plugins with keyboard shortcuts
+4. Switch Themes - Browse and activate themes instantly
+5. Search Posts - Find any post with live search results
+6. Navigation Commands - Quick access to all admin pages
+7. Post Actions - Edit, preview, view, trash posts from search
+8. User Preferences - Customize keyboard shortcuts and settings
 
 == Changelog ==
 
-v1.0.9 -> September 15, 2025
---------------------------------------------
-- [New] Added individual vote response delete option.
-- [New] Added a new button for viewing the poll on the frontend from all sub menu items.
-- [New] Changed ip lookup service for better accuracy.
-- [Fix] Fixed vote location flag icon style issue.
-
-v1.0.8 -> August 21, 2025
---------------------------------------------
-- [New] Added block deleting support from the pollify menu, which also delete the poll block from the editor.
-- [New] Added all type poll filtering suppports in the pollify menu.
-- [Fix] Innerblock filtering issues that causes the block is not saving properly and throwing Invalid poll error.
-- [Fix] Fixed some text formatting issues.
-- [Fix] Removed unused file that generated through npm run build.
-- [Fix] Fixed block deleteing logic that causes the block is not deleting properly in few cases like InnerBlocks.
-- [Fix] Removed auto opt-in from freemius.
-
-v1.0.7 -> July 26, 2025
---------------------------------------------
-- [Fix] List polls query issues Fixed
-- [Fix] Updated readme
-
-v1.0.6 -> July 14, 2025
---------------------------------------------
-- [New] Added feemius sdk
-- [New] Added few filters and actions for extending the features
-- [Tweak] Update few codebase for better performance
-- [Tweak] Added sql filter for chagning the quires
-- [Fix] Fixed a warning that comes for empty poll on list
-- [Fix] Fixed is already voted function issues which fails to determine the user status
-- [Fix] Fixed feedback count query
-
-v1.0.5 -> June 12, 2025
---------------------------------------------
-- [New] Added vote remove option using IP address.
-- [New] Added new notice and design for any kind of operation.
-- [Tweak] Added few filters for overriding the IP navigation.
-- [Tweak] Added few actions for extending the core.
-- [Tweak] Added dynamic filter in the vote class for overriding the votes results.
-
-v1.0.4 -> April 14, 2025
---------------------------------------------
-- [Tweak] Refactor the entore codebase.
-- [Tweak] Updated the model for Poll using new class FeedbackManager and feedback.
-- [Tweak] Added few filters for extending the core.
-- [Tweak] Updated the poll list icons.
-- [fix] Translation loading issues.
-- [fix] Updated domain path for translation on plugin header.
-
-v1.0.3 -> December 25, 2024
---------------------------------------------
-- [feat] Added view result message text customization option on block settings.
-- [feat] Added user per response chceckout when user can vote multiple times depending on the poll settings.
-- [fix] Fixed delete block issue when some delete the block from editor.
-- [fix] Fixed some typo.
-- [fix] Fixed a warning that comes for empty poll on list
-- [Fix] Fixed is already voted function issues which fails to determine the user status
-- [Fix] Fixed feedback count query
-
-v1.0.2 -> September 30, 2024
---------------------------------------------
-- [feat] Added inline list style variation for poll block.
-- [feat] Added plugin helper links on plugin page.
-- [fix] Fixed undefined warnings for block deleting.
-- [fix] Changed readme content.
-
-v1.0.1 -> Jul 7, 2024
---------------------------------------------
-- [fix] Fixed plugin name issues.
-- [fix] Fixed readme issues.
-
-v1.0.0 -> June 29, 2024
---------------------------------------------
-- [feat] Initial version released
-
+= 1.0.0 - October 28, 2025 =
+* Initial release
+* **Plugin Management**: Search, install, activate, and deactivate plugins from WordPress.org
+* **Theme Management**: Search, install, and switch themes instantly
+* **Navigation Commands**: Quick access to all WordPress admin pages and menus
+* **Search Commands**: Find posts, pages, users, and media with live search
+* **Post Actions**: Edit, preview, view, and trash posts from search results
+* **Quick Actions**: Check updates, clear cache, empty trash
+* **User Preferences**: Customize keyboard shortcuts, results per page, and debounce delay
+* **Custom Post Types**: Automatic detection and integration
+* **Contextual Filtering**: Smart commands that appear based on current screen
+* **Keyboard-First UI**: Full keyboard navigation with beautiful, modern design
+* **Performance Optimized**: Client-side command caching for instant search
+* **Developer friendly API**: Developer can create custom commands easily.
 
 == Upgrade Notice ==
-No upgrade notice
+
+= 1.0.0 =
+Initial release of Commandify. Install and press Cmd+K / Ctrl+K to supercharge your WordPress workflow!
+
+== Author ==
+
+Created by [wpRigel](https://wprigel.com)
+
+== Support ==
+
+For support, feature requests, or bug reports, please visit our [support forum](https://wordpress.org/support/plugin/commandify/) or [contact us](https://wprigel.com/contact/).
