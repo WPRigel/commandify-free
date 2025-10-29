@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { useEffect, useRef } from '@wordpress/element';
 import CommandItem from './CommandItem';
 
-function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId, onFavoriteToggle, favoriteIds, showFavoriteButton } ) {
+function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId, onFavoriteToggle, favoriteIds, showFavoriteButton, query } ) {
 	const containerRef = useRef( null );
 
 	const isGrouped = commands.length > 0 && commands[ 0 ].hasOwnProperty( 'group' );
@@ -44,7 +44,21 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 		return (
 			<div className="commandify-empty">
 				<span className="dashicons dashicons-search"></span>
-				<p>{__( 'No commands found', 'commandify' )}</p>
+				<p className="commandify-empty-title">{__( 'No commands found', 'commandify' )}</p>
+				{query && query.length > 0 && (
+					<div className="commandify-empty-suggestions">
+						<p className="commandify-empty-suggestions-title">{__( 'Suggestions:', 'commandify' )}</p>
+						<ul className="commandify-empty-suggestions-list">
+							<li>{__( 'Try using fewer characters', 'commandify' )}</li>
+							<li>{__( 'Search for "posts", "pages", or "media"', 'commandify' )}</li>
+							<li>{__( 'Type "install" to add plugins', 'commandify' )}</li>
+							<li>{__( 'Type "activate" to enable plugins', 'commandify' )}</li>
+						</ul>
+					</div>
+				)}
+				{! query && (
+					<p className="commandify-empty-hint">{__( 'Start typing to search commands', 'commandify' )}</p>
+				)}
 			</div>
 		);
 	}

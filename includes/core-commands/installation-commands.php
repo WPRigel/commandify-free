@@ -25,6 +25,7 @@ add_action(
 				'priority'    => 50,
 				'placeholder' => __( 'Search WordPress.org plugins...', 'commandify' ),
 				'min_chars'   => 3,
+				'debounce'    => 500,
 			]
 		);
 
@@ -43,6 +44,7 @@ add_action(
 				'priority'    => 45,
 				'placeholder' => __( 'Search WordPress.org themes...', 'commandify' ),
 				'min_chars'   => 3,
+				'debounce'    => 500,
 			]
 		);
 	}
@@ -259,13 +261,22 @@ function search_themes_callback( $query ) {
 			}
 		}//end if
 
+		// Get theme screenshot/thumbnail URL
+		$icon = 'dashicons-admin-appearance';
+		if ( ! empty( $theme->screenshot_url ) ) {
+			// Add https: protocol if URL starts with //
+			$icon = str_starts_with( $theme->screenshot_url, '//' ) ? 'https:' . $theme->screenshot_url : $theme->screenshot_url;
+		} elseif ( ! empty( $theme->screenshots ) && is_array( $theme->screenshots ) && ! empty( $theme->screenshots[0] ) ) {
+			$icon = str_starts_with( $theme->screenshots[0], '//' ) ? 'https:' . $theme->screenshots[0] : $theme->screenshots[0];
+		}
+
 		$results[] = [
 			'id'          => 'theme-' . $theme->slug,
 			'title'       => $theme->name,
 			/* translators: 1: Theme status, 2: Download count, 3: Star rating */
 			'description' => sprintf( __( '%1$s • %2$s • %3$s★', 'commandify' ), $status_text, $downloads_text, number_format_i18n( $theme->rating / 20, 1 ) ),
 			'type'        => 'submenu',
-			'icon'        => 'dashicons-admin-appearance',
+			'icon'        => $icon,
 			'category'    => 'themes',
 			'actions'     => $actions,
 			'theme_slug'  => $theme->slug,

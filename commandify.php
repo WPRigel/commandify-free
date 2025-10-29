@@ -99,7 +99,7 @@ function load_pro_features() {
 	require_once $pro_bootstrap;
 
 	// Initialize pro features.
-	// \WpRigel\Commandify\Pro\Bootstrap::init();
+	\WpRigel\Commandify\Pro\Bootstrap::init();
 }
 
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );

@@ -314,6 +314,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		}
 
 		// Use debouncing for API calls (search mode with backend queries)
+		// Use command's custom debounce if specified, otherwise use user preference
+		const customDebounce = searchMode.debounce || debounceDelay;
 		const searchTimeout = setTimeout( async () => {
 			setSearchLoading( true );
 			try {
@@ -338,7 +340,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			} finally {
 				setSearchLoading( false );
 			}
-		}, query.length === 0 ? 0 : debounceDelay ); // No delay for initial load, use preference delay for filtering
+		}, query.length === 0 ? 0 : customDebounce ); // No delay for initial load, use custom or preference delay for filtering
 
 		return () => clearTimeout( searchTimeout );
 	}, [ query, searchMode, debounceDelay ] );
@@ -673,7 +675,32 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							onFavoriteToggle={handleFavoriteToggle}
 							favoriteIds={favoriteIds}
 							showFavoriteButton={showFavoriteButton}
+							query={query}
 						/>
+						{/* Footer helper bar */}
+						<div className="commandify-footer">
+							<div className="commandify-footer-hints">
+								<span className="commandify-footer-hint">
+									<kbd>↑</kbd><kbd>↓</kbd> {__( 'Navigate', 'commandify' )}
+								</span>
+								<span className="commandify-footer-hint">
+									<kbd>↵</kbd> {__( 'Select', 'commandify' )}
+								</span>
+								{( searchMode || submenuItems.length > 0 ) && (
+									<span className="commandify-footer-hint">
+										<kbd>←</kbd> {__( 'Back', 'commandify' )}
+									</span>
+								)}
+								<span className="commandify-footer-hint">
+									<kbd>Esc</kbd> {__( 'Close', 'commandify' )}
+								</span>
+							</div>
+							{! loading && ! searching && (
+								<div className="commandify-footer-count">
+									{( searchMode ? searchResults : results ).length} {__( 'commands', 'commandify' )}
+								</div>
+							)}
+						</div>
 					</div>
 				</div>
 			)}
