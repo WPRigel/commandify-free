@@ -15,6 +15,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const [ confirmDialog, setConfirmDialog ] = useState( null );
 	const [ isExecuting, setIsExecuting ] = useState( false );
 	const [ executingCommandId, setExecutingCommandId ] = useState( null );
+	const [ progressComplete, setProgressComplete ] = useState( false );
 	const [ searchMode, setSearchMode ] = useState( null );
 	const [ searchResults, setSearchResults ] = useState( [] );
 	const [ searchLoading, setSearchLoading ] = useState( false );
@@ -570,8 +571,13 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		} catch ( err ) {
 			error( __( 'An error occurred while executing the command', 'commandify' ) );
 		} finally {
-			setIsExecuting( false );
-			setExecutingCommandId( null );
+			// Show completion state briefly before hiding
+			setProgressComplete( true );
+			setTimeout( () => {
+				setIsExecuting( false );
+				setExecutingCommandId( null );
+				setProgressComplete( false );
+			}, 400 ); // Show completion for 400ms
 		}
 	};
 
@@ -635,6 +641,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 					onClick={handleOverlayClick}
 				>
 					<div className="commandify-palette" onMouseMove={handleMouseMove}>
+						{/* Progress bar - shown when executing */}
+						{isExecuting && (
+							<div className="commandify-progress-bar">
+								<div className={`commandify-progress-bar-fill ${ isExecuting ? 'is-loading' : '' } ${ progressComplete ? 'is-complete' : '' }`}></div>
+							</div>
+						)}
 						{searchMode && (
 							<div className="commandify-breadcrumb">
 								<button onClick={handleBackFromSearch} className="commandify-back-button">

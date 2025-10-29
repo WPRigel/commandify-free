@@ -173,6 +173,7 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 				'type'     => 'navigation',
 				'callback' => get_edit_post_link( $post->ID, 'raw' ),
 				'icon'     => 'dashicons-edit',
+				'target'   => '_self',
 			],
 		];
 
@@ -185,6 +186,7 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 				'type'     => 'navigation',
 				'callback' => $preview_url,
 				'icon'     => 'dashicons-visibility',
+				'target'   => '_blank',
 			];
 		}
 
@@ -196,6 +198,7 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 				'type'     => 'navigation',
 				'callback' => get_permalink( $post->ID ),
 				'icon'     => 'dashicons-external',
+				'target'   => '_blank',
 			];
 		}
 
@@ -255,6 +258,7 @@ function search_users_callback( $query ) {
 					'type'     => 'navigation',
 					'callback' => get_edit_user_link( $user->ID ),
 					'icon'     => 'dashicons-edit',
+					'target'   => '_self',
 				],
 				[
 					'id'       => 'view-user-posts-' . $user->ID,
@@ -262,6 +266,7 @@ function search_users_callback( $query ) {
 					'type'     => 'navigation',
 					'callback' => admin_url( 'edit.php?author=' . $user->ID ),
 					'icon'     => 'dashicons-admin-post',
+					'target'   => '_self',
 				],
 				[
 					'id'       => 'email-user-' . $user->ID,
@@ -269,6 +274,7 @@ function search_users_callback( $query ) {
 					'type'     => 'navigation',
 					'callback' => 'mailto:' . $user->user_email,
 					'icon'     => 'dashicons-email',
+					'target'   => '_blank',
 				],
 			],
 		];
@@ -308,6 +314,7 @@ function search_media_callback( $query ) {
 					'type'     => 'navigation',
 					'callback' => admin_url( 'post.php?post=' . $attachment->ID . '&action=edit' ),
 					'icon'     => 'dashicons-edit',
+					'target'   => '_self',
 				],
 				[
 					'id'       => 'view-media-' . $attachment->ID,
@@ -315,6 +322,7 @@ function search_media_callback( $query ) {
 					'type'     => 'navigation',
 					'callback' => wp_get_attachment_url( $attachment->ID ),
 					'icon'     => 'dashicons-visibility',
+					'target'   => '_blank',
 				],
 				[
 					'id'                   => 'delete-media-' . $attachment->ID,

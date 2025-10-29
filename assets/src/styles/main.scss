@@ -49,6 +49,7 @@ $overlay: rgba(0, 0, 0, 0.5);
     flex-direction: column;
     overflow: hidden;
     animation: slideIn 0.2s ease-out;
+    position: relative;
 }
 
 @keyframes slideIn {
@@ -59,6 +60,48 @@ $overlay: rgba(0, 0, 0, 0.5);
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+// Progress bar at the top of palette
+.commandify-progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(0, 0, 0, 0.05);
+    z-index: 1000;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+}
+
+.commandify-progress-bar-fill {
+    height: 100%;
+    background: $primary-color;
+    width: 0%;
+    transition: width 0.3s ease;
+
+    &.is-loading {
+        width: 70%;
+        transition: width 2s ease;
+    }
+
+    &.is-complete {
+        width: 100%;
+        transition: width 0.2s ease;
+    }
+}
+
+@keyframes progressSlide {
+    0% {
+        transform: translateX(-100%);
+    }
+    50% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(100%);
     }
 }
 
@@ -186,18 +229,20 @@ $overlay: rgba(0, 0, 0, 0.5);
     }
 
     &.is-disabled {
-        opacity: 0.5;
+        opacity: 0.7;
         cursor: not-allowed;
         pointer-events: none;
     }
 
     &.is-executing {
-        background: #f6f7f7;
-        opacity: 1;
         pointer-events: none;
+        cursor: default;
+        transition: opacity 0.2s ease, background 0.2s ease;
 
+        .commandify-command-title,
+        .commandify-command-description,
         .dashicons {
-            color: $primary-color;
+            opacity: 0.85;
         }
     }
 

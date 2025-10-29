@@ -63,11 +63,9 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 			role="option"
 			aria-selected={isSelected}
 		>
-			<div className="commandify-command-icon">
-				{isExecuting ? (
-					<span className="dashicons dashicons-update spin"></span>
-				) : isUserPreview && command.metadata.avatar ? (
-					<img src={command.metadata.avatar} alt="" className="commandify-command-avatar" />
+		<div className="commandify-command-icon">
+			{isUserPreview && command.metadata.avatar ? (
+				<img src={command.metadata.avatar} alt="" className="commandify-command-avatar" />
 				) : isImageIcon ? (
 					<img src={command.icon} alt="" className="commandify-command-icon-img" />
 				) : (
