@@ -6,8 +6,22 @@
     "start": "wp-scripts start",
     "build": "wp-scripts build",
     "lint": "wp-scripts lint-js ./assets/src --fix",
-    "lint:check": "wp-scripts lint-js ./assets/src"
+    "lint:check": "wp-scripts lint-js ./assets/src",
+	"packages-update": "wp-scripts packages-update",
+	"zip": "rm -rf commandify.zip && wp-scripts plugin-zip",
+	"makepot": "rm -rf languages/commandify.pot && wp i18n make-pot . languages/commandify.pot --exclude=vendor,node_modules,build,assets/build --ignore-domain"
   },
+  "files": [
+	"assets",
+	"includes",
+	"vendor",
+	"commandify.php",
+	"readme.txt",
+	"languages",
+	"package.json",
+	"composer.json"
+],
+
   "devDependencies": {
     "@wordpress/scripts": "^26.19.0"
   },

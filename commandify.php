@@ -25,8 +25,38 @@ define( 'COMMANDIFY_FILE', __FILE__ );
 define( 'COMMANDIFY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COMMANDIFY_URL', plugin_dir_url( __FILE__ ) );
 
-// Composer autoloader.
-require_once COMMANDIFY_PATH . 'vendor/autoload.php';
+
+/**
+ * Autoload the dependencies.
+ *
+ * @return bool
+ */
+function autoload(): bool {
+	static $loaded;
+
+	if ( wp_validate_boolean( $loaded ) ) {
+		return $loaded;
+	}
+
+	$autoload_file = COMMANDIFY_PATH . '/vendor/autoload.php';
+
+	if ( file_exists( $autoload_file ) && is_readable( $autoload_file ) ) {
+		require_once $autoload_file;
+		$loaded = true;
+		return $loaded;
+	}
+
+	$loaded = false;
+	return $loaded;
+}
+
+/**
+ * Don't load anything if composer autoload
+ * not loaded.
+ */
+if ( ! autoload() ) {
+	return;
+}
 
 // Load plugin functions early.
 require_once COMMANDIFY_PATH . 'includes/functions.php';
