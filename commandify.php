@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: Commandify
- * Plugin URI: https://example.com/commandify
+ * Plugin Name: Commandify - Universal Command Palette for Admin Dashboards
+ * Plugin URI: https://wprigel.com/commandify
  * Description: Command palette for WordPress admin - keyboard-first navigation and actions
  * Version: 1.0.0
  * Requires at least: 6.2
@@ -30,14 +30,6 @@ require_once COMMANDIFY_PATH . 'vendor/autoload.php';
 
 // Load plugin functions early.
 require_once COMMANDIFY_PATH . 'includes/functions.php';
-
-/**
- * Load text domain - must be first so translations are available for command files
- */
-function load_textdomain() {
-	load_plugin_textdomain( 'commandify', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-}
-add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_textdomain', 1 );
 
 /**
  * Load core command files - must load after textdomain, before Registry

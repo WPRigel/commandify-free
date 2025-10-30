@@ -105,65 +105,7 @@ add_action(
 				'title'           => __( 'Empty Trash', 'commandify' ),
 				'description'     => __( 'Permanently delete all trashed items', 'commandify' ),
 				'type'            => 'action',
-				'callback'        => function () {
-					global $wpdb;
-
-					$counts = [
-						'posts'    => 0,
-						'pages'    => 0,
-						'comments' => 0,
-					];
-
-					// Get all trashed posts and pages.
-					$posts = $wpdb->get_results( "SELECT ID, post_type FROM {$wpdb->posts} WHERE post_status = 'trash'" );
-
-					foreach ( $posts as $post ) {
-						if ( wp_delete_post( $post->ID, true ) ) {
-							if ( 'post' === $post->post_type ) {
-								$counts['posts']++;
-							} elseif ( 'page' === $post->post_type ) {
-								$counts['pages']++;
-							}
-						}
-					}
-
-					// Get trashed comments.
-					$comments = $wpdb->get_results( "SELECT comment_ID FROM {$wpdb->comments} WHERE comment_approved = 'trash'" );
-					foreach ( $comments as $comment ) {
-						if ( wp_delete_comment( $comment->comment_ID, true ) ) {
-							$counts['comments']++;
-						}
-					}
-
-					$total   = array_sum( $counts );
-					$details = [];
-					if ( $counts['posts'] > 0 ) {
-						/* translators: %d: Number of posts */
-						$details[] = sprintf( __( '%d post(s)', 'commandify' ), $counts['posts'] );
-					}
-					if ( $counts['pages'] > 0 ) {
-						/* translators: %d: Number of pages */
-						$details[] = sprintf( __( '%d page(s)', 'commandify' ), $counts['pages'] );
-					}
-					if ( $counts['comments'] > 0 ) {
-						/* translators: %d: Number of comments */
-						$details[] = sprintf( __( '%d comment(s)', 'commandify' ), $counts['comments'] );
-					}
-
-					$message = $total > 0
-					/* translators: %s: List of deleted items */
-					? sprintf( __( 'Permanently deleted: %s', 'commandify' ), implode( ', ', $details ) )
-					: __( 'Trash is already empty', 'commandify' );
-
-					return [
-						'success' => true,
-						'message' => $message,
-						'data'    => [
-							'total'     => $total,
-							'breakdown' => $counts,
-						],
-					];
-				},
+				'callback'        => 'WpRigel\Commandify\empty_trash_callback',
 				'category'        => 'tools',
 				'icon'            => 'dashicons-trash',
 				'keywords'        => [ 'trash', 'empty', 'delete', 'clean' ],
@@ -181,3 +123,105 @@ add_action(
 		);
 	}
 );
+
+/**
+ * Optimized empty trash callback using WP_Query and WP_Comment_Query
+ * Deletes all trashed posts, pages, and comments
+ *
+ * @return array Response array with success status and message
+ */
+function empty_trash_callback() {
+	$counts = [
+		'posts'    => 0,
+		'pages'    => 0,
+		'comments' => 0,
+	];
+
+	// Get all public post types that support trash.
+	$post_types = get_post_types( [ 'public' => true ], 'names' );
+
+	// Query all trashed posts using WP_Query.
+	$trashed_posts_query = new \WP_Query(
+		[
+			'post_status'            => 'trash',
+			'post_type'              => $post_types,
+			'posts_per_page'         => -1,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'orderby'                => 'ID',
+			'order'                  => 'ASC',
+		]
+	);
+
+	// Delete all trashed posts.
+	if ( $trashed_posts_query->have_posts() ) {
+		foreach ( $trashed_posts_query->posts as $post_id ) {
+			$post_type = get_post_type( $post_id );
+
+			if ( wp_delete_post( $post_id, true ) ) {
+				if ( 'post' === $post_type ) {
+					++$counts['posts'];
+				} elseif ( 'page' === $post_type ) {
+					++$counts['pages'];
+				}
+			}
+		}
+	}
+
+	// Free up memory.
+	wp_reset_postdata();
+
+	// Query all trashed comments using WP_Comment_Query.
+	$trashed_comments_query = new \WP_Comment_Query(
+		[
+			'status'  => 'trash',
+			'fields'  => 'ids',
+			'orderby' => 'comment_ID',
+			'order'   => 'ASC',
+		]
+	);
+
+	$trashed_comment_ids = $trashed_comments_query->comments;
+
+	// Delete all trashed comments.
+	if ( ! empty( $trashed_comment_ids ) ) {
+		foreach ( $trashed_comment_ids as $comment_id ) {
+			if ( wp_delete_comment( $comment_id, true ) ) {
+				++$counts['comments'];
+			}
+		}
+	}
+
+	// Build response message.
+	$total   = array_sum( $counts );
+	$details = [];
+
+	if ( $counts['posts'] > 0 ) {
+		/* translators: %d: Number of posts */
+		$details[] = sprintf( _n( '%d post', '%d posts', $counts['posts'], 'commandify' ), $counts['posts'] );
+	}
+	if ( $counts['pages'] > 0 ) {
+		/* translators: %d: Number of pages */
+		$details[] = sprintf( _n( '%d page', '%d pages', $counts['pages'], 'commandify' ), $counts['pages'] );
+	}
+	if ( $counts['comments'] > 0 ) {
+		/* translators: %d: Number of comments */
+		$details[] = sprintf( _n( '%d comment', '%d comments', $counts['comments'], 'commandify' ), $counts['comments'] );
+	}
+
+	$message = $total > 0
+		/* translators: %s: List of deleted items */
+		? sprintf( __( 'Permanently deleted: %s', 'commandify' ), implode( ', ', $details ) )
+		: __( 'Trash is already empty', 'commandify' );
+
+	return [
+		'success' => true,
+		'message' => $message,
+		'data'    => [
+			'total'     => $total,
+			'breakdown' => $counts,
+		],
+	];
+}

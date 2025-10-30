@@ -167,7 +167,7 @@ class Registry {
 		// Try to detect core plugin/theme via constants.
 		if ( defined( 'WP_PLUGIN_DIR' ) ) {
 			// Check if the file exists in the plugins directory.
-			$current_file = isset( $_SERVER['SCRIPT_FILENAME'] ) ? $_SERVER['SCRIPT_FILENAME'] : '';
+			$current_file = isset( $_SERVER['SCRIPT_FILENAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ) ) : '';
 
 			if ( $current_file && false !== strpos( $current_file, WP_PLUGIN_DIR ) ) {
 				$plugin_file = str_replace( WP_PLUGIN_DIR . '/', '', $current_file );
@@ -178,7 +178,7 @@ class Registry {
 
 		// Try to detect theme context.
 		if ( function_exists( 'get_theme_root' ) && function_exists( 'get_stylesheet' ) ) {
-			$current_file = isset( $_SERVER['SCRIPT_FILENAME'] ) ? $_SERVER['SCRIPT_FILENAME'] : '';
+			$current_file = isset( $_SERVER['SCRIPT_FILENAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ) ) : '';
 			if ( $current_file && strpos( $current_file, get_theme_root() ) !== false ) {
 				return 'theme-' . get_stylesheet();
 			}

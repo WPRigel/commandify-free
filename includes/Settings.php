@@ -171,7 +171,7 @@ class Settings {
 		/>
 		<p class="description">
 			<?php echo esc_html( $args['description'] ); ?><br>
-			<?php _e( 'Use "mod" for Cmd/Ctrl, "shift", "alt", or specific keys like "k", "p", etc.', 'commandify' ); ?>
+			<?php esc_html_e( 'Use "mod" for Cmd/Ctrl, "shift", "alt", or specific keys like "k", "p", etc.', 'commandify' ); ?>
 		</p>
 		<?php
 	}
@@ -220,25 +220,25 @@ class Settings {
 
 			<hr>
 
-			<h2><?php _e( 'Cache Management', 'commandify' ); ?></h2>
-			<p><?php _e( 'Clear all cached commands and search results.', 'commandify' ); ?></p>
+			<h2><?php esc_html_e( 'Cache Management', 'commandify' ); ?></h2>
+			<p><?php esc_html_e( 'Clear all cached commands and search results.', 'commandify' ); ?></p>
 			<form method="post" action="">
 				<?php wp_nonce_field( 'commandify_clear_cache' ); ?>
 				<button type="submit" name="commandify_clear_cache" class="button button-secondary">
-					<?php _e( 'Clear Cache', 'commandify' ); ?>
+					<?php esc_html_e( 'Clear Cache', 'commandify' ); ?>
 				</button>
 			</form>
 
 			<hr>
 
-			<h2><?php _e( 'User Preferences', 'commandify' ); ?></h2>
-			<p><?php _e( 'Users can customize their own preferences by clicking their profile in the command palette.', 'commandify' ); ?></p>
-			<p><strong><?php _e( 'Available user preferences:', 'commandify' ); ?></strong></p>
+			<h2><?php esc_html_e( 'User Preferences', 'commandify' ); ?></h2>
+			<p><?php esc_html_e( 'Users can customize their own preferences by clicking their profile in the command palette.', 'commandify' ); ?></p>
+			<p><strong><?php esc_html_e( 'Available user preferences:', 'commandify' ); ?></strong></p>
 			<ul style="list-style: disc; margin-left: 2em;">
-				<li><?php _e( 'Keyboard shortcut override', 'commandify' ); ?></li>
-				<li><?php _e( 'Results per page', 'commandify' ); ?></li>
-				<li><?php _e( 'Search debounce delay', 'commandify' ); ?></li>
-				<li><?php _e( 'Hidden commands list', 'commandify' ); ?></li>
+				<li><?php esc_html_e( 'Keyboard shortcut override', 'commandify' ); ?></li>
+				<li><?php esc_html_e( 'Results per page', 'commandify' ); ?></li>
+				<li><?php esc_html_e( 'Search debounce delay', 'commandify' ); ?></li>
+				<li><?php esc_html_e( 'Hidden commands list', 'commandify' ); ?></li>
 			</ul>
 		</div>
 		<?php
