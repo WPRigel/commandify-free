@@ -67,3 +67,8 @@ Thumbs.db
 *.log
 *.sql
 *.sqlite
+
+# Other mics files #
+######################
+*.zip
+commandify/
