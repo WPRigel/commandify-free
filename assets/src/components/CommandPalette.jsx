@@ -5,6 +5,7 @@ import SearchInput from './SearchInput';
 import CommandList from './CommandList';
 import ToastContainer from './Toast';
 import ConfirmDialog from './ConfirmDialog';
+import FormModal from './FormModal';
 import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
 import useToast from '../hooks/useToast';
@@ -25,6 +26,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const [ favoriteIds, setFavoriteIds ] = useState( [] );
 	const [ patternUpdate, setPatternUpdate ] = useState( 0 );
 	const [ submenuItems, setSubmenuItems ] = useState( [] );
+	const [ formModal, setFormModal ] = useState( null );
 	const { commands, loading } = useCommands();
 
 	useEffect( () => {
@@ -180,6 +182,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 	const handleExecute = ( command ) => {
 		doAction( 'commandify.beforeExecute', command );
+
+		if ( command.form && command.form.fields ) {
+			setFormModal( command );
+			return;
+		}
 
 		if ( command.type === 'navigation' ) {
 			if ( command.target === '_blank' ) {
@@ -369,6 +376,62 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		setSearchResults( filtered );
 	}, [ query, searchMode, submenuItems ] );
 
+	const handleFormSubmit = async ( formData ) => {
+		const command = formModal;
+		setIsExecuting( true );
+		setExecutingCommandId( command.id );
+
+		try {
+			const urlParams = new URLSearchParams( window.location.search );
+			const postId = urlParams.get( 'post' ) || ( window.wp && window.wp.data && window.wp.data.select( 'core/editor' )?.getCurrentPostId() );
+
+			const requestData = {
+				command_id: command.id,
+				context: {},
+				post_id: postId || null,
+				...formData,
+			};
+
+			if ( command.params ) {
+				Object.assign( requestData, command.params );
+			}
+
+			const response = await fetch( commandifyData.apiUrl + '/execute', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'X-WP-Nonce': commandifyData.nonce,
+				},
+				body: JSON.stringify( requestData ),
+			} );
+
+			const result = await response.json();
+
+			setIsExecuting( false );
+			setExecutingCommandId( null );
+			setFormModal( null );
+
+			if ( result.success ) {
+				success( result.message || __( 'Command executed successfully', 'commandify' ) );
+				setProgressComplete( true );
+				setTimeout( () => setProgressComplete( false ), 300 );
+			} else {
+				error( result.message || __( 'Command execution failed', 'commandify' ) );
+			}
+		} catch ( err ) {
+			setIsExecuting( false );
+			setExecutingCommandId( null );
+			setFormModal( null );
+			error( err.message || __( 'An error occurred', 'commandify' ) );
+		}
+	};
+
+	const handleFormClose = () => {
+		if ( ! isExecuting ) {
+			setFormModal( null );
+		}
+	};
+
 	const executeAction = async ( command ) => {
 		// Check if this is a setting option action
 		if ( command.setting_id && command.value !== undefined ) {
@@ -419,73 +482,77 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 				// If the result contains a JavaScript action, execute it
 				if ( result.js_action ) {
-					const handleAction = async (singleAction) => {
-						if (typeof singleAction !== 'string') return;
-						const actionParts = singleAction.split(':');
-						const action = actionParts[0];
-						const target = actionParts.slice(1).join(':'); // Handle URLs with colons
+					const handleAction = async ( singleAction ) => {
+						if ( typeof singleAction !== 'string' ) {
+							return;
+						}
+						const actionParts = singleAction.split( ':' );
+						const action = actionParts[ 0 ];
+						const target = actionParts.slice( 1 ).join( ':' ); // Handle URLs with colons
 
-						if (action === 'click') {
-							const element = document.querySelector(target);
-							if (element) {
+						if ( action === 'click' ) {
+							const element = document.querySelector( target );
+							if ( element ) {
 								element.click();
 								return true;
 							}
-						} else if (action === 'doubleclick' || action === 'dblclick') {
-							const element = document.querySelector(target);
-							if (element) {
-								const dblClickEvent = new MouseEvent('dblclick', { bubbles: true, cancelable: true });
-								element.dispatchEvent(dblClickEvent);
+						} else if ( action === 'doubleclick' || action === 'dblclick' ) {
+							const element = document.querySelector( target );
+							if ( element ) {
+								const dblClickEvent = new MouseEvent( 'dblclick', { bubbles: true, cancelable: true } );
+								element.dispatchEvent( dblClickEvent );
 								return true;
 							}
-						} else if (action === 'focus') {
-							const element = document.querySelector(target);
-							if (element) {
-								setTimeout(() => {
+						} else if ( action === 'focus' ) {
+							const element = document.querySelector( target );
+							if ( element ) {
+								setTimeout( () => {
 									element.focus();
-									element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-								}, 100);
+									element.scrollIntoView( { behavior: 'smooth', block: 'center' } );
+								}, 100 );
 								return true;
 							}
-						} else if (action === 'open') {
-							window.open(target, '_blank');
+						} else if ( action === 'open' ) {
+							window.open( target, '_blank' );
 							return true;
 						}
 						return false;
 					};
 
 					// Implement support for array of actions (PHP can return array for js_action)
-					const jsActions = Array.isArray(result.js_action)
-						? result.js_action.filter(Boolean)
+					const jsActions = Array.isArray( result.js_action )
+						? result.js_action.filter( Boolean )
 						: typeof result.js_action === 'string' && result.js_action
-							? [result.js_action]
+							? [ result.js_action ]
 							: [];
 
 					const runAllJsActions = async () => {
 						let didAny = false;
 
-						for (let i = 0; i < jsActions.length; i++) {
-							const actionString = jsActions[i];
-							if (!actionString || typeof actionString !== 'string') continue;
-							const success = await handleAction(actionString);
-							if (success) {
+						for ( let i = 0; i < jsActions.length; i++ ) {
+							const actionString = jsActions[ i ];
+							if ( ! actionString || typeof actionString !== 'string' ) {
+								continue;
+							}
+							const success = await handleAction( actionString );
+							if ( success ) {
 								didAny = true;
 								// Wait only between actions, not after the last one
-								if (i < jsActions.length - 1) {
-									await new Promise(resolve => setTimeout(resolve, 350));
+								if ( i < jsActions.length - 1 ) {
+									await new Promise( ( resolve ) => setTimeout( resolve, 350 ) );
 								}
 							}
 						}
 
 						// Only close if any action registered as successful
-						if (didAny) {
-							setTimeout(() => {
+						if ( didAny ) {
+							setTimeout( () => {
 								onClose();
-							}, 100);
+							}, 100 );
 						}
 					};
 
-					if (jsActions.length > 0) {
+					if ( jsActions.length > 0 ) {
 						runAllJsActions();
 					}
 					return;
@@ -636,6 +703,16 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 	return (
 		<>
+			{formModal && (
+				<FormModal
+					form={formModal.form}
+					command={formModal}
+					onSubmit={handleFormSubmit}
+					onClose={handleFormClose}
+					isExecuting={isExecuting}
+				/>
+			)}
+
 			{isOpen && (
 				<div
 					className="commandify-overlay"

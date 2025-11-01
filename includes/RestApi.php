@@ -78,8 +78,12 @@ class RestApi {
 			strpos( $command_id, 'activate-plugin-' ) === 0 ||
 			strpos( $command_id, 'deactivate-plugin-' ) === 0 ||
 			strpos( $command_id, 'install-theme-' ) === 0 ||
-			strpos( $command_id, 'activate-theme-' ) === 0 ) {
-			return self::handle_dynamic_action( $command_id, $context = [] );
+			strpos( $command_id, 'activate-theme-' ) === 0 ||
+			strpos( $command_id, 'order-add-note-' ) === 0 ||
+			strpos( $command_id, 'complete-order-' ) === 0 ||
+			strpos( $command_id, 'order-send-details-' ) === 0 ||
+			strpos( $command_id, 'order-resend-notification-' ) === 0 ) {
+			return self::handle_dynamic_action( $command_id, $context, $request );
 		}
 
 		// Now check for registered commands.
@@ -235,11 +239,20 @@ class RestApi {
 	private static function handle_dynamic_action(
 		$command_id,
 		// phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
-		$context = []
+		$context = [],
+		$request = null
 	) {
 		// Extract post/media ID from command_id (for post/page/media actions)
 		preg_match( '/\-(\d+)$/', $command_id, $matches );
 		$item_id = ! empty( $matches[1] ) ? intval( $matches[1] ) : null;
+
+		// Handle WooCommerce actions.
+		if ( strpos( $command_id, 'order-add-note-' ) === 0 ||
+			strpos( $command_id, 'complete-order-' ) === 0 ||
+			strpos( $command_id, 'order-send-details-' ) === 0 ||
+			strpos( $command_id, 'order-resend-notification-' ) === 0 ) {
+			return self::handle_woocommerce_action( $command_id, $request );
+		}
 
 		// Extract slug for plugins/themes (everything after the action prefix)
 		$slug = null;
@@ -653,5 +666,36 @@ class RestApi {
 		}
 
 		return new \WP_Error( 'update_failed', 'Failed to update preferences', [ 'status' => 500 ] );
+	}
+
+	private static function handle_woocommerce_action( $command_id, $request ) {
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			return new \WP_Error( 'woocommerce_not_active', 'WooCommerce is not active', [ 'status' => 400 ] );
+		}
+
+		preg_match( '/\-(\d+)$/', $command_id, $matches );
+		$order_id = ! empty( $matches[1] ) ? intval( $matches[1] ) : null;
+
+		if ( ! $order_id ) {
+			return new \WP_Error( 'invalid_order_id', 'Invalid order ID', [ 'status' => 400 ] );
+		}
+
+		if ( strpos( $command_id, 'order-add-note-' ) === 0 ) {
+			return \Commandify\Pro\Integration\WooCommerce\Commands\OrderCommands::add_order_note_action( $request );
+		}
+
+		if ( strpos( $command_id, 'complete-order-' ) === 0 ) {
+			return \Commandify\Pro\Integration\WooCommerce\Commands\OrderCommands::complete_order_action( $request );
+		}
+
+		if ( strpos( $command_id, 'order-send-details-' ) === 0 ) {
+			return \Commandify\Pro\Integration\WooCommerce\Commands\OrderCommands::send_order_details_action( $request );
+		}
+
+		if ( strpos( $command_id, 'order-resend-notification-' ) === 0 ) {
+			return \Commandify\Pro\Integration\WooCommerce\Commands\OrderCommands::resend_order_notification_action( $request );
+		}
+
+		return new \WP_Error( 'unknown_action', 'Unknown WooCommerce action', [ 'status' => 400 ] );
 	}
 }
