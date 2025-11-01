@@ -1,4 +1,4 @@
-=== Commandify - Universal Command Palette for Admin Dashboards ===
+=== Commandify ===
 Contributors: wprigel
 Tags: command, search, keyboard shortcuts, productivity, navigation
 Requires at least: 6.2

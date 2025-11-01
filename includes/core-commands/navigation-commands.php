@@ -237,16 +237,21 @@ add_action(
 			$has_submenu = isset( $current_submenu[ $menu_slug ] ) && ! empty( $current_submenu[ $menu_slug ] );
 
 			if ( $has_submenu ) {
-				// Register submenus with parent → child format.
-				foreach ( $current_submenu[ $menu_slug ] as $submenu_item ) {
-					$submenu_title_raw = $submenu_item[0];
-					// Remove all span tags (update badges, counts, etc.) BEFORE stripping tags
-					$submenu_title_raw = preg_replace( '/<span[^>]*>.*?<\/span>/is', '', $submenu_title_raw );
-					$submenu_title     = wp_strip_all_tags( $submenu_title_raw );
-					$submenu_title     = trim( $submenu_title );
+			// Register submenus with parent → child format.
+			foreach ( $current_submenu[ $menu_slug ] as $submenu_item ) {
+				$submenu_title_raw = $submenu_item[0] ?? '';
+				// Remove all span tags (update badges, counts, etc.) BEFORE stripping tags
+				$submenu_title_raw = preg_replace( '/<span[^>]*>.*?<\/span>/is', '', $submenu_title_raw );
+				$submenu_title     = wp_strip_all_tags( $submenu_title_raw );
+				$submenu_title     = trim( $submenu_title );
 
-					$submenu_capability = $submenu_item[1] ?? 'read';
-					$submenu_slug       = $submenu_item[2] ?? '';
+				// Skip if submenu title is empty.
+				if ( empty( $submenu_title ) ) {
+					continue;
+				}
+
+				$submenu_capability = $submenu_item[1] ?? 'read';
+				$submenu_slug       = $submenu_item[2] ?? '';
 
 					// Build submenu URL.
 					if ( strpos( $submenu_slug, '.php' ) !== false ) {

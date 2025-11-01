@@ -34,8 +34,13 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 	const isCommandDisabled = command.disabled || disabled;
 	const className = `commandify-command ${ isSelected ? 'is-selected' : '' } ${ isCommandDisabled ? 'is-disabled' : '' } ${ isExecuting ? 'is-executing' : '' }`;
 
-	// Check if icon is a URL or dashicon class
-	const isImageIcon = command.icon && ( command.icon.startsWith( 'http://' ) || command.icon.startsWith( 'https://' ) || command.icon.startsWith( '//' ) );
+	// Check if icon is a URL, data URI, or dashicon class
+	const isImageIcon = command.icon && (
+		command.icon.startsWith( 'http://' ) ||
+		command.icon.startsWith( 'https://' ) ||
+		command.icon.startsWith( '//' ) ||
+		command.icon.startsWith( 'data:' )
+	);
 
 	// Check if this is a rich preview command with metadata
 	const hasMetadata = command.metadata && typeof command.metadata === 'object';

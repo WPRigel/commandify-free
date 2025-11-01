@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Commandify - Universal Command Palette for Admin Dashboards
+ * Plugin Name: Commandify
  * Plugin URI: https://wprigel.com/commandify
  * Description: Command palette for WordPress admin - keyboard-first navigation and actions
  * Version: 1.0.0

@@ -1,0 +1,1457 @@
+# Copyright (C) 2025 WP Rigel
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Commandify 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commandify\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-10-31T15:35:01+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.9.0\n"
+
+#. Plugin Name of the plugin
+#: includes/Settings.php:28
+msgid "Commandify"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://wprigel.com/commandify"
+msgstr ""
+
+#. Description of the plugin
+msgid "Command palette for WordPress admin - keyboard-first navigation and actions"
+msgstr ""
+
+#. Author of the plugin
+msgid "WP Rigel"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://wprigel.com"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:17
+#: includes/Settings.php:228
+msgid "Clear Cache"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:18
+msgid "Clear all WordPress caches"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:25
+msgid "All caches cleared successfully! Object cache, transients, and opcache flushed."
+msgstr ""
+
+#: includes/core-commands/action-commands.php:36
+msgid "Clearing cache..."
+msgstr ""
+
+#: includes/core-commands/action-commands.php:44
+msgid "Check for Updates"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:45
+msgid "Check for WordPress, plugin, and theme updates"
+msgstr ""
+
+#. translators: %d: Number of WordPress updates
+#: includes/core-commands/action-commands.php:65
+msgid "%d WordPress update"
+msgstr ""
+
+#. translators: %d: Number of plugin updates
+#: includes/core-commands/action-commands.php:69
+msgid "%d plugin update(s)"
+msgstr ""
+
+#. translators: %d: Number of theme updates
+#: includes/core-commands/action-commands.php:73
+msgid "%d theme update(s)"
+msgstr ""
+
+#. translators: %s: List of available updates
+#: includes/core-commands/action-commands.php:78
+msgid "Found: %s"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:79
+msgid "Everything is up to date!"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:97
+msgid "Checking for updates..."
+msgstr ""
+
+#: includes/core-commands/action-commands.php:105
+#: includes/core-commands/action-commands.php:118
+msgid "Empty Trash"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:106
+msgid "Permanently delete all trashed items"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:114
+msgid "Emptying trash..."
+msgstr ""
+
+#: includes/core-commands/action-commands.php:116
+msgid "Empty Trash?"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:117
+msgid "This will permanently delete all items in the trash. This action cannot be undone."
+msgstr ""
+
+#: includes/core-commands/action-commands.php:119
+#: assets/src/components/CommandPalette.jsx:263
+#: assets/src/components/ConfirmDialog.jsx:43
+msgid "Cancel"
+msgstr ""
+
+#. translators: %d: Number of posts
+#: includes/core-commands/action-commands.php:203
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: Number of pages
+#: includes/core-commands/action-commands.php:207
+msgid "%d page"
+msgid_plural "%d pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: Number of comments
+#: includes/core-commands/action-commands.php:211
+msgid "%d comment"
+msgid_plural "%d comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: List of deleted items
+#: includes/core-commands/action-commands.php:216
+msgid "Permanently deleted: %s"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:217
+msgid "Trash is already empty"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:17
+msgid "Install Plugin"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:18
+msgid "Search and install plugins from WordPress.org"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:26
+msgid "Search WordPress.org plugins..."
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:36
+msgid "Install Theme"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:37
+msgid "Search and install themes from WordPress.org"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:45
+msgid "Search WordPress.org themes..."
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:106
+#: includes/core-commands/installation-commands.php:228
+msgid "Active"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:106
+#: includes/core-commands/installation-commands.php:228
+msgid "Installed"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:106
+#: includes/core-commands/installation-commands.php:228
+msgid "Not Installed"
+msgstr ""
+
+#. translators: %s: Number of active installations
+#: includes/core-commands/installation-commands.php:108
+msgid "%s+ installs"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:115
+#: includes/core-commands/installation-commands.php:237
+msgid "Install"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:119
+msgid "Installing plugin..."
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:124
+#: includes/core-commands/installation-commands.php:246
+msgid "View Details"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:133
+#: includes/core-commands/installation-commands.php:255
+#: includes/RestApi.php:430
+#: includes/RestApi.php:545
+msgid "Activate"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:141
+msgid "Deactivate"
+msgstr ""
+
+#. translators: 1: Plugin status, 2: Install count, 3: Star rating
+#. translators: 1: Theme status, 2: Download count, 3: Star rating
+#: includes/core-commands/installation-commands.php:166
+#: includes/core-commands/installation-commands.php:277
+msgid "%1$s • %2$s • %3$s★"
+msgstr ""
+
+#. translators: %s: Number of downloads
+#: includes/core-commands/installation-commands.php:230
+msgid "%s downloads"
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:241
+msgid "Installing theme..."
+msgstr ""
+
+#: includes/core-commands/installation-commands.php:259
+msgid "Activating theme..."
+msgstr ""
+
+#. translators: %s: Menu item title
+#: includes/core-commands/navigation-commands.php:337
+#: includes/core-commands/navigation-commands.php:376
+msgid "Navigate to %s"
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:17
+msgid "Activate Plugins"
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:18
+msgid "View and activate inactive plugins"
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:23
+msgid "Search inactive plugins..."
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:35
+msgid "Deactivate Plugins"
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:36
+msgid "View and deactivate active plugins"
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:41
+msgid "Search active plugins..."
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:53
+msgid "Switch Theme"
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:54
+msgid "Browse and activate themes"
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:59
+msgid "Search themes..."
+msgstr ""
+
+#. translators: 1: Plugin version, 2: Plugin author
+#. translators: 1: Theme version, 2: Theme author
+#: includes/core-commands/plugin-theme-commands.php:110
+#: includes/core-commands/plugin-theme-commands.php:175
+#: includes/core-commands/plugin-theme-commands.php:221
+msgid "Version %1$s • %2$s"
+msgstr ""
+
+#. translators: %s: Plugin name
+#. translators: %s: Theme name
+#: includes/core-commands/plugin-theme-commands.php:119
+#: includes/core-commands/plugin-theme-commands.php:230
+#: includes/RestApi.php:435
+#: includes/RestApi.php:550
+msgid "Activating %s..."
+msgstr ""
+
+#. translators: %s: Plugin name
+#: includes/core-commands/plugin-theme-commands.php:184
+msgid "Deactivating %s..."
+msgstr ""
+
+#: includes/core-commands/plugin-theme-commands.php:218
+msgid "(Active)"
+msgstr ""
+
+#. translators: %s: Post type label (Posts, Pages, etc.)
+#: includes/core-commands/search-commands.php:73
+msgid "Search %s"
+msgstr ""
+
+#. translators: %s: Post type label in lowercase
+#: includes/core-commands/search-commands.php:75
+msgid "Find %s by title or content"
+msgstr ""
+
+#. translators: %s: Post type label in lowercase
+#: includes/core-commands/search-commands.php:86
+msgid "Search %s..."
+msgstr ""
+
+#: includes/core-commands/search-commands.php:97
+msgid "Search Users"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:98
+msgid "Find users by name or email"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:106
+msgid "Search users..."
+msgstr ""
+
+#: includes/core-commands/search-commands.php:116
+msgid "Search Media"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:117
+msgid "Find media files by name"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:125
+msgid "Search media..."
+msgstr ""
+
+#: includes/core-commands/search-commands.php:172
+#: includes/core-commands/search-commands.php:313
+#: pro/src/Features/DynamicPatterns.php:341
+msgid "Edit"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:185
+msgid "Preview"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:197
+#: includes/core-commands/search-commands.php:321
+#: pro/src/Features/DynamicPatterns.php:352
+msgid "View"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:208
+#: includes/core-commands/search-commands.php:329
+msgid "Delete Permanently"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:208
+msgid "Move to Trash"
+msgstr ""
+
+#. translators: %s: Post type singular label in lowercase
+#: includes/core-commands/search-commands.php:214
+msgid "Permanently delete this %s?"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:221
+#: pro/src/Features/DynamicPatterns.php:366
+msgid "(No title)"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:244
+#: pro/src/Features/DynamicPatterns.php:235
+#: pro/src/Features/DynamicPatterns.php:407
+msgid "No role"
+msgstr ""
+
+#. translators: 1: User email, 2: User role
+#. translators: 1: Filename, 2: File size
+#: includes/core-commands/search-commands.php:250
+#: includes/core-commands/search-commands.php:306
+msgid "%1$s • %2$s"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:257
+#: pro/src/Features/DynamicPatterns.php:253
+#: pro/src/Features/DynamicPatterns.php:425
+msgid "Edit Profile"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:265
+#: pro/src/Features/DynamicPatterns.php:260
+#: pro/src/Features/DynamicPatterns.php:432
+msgid "View Posts"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:273
+#: pro/src/Features/DynamicPatterns.php:267
+#: pro/src/Features/DynamicPatterns.php:439
+msgid "Send Email"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:334
+msgid "Permanently delete this media file?"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:16
+#: includes/Settings.php:234
+msgid "User Preferences"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:17
+msgid "Customize your command palette preferences"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:39
+msgid "Change Keyboard Shortcut"
+msgstr ""
+
+#. translators: 1: Current keyboard shortcut, 2: Default keyboard shortcut
+#: includes/core-commands/user-commands.php:42
+msgid "Current: %1$s (Default: %2$s)"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:52
+msgid "Feature coming soon: Interactive keyboard shortcut picker"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:60
+msgid "Change Results Per Page"
+msgstr ""
+
+#. translators: 1: Current results per page, 2: Default results per page
+#: includes/core-commands/user-commands.php:63
+msgid "Current: %1$d (Default: %2$d)"
+msgstr ""
+
+#. translators: %d: Number of results to show
+#: includes/core-commands/user-commands.php:75
+msgid "Show %d results"
+msgstr ""
+
+#. translators: %d: Number of results
+#: includes/core-commands/user-commands.php:85
+msgid "Results per page set to %d"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:97
+msgid "Change Search Debounce Delay"
+msgstr ""
+
+#. translators: 1: Current debounce delay in milliseconds, 2: Default debounce delay
+#: includes/core-commands/user-commands.php:100
+msgid "Current: %1$dms (Default: %2$dms)"
+msgstr ""
+
+#. translators: %d: Delay in milliseconds
+#: includes/core-commands/user-commands.php:110
+msgid "Instant"
+msgstr ""
+
+#. translators: %d: Delay in milliseconds
+#: includes/core-commands/user-commands.php:110
+msgid "%dms delay"
+msgstr ""
+
+#. translators: %d: Delay in milliseconds
+#: includes/core-commands/user-commands.php:123
+msgid "Debounce delay set to %dms"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:135
+msgid "Reset to Default Settings"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:136
+msgid "Reset all your preferences to global defaults"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:141
+msgid "Reset Preferences?"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:142
+msgid "This will reset all your preferences to the global defaults. This action cannot be undone."
+msgstr ""
+
+#: includes/core-commands/user-commands.php:149
+msgid "All preferences reset to defaults"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:169
+msgid "Plugin Settings"
+msgstr ""
+
+#: includes/core-commands/user-commands.php:170
+msgid "Open Commandify plugin settings page"
+msgstr ""
+
+#. translators: %s: Post type label
+#: includes/RestApi.php:286
+msgid "%s deleted permanently"
+msgstr ""
+
+#. translators: %s: Post type label
+#: includes/RestApi.php:295
+msgid "%s moved to trash"
+msgstr ""
+
+#: includes/RestApi.php:311
+msgid "Media deleted permanently"
+msgstr ""
+
+#: includes/RestApi.php:439
+msgid "View in Plugins"
+msgstr ""
+
+#. translators: %s: Plugin name
+#: includes/RestApi.php:450
+msgid "Plugin \"%s\" installed successfully!"
+msgstr ""
+
+#: includes/RestApi.php:475
+msgid "Plugin activated successfully!"
+msgstr ""
+
+#: includes/RestApi.php:494
+msgid "Plugin deactivated successfully!"
+msgstr ""
+
+#: includes/RestApi.php:554
+msgid "Customize"
+msgstr ""
+
+#: includes/RestApi.php:561
+msgid "View in Themes"
+msgstr ""
+
+#. translators: %s: Theme name
+#: includes/RestApi.php:572
+msgid "Theme \"%s\" installed successfully!"
+msgstr ""
+
+#. translators: %s: Theme name
+#: includes/RestApi.php:594
+msgid "Theme \"%s\" activated successfully!"
+msgstr ""
+
+#: includes/RestApi.php:649
+msgid "Preferences updated successfully"
+msgstr ""
+
+#: includes/Settings.php:27
+msgid "Commandify Settings"
+msgstr ""
+
+#: includes/Settings.php:47
+msgid "General Settings"
+msgstr ""
+
+#: includes/Settings.php:54
+msgid "Enable Command Palette"
+msgstr ""
+
+#: includes/Settings.php:60
+msgid "Enable or disable the command palette for all users"
+msgstr ""
+
+#: includes/Settings.php:67
+msgid "Keyboard Shortcut"
+msgstr ""
+
+#: includes/Settings.php:73
+msgid "Default keyboard shortcut to open the command palette"
+msgstr ""
+
+#: includes/Settings.php:84
+msgid "Performance Settings"
+msgstr ""
+
+#: includes/Settings.php:91
+msgid "Results Per Page"
+msgstr ""
+
+#: includes/Settings.php:97
+msgid "Maximum number of results to display at once"
+msgstr ""
+
+#: includes/Settings.php:106
+msgid "Search Debounce Delay (ms)"
+msgstr ""
+
+#: includes/Settings.php:112
+msgid "Delay before search starts while typing (milliseconds)"
+msgstr ""
+
+#: includes/Settings.php:121
+msgid "Cache Duration (hours)"
+msgstr ""
+
+#: includes/Settings.php:127
+msgid "How long to cache commands and search results"
+msgstr ""
+
+#: includes/Settings.php:136
+msgid "Configure the basic behavior of the command palette."
+msgstr ""
+
+#: includes/Settings.php:140
+msgid "Optimize the performance and responsiveness of the command palette."
+msgstr ""
+
+#: includes/Settings.php:174
+msgid "Use \"mod\" for Cmd/Ctrl, \"shift\", \"alt\", or specific keys like \"k\", \"p\", etc."
+msgstr ""
+
+#: includes/Settings.php:206
+msgid "Cache cleared successfully!"
+msgstr ""
+
+#: includes/Settings.php:217
+msgid "Save Settings"
+msgstr ""
+
+#: includes/Settings.php:223
+msgid "Cache Management"
+msgstr ""
+
+#: includes/Settings.php:224
+msgid "Clear all cached commands and search results."
+msgstr ""
+
+#: includes/Settings.php:235
+msgid "Users can customize their own preferences by clicking their profile in the command palette."
+msgstr ""
+
+#: includes/Settings.php:236
+msgid "Available user preferences:"
+msgstr ""
+
+#: includes/Settings.php:238
+msgid "Keyboard shortcut override"
+msgstr ""
+
+#: includes/Settings.php:239
+msgid "Results per page"
+msgstr ""
+
+#: includes/Settings.php:240
+msgid "Search debounce delay"
+msgstr ""
+
+#: includes/Settings.php:241
+msgid "Hidden commands list"
+msgstr ""
+
+#. translators: %s: Post type label
+#: pro/src/ContextualCommands/PostCommands.php:81
+msgid "Move %s to Trash"
+msgstr ""
+
+#: pro/src/ContextualCommands/PostCommands.php:97
+msgid "No post ID provided. Unable to move to trash."
+msgstr ""
+
+#: pro/src/ContextualCommands/PostCommands.php:104
+msgid "You are not allowed to move this post to trash."
+msgstr ""
+
+#: pro/src/ContextualCommands/PostCommands.php:113
+msgid "Failed to move post to trash."
+msgstr ""
+
+#: pro/src/ContextualCommands/PostCommands.php:119
+msgid "Post has been moved to trash."
+msgstr ""
+
+#. translators: %s: Post type label
+#: pro/src/ContextualCommands/PostCommands.php:134
+msgid "Preview %s"
+msgstr ""
+
+#: pro/src/ContextualCommands/PostCommands.php:163
+msgid "Preview not available"
+msgstr ""
+
+#. translators: %s: Post type label
+#: pro/src/ContextualCommands/PostCommands.php:184
+msgid "Save %s Draft"
+msgstr ""
+
+#. translators: %s: Post type label
+#: pro/src/ContextualCommands/PostCommands.php:206
+msgid "View %s"
+msgstr ""
+
+#: pro/src/ContextualCommands/PostCommands.php:224
+msgid "No item selected"
+msgstr ""
+
+#: pro/src/ContextualCommands/PostCommands.php:232
+msgid "Post not published"
+msgstr ""
+
+#. translators: %s: Post type label
+#: pro/src/ContextualCommands/PostCommands.php:252
+msgid "Update %s"
+msgstr ""
+
+#. translators: %s: Taxonomy label
+#: pro/src/ContextualCommands/TaxonomyCommands.php:43
+msgid "Add New %s"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:36
+msgid "Email Pattern"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:42
+#: pro/src/Features/DynamicPatterns.php:78
+#: pro/assets/js/dynamic-patterns.js:188
+msgid "USER FOUND"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:54
+msgid "Post ID Pattern"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:60
+msgid "POST FOUND"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:72
+msgid "User ID Pattern"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:134
+#: pro/assets/js/dynamic-patterns.js:35
+#: pro/assets/js/dynamic-patterns.js:163
+#: pro/assets/js/dynamic-patterns.js:214
+#: pro/assets/js/dynamic-patterns.js:228
+msgid "FOUND"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:219
+#: pro/src/Features/SettingsCommands.php:247
+msgid "Invalid email address"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:228
+msgid "No user found with this email"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:289
+msgid "Invalid post ID"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:298
+msgid "No post found with this ID"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:310
+msgid "Unknown"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:391
+msgid "Invalid user ID"
+msgstr ""
+
+#: pro/src/Features/DynamicPatterns.php:400
+msgid "No user found with this ID"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:115
+#: pro/src/Features/SettingsCommands.php:141
+msgid "Setting command not found"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:160
+#: pro/assets/js/settings-commands.js:238
+#: pro/assets/js/settings-commands.js:293
+#: pro/assets/js/settings-commands.js:353
+msgid "Setting updated successfully"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:233
+msgid "Value must be a number"
+msgstr ""
+
+#. translators: %s: Minimum value
+#: pro/src/Features/SettingsCommands.php:237
+msgid "Value must be at least %s"
+msgstr ""
+
+#. translators: %s: Maximum value
+#: pro/src/Features/SettingsCommands.php:241
+msgid "Value must be at most %s"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:253
+msgid "Invalid URL"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:261
+msgid "Invalid option selected"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:294
+msgid "Enabled successfully"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:294
+msgid "Disabled successfully"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:301
+msgid "Toggle setting has no callback"
+msgstr ""
+
+#. translators: %s: Setting title
+#: pro/src/Features/SettingsCommands.php:323
+msgid "%s updated successfully"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:326
+#: pro/assets/js/settings-commands.js:248
+#: pro/assets/js/settings-commands.js:253
+#: pro/assets/js/settings-commands.js:303
+#: pro/assets/js/settings-commands.js:308
+#: pro/assets/js/settings-commands.js:370
+#: pro/assets/js/settings-commands.js:375
+msgid "Failed to update setting"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:329
+msgid "No save method configured"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:338
+msgid "5 posts"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:339
+msgid "10 posts"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:340
+msgid "15 posts"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:341
+msgid "20 posts"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:342
+msgid "25 posts"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:343
+msgid "50 posts"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:344
+msgid "100 posts"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:350
+msgid "Posts Per Page"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:351
+msgid "Number of posts to show per page"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:378
+msgid "Date Format"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:379
+msgid "How dates are displayed"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:405
+msgid "Time Format"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:406
+msgid "How times are displayed"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:424
+msgid "Sunday"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:425
+msgid "Monday"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:426
+msgid "Tuesday"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:427
+msgid "Wednesday"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:428
+msgid "Thursday"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:429
+msgid "Friday"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:430
+msgid "Saturday"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:436
+msgid "Week Starts On"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:437
+msgid "First day of the week"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:459
+msgid "Default Post Category"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:460
+msgid "Category for new posts"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:480
+msgid "Site Tagline"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:481
+msgid "Brief description of your site"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:502
+msgid "Admin Email Address"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:503
+msgid "Email address for admin notifications"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:524
+msgid "Default User Role"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:525
+msgid "Role assigned to new users"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:534
+#: pro/src/Features/SettingsCommands.php:546
+msgid "Subscriber"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:535
+#: pro/src/Features/SettingsCommands.php:547
+msgid "Contributor"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:536
+#: pro/src/Features/SettingsCommands.php:548
+msgid "Author"
+msgstr ""
+
+#: pro/src/Features/SettingsCommands.php:537
+#: pro/src/Features/SettingsCommands.php:549
+msgid "Editor"
+msgstr ""
+
+#: pro/src/Features/SmartDefaultView.php:260
+msgid "Enable Favorites"
+msgstr ""
+
+#: pro/src/Features/SmartDefaultView.php:266
+msgid "Allow users to star their favorite commands for quick access"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:96
+#: pro/src/Features/ToggleCommands.php:121
+msgid "Toggle command not found"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:163
+msgid "Toggle command has no callback"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:213
+msgid "enabled"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:213
+msgid "disabled"
+msgstr ""
+
+#. translators: 1: Toggle title, 2: Action (enabled/disabled)
+#: pro/src/Features/ToggleCommands.php:218
+msgid "%1$s %2$s successfully"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:238
+#: pro/assets/js/settings-commands.js:58
+#: pro/assets/js/settings-commands.js:234
+#: pro/assets/js/smart-default-view.js:468
+#: pro/assets/js/toggle-commands.js:146
+msgid "ON"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:238
+#: pro/assets/js/settings-commands.js:58
+#: pro/assets/js/settings-commands.js:234
+#: pro/assets/js/smart-default-view.js:468
+#: pro/assets/js/toggle-commands.js:146
+msgid "OFF"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:254
+msgid "Comments"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:255
+msgid "Allow people to submit comments on posts"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:277
+msgid "Comments enabled"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:277
+msgid "Comments disabled"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:291
+msgid "Pingbacks"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:292
+msgid "Allow link notifications from other blogs"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:313
+msgid "Pingbacks enabled"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:313
+msgid "Pingbacks disabled"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:327
+msgid "User Registration"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:328
+msgid "Allow new users to register on your site"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:349
+msgid "User registration enabled"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:349
+msgid "User registration disabled"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:363
+msgid "Search Engine Visibility"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:364
+msgid "Discourage search engines from indexing this site"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:386
+msgid "Site is visible to search engines"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:386
+msgid "Site is hidden from search engines"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:400
+msgid "Comment Moderation"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:401
+msgid "Comments must be manually approved"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:420
+msgid "Comment moderation enabled"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:420
+msgid "Comment moderation disabled"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:434
+msgid "Comment Registration"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:435
+msgid "Users must be registered and logged in to comment"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:454
+msgid "Comment registration required"
+msgstr ""
+
+#: pro/src/Features/ToggleCommands.php:454
+msgid "Comment registration not required"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:36
+msgid "Search Customers"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:38
+msgid "Search and view WooCommerce customers"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:52
+msgid "View All Customers"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:54
+msgid "View all WooCommerce customers"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:76
+msgid "View Customer Orders"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:78
+msgid "View all orders from a specific customer"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:87
+msgid "Send Email to Customer"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:89
+msgid "Send an email to a customer"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:98
+msgid "Edit Customer"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:100
+msgid "Edit customer information"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:109
+msgid "Delete Customer"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:111
+msgid "Delete a customer account"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:36
+msgid "Search Orders"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:38
+msgid "Search and view WooCommerce orders"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:52
+msgid "View All Orders"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:54
+msgid "View all WooCommerce orders"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:76
+msgid "Mark Order Complete"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:78
+msgid "Mark an order as complete"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:87
+msgid "Refund Order"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:89
+msgid "Issue a refund for an order"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:98
+msgid "Change Order Status"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:100
+msgid "Change the status of an order"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:109
+msgid "Send Invoice"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:111
+msgid "Send an invoice to customer"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:36
+msgid "Search Products"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:38
+msgid "Search and view WooCommerce products"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:52
+msgid "View All Products"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:54
+msgid "View all WooCommerce products"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:69
+msgid "Add New Product"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:71
+msgid "Create a new WooCommerce product"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:93
+msgid "Update Product Stock"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:95
+msgid "Update stock quantity for a product"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:104
+msgid "Duplicate Product"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:106
+msgid "Create a duplicate of an existing product"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:115
+msgid "Update Product Price"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:117
+msgid "Update the price of a product"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:126
+msgid "Publish/Unpublish Product"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:128
+msgid "Toggle product visibility"
+msgstr ""
+
+#: assets/src/components/CommandList.jsx:38
+msgid "Loading commands..."
+msgstr ""
+
+#: assets/src/components/CommandList.jsx:47
+msgid "No commands found"
+msgstr ""
+
+#: assets/src/components/CommandList.jsx:50
+msgid "Suggestions:"
+msgstr ""
+
+#: assets/src/components/CommandList.jsx:52
+msgid "Try using fewer characters"
+msgstr ""
+
+#: assets/src/components/CommandList.jsx:53
+msgid "Search for \"posts\", \"pages\", or \"media\""
+msgstr ""
+
+#: assets/src/components/CommandList.jsx:54
+msgid "Type \"install\" to add plugins"
+msgstr ""
+
+#: assets/src/components/CommandList.jsx:55
+msgid "Type \"activate\" to enable plugins"
+msgstr ""
+
+#: assets/src/components/CommandList.jsx:60
+msgid "Start typing to search commands"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:239
+#: assets/src/components/CommandPalette.jsx:386
+msgid "Settings handler not loaded"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:253
+msgid "Toggle handler not loaded"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:260
+#: assets/src/components/ConfirmDialog.jsx:32
+msgid "Confirm Action"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:261
+msgid "Are you sure you want to proceed?"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:262
+#: assets/src/components/ConfirmDialog.jsx:51
+msgid "Confirm"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:417
+msgid "Command executed successfully"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:571
+msgid "Command execution failed"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:574
+msgid "An error occurred while executing the command"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:663
+msgid "Type a command or search..."
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:684
+msgid "Navigate"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:687
+msgid "Select"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:691
+msgid "Back"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:695
+msgid "Close"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:700
+msgid "commands"
+msgstr ""
+
+#: pro/assets/js/dynamic-patterns.js:138
+msgid "No results found"
+msgstr ""
+
+#: pro/assets/js/dynamic-patterns.js:139
+msgid "Pattern detected but no matching data"
+msgstr ""
+
+#: pro/assets/js/dynamic-patterns.js:142
+#: pro/assets/js/dynamic-patterns.js:261
+msgid "PATTERN DETECTED"
+msgstr ""
+
+#: pro/assets/js/dynamic-patterns.js:153
+#: pro/assets/js/dynamic-patterns.js:222
+msgid "Item Found"
+msgstr ""
+
+#: pro/assets/js/dynamic-patterns.js:257
+msgid "Detecting pattern..."
+msgstr ""
+
+#: pro/assets/js/dynamic-patterns.js:258
+msgid "Searching for matches"
+msgstr ""
+
+#: pro/assets/js/settings-commands.js:65
+msgid "Current: %s"
+msgstr ""
+
+#: pro/assets/js/settings-commands.js:197
+msgid "Invalid setting command"
+msgstr ""
+
+#: pro/assets/js/settings-commands.js:261
+msgid "Enter value for %s:"
+msgstr ""
+
+#: pro/assets/js/settings-commands.js:314
+msgid "This setting type is not yet implemented"
+msgstr ""
+
+#: pro/assets/js/smart-default-view.js:56
+msgid "FAVORITES"
+msgstr ""
+
+#: pro/assets/js/smart-default-view.js:72
+msgid "RECENT"
+msgstr ""
+
+#: pro/assets/js/smart-default-view.js:90
+msgid "MOST USED"
+msgstr ""
+
+#: pro/assets/js/smart-default-view.js:121
+msgid "ACTIONS"
+msgstr ""
+
+#: pro/assets/js/smart-default-view.js:145
+msgid "ALL COMMANDS"
+msgstr ""
+
+#: pro/assets/js/smart-default-view.js:395
+#: pro/assets/js/smart-default-view.js:420
+msgid "CONTEXTUAL"
+msgstr ""
+
+#: pro/assets/js/smart-default-view.js:421
+#: pro/assets/js/smart-default-view.js:427
+msgid "GLOBAL"
+msgstr ""
+
+#: pro/assets/js/toggle-commands.js:84
+msgid "SETTINGS"
+msgstr ""
+
+#: pro/assets/js/toggle-commands.js:111
+msgid "TOGGLES"
+msgstr ""
+
+#: pro/assets/js/toggle-commands.js:161
+msgid "Setting toggled successfully"
+msgstr ""
+
+#: pro/assets/js/toggle-commands.js:163
+#: pro/assets/js/toggle-commands.js:168
+msgid "Failed to toggle setting"
+msgstr ""

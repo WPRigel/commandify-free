@@ -25,6 +25,12 @@ add_action(
 				continue;
 			}
 
+			// Allow other integrations to exclude post types from auto-registration.
+			$excluded_post_types = apply_filters( 'commandify_excluded_post_types', [] );
+			if ( in_array( $post_type->name, $excluded_post_types, true ) ) {
+				continue;
+			}
+
 			// Get post type labels.
 			$label    = $post_type->labels->name;
 			$singular = $post_type->labels->singular_name;
