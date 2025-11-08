@@ -14,10 +14,16 @@ function SearchInput( { value, onChange, placeholder, disabled, searchTime } ) {
 	const inputRef = useRef( null );
 
 	useEffect( () => {
-		// Auto-focus on mount
-		if ( inputRef.current && ! disabled ) {
-			inputRef.current.focus();
+		if ( ! inputRef.current ) {
+			return;
 		}
+
+		if ( disabled ) {
+			inputRef.current.blur();
+			return;
+		}
+
+		inputRef.current.focus();
 	}, [ disabled ] );
 
 	return (

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from '@wordpress/element';
+import { useState, useEffect, useRef, useCallback } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { applyFilters, doAction } from '@wordpress/hooks';
 import SearchInput from './SearchInput';
@@ -134,148 +134,72 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	}, [ query ] );
 
 	useEffect( () => {
-		const handleKeyDown = ( e ) => {
-			if ( ! isOpen ) {
-				return;
-			}
-
-			const currentResults = searchMode ? searchResults : results;
-			const totalCount = currentResults.length;
-
-			if ( e.key === 'Escape' ) {
-				e.preventDefault();
-				if ( searchMode ) {
-					handleBackFromSearch();
-				} else {
-					onClose();
-				}
-			} else if ( e.key === 'ArrowDown' ) {
-				e.preventDefault();
-				setMouseHoverEnabled( false );
-				setSelectedIndex( ( prev ) => {
-					const nextIndex = prev + 1;
-					// Loop to first item if at the end
-					return nextIndex >= totalCount ? 0 : nextIndex;
-				} );
-			} else if ( e.key === 'ArrowUp' ) {
-				e.preventDefault();
-				setMouseHoverEnabled( false );
-				setSelectedIndex( ( prev ) => {
-					const prevIndex = prev - 1;
-					// Loop to last item if at the beginning
-					return prevIndex < 0 ? totalCount - 1 : prevIndex;
-				} );
-			} else if ( e.key === 'Enter' ) {
-				e.preventDefault();
-				if ( currentResults && currentResults[ selectedIndex ] ) {
-					handleExecute( currentResults[ selectedIndex ] );
-				}
-			} else if ( e.key === 'Backspace' && query === '' && searchMode ) {
-				e.preventDefault();
-				handleBackFromSearch();
-			}
-		};
-
-		document.addEventListener( 'keydown', handleKeyDown );
-		return () => document.removeEventListener( 'keydown', handleKeyDown );
-	}, [ isOpen, selectedIndex, results, searchResults, searchMode, query, onClose ] );
-
-	const handleExecute = ( command ) => {
-		doAction( 'commandify.beforeExecute', command );
-
-		if ( command.form && command.form.fields ) {
-			setFormModal( command );
+		if ( ! searchMode || searchMode.isSubmenu ) {
 			return;
 		}
 
-		if ( command.type === 'navigation' ) {
-			if ( command.target === '_blank' ) {
-				window.open( command.callback, '_blank' );
-			} else {
-				window.location.href = command.callback;
-			}
-		} else if ( command.type === 'search' ) {
-			// Push current state to navigation stack
-			setNavigationStack( ( prev ) => [ ...prev, {
-				searchMode,
-				searchResults,
-				query,
-				selectedIndex,
-			} ] );
-			setSearchMode( command );
-			setQuery( '' );
-			setSelectedIndex( 0 );
-		} else if ( command.type === 'submenu' && command.actions ) {
-			// Push current state to navigation stack
-			setNavigationStack( ( prev ) => [ ...prev, {
-				searchMode,
-				searchResults,
-				query,
-				selectedIndex,
-			} ] );
-			setSearchMode( { ...command, isSubmenu: true } );
-			setSubmenuItems( command.actions );
-			setSearchResults( command.actions );
-			setQuery( '' );
-			setSelectedIndex( 0 );
-		} else if ( command.type === 'setting' ) {
-			if ( command.actions && command.actions.length > 0 ) {
-				// Setting commands with actions (select fields) work like submenu
-				setNavigationStack( ( prev ) => [ ...prev, {
-					searchMode,
-					searchResults,
-					query,
-					selectedIndex,
-				} ] );
-				setSearchMode( { ...command, isSubmenu: true } );
-				setSubmenuItems( command.actions );
-				setSearchResults( command.actions );
-				setQuery( '' );
-				setSelectedIndex( 0 );
-			} else {
-				// Setting commands without actions (toggle, text, etc) use custom handler
-				if ( window.commandifyExecuteSetting ) {
-					window.commandifyExecuteSetting( command, {
-						setIsExecuting,
-						setExecutingCommandId,
-						success,
-						error,
-						onClose,
-					} );
-				} else {
-					error( __( 'Settings handler not loaded', 'commandify' ) );
-				}
-			}
-		} else if ( command.type === 'toggle' ) {
-			// Legacy toggle support (should not be used anymore)
-			if ( window.commandifyExecuteToggle ) {
-				window.commandifyExecuteToggle( command, {
-					setIsExecuting,
-					setExecutingCommandId,
-					success,
-					error,
-					onClose,
-				} );
-			} else {
-				error( __( 'Toggle handler not loaded', 'commandify' ) );
-			}
-		} else if ( command.type === 'action' ) {
-			// Check if command needs confirmation
-			if ( command.confirm ) {
-				const confirmConfig = typeof command.confirm === 'object' ? command.confirm : {};
-				setConfirmDialog( {
-					title: confirmConfig.title || __( 'Confirm Action', 'commandify' ),
-					message: confirmConfig.message || __( 'Are you sure you want to proceed?', 'commandify' ),
-					confirmText: confirmConfig.confirm_text || __( 'Confirm', 'commandify' ),
-					cancelText: confirmConfig.cancel_text || __( 'Cancel', 'commandify' ),
-					destructive: confirmConfig.destructive || false,
-					command: command,
-				} );
-			} else {
-				executeAction( command );
-			}
+		// Check if min_chars is required and query is too short
+		const minChars = searchMode.min_chars || 0;
+		if ( query.length < minChars && minChars > 0 ) {
+			setSearchResults( [] );
+			return;
 		}
-	};
+
+		// Use debouncing for API calls (search mode with backend queries)
+		// Use command's custom debounce if specified, otherwise use user preference
+		const customDebounce = searchMode.debounce || debounceDelay;
+		const searchTimeout = setTimeout( async () => {
+			setSearchLoading( true );
+			try {
+				const response = await fetch( commandifyData.apiUrl + '/execute', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						'X-WP-Nonce': commandifyData.nonce,
+					},
+					body: JSON.stringify( {
+						command_id: searchMode.id,
+						search_query: query,
+					} ),
+				} );
+
+				const result = await response.json();
+				if ( result.success && result.results ) {
+					setSearchResults( result.results );
+				}
+			} catch ( err ) {
+				console.error( 'Search error:', err );
+			} finally {
+				setSearchLoading( false );
+			}
+		}, query.length === 0 ? 0 : customDebounce ); // No delay for initial load, use custom or preference delay for filtering
+
+		return () => clearTimeout( searchTimeout );
+	}, [ query, searchMode, debounceDelay ] );
+
+	// Filter submenu items when query changes in submenu mode
+	useEffect( () => {
+		if ( ! searchMode || ! searchMode.isSubmenu ) {
+			return;
+		}
+
+		if ( ! query || query.trim() === '' ) {
+			// No query, show all submenu items
+			setSearchResults( submenuItems );
+			return;
+		}
+
+		// Filter submenu items based on query
+		const searchQuery = query.toLowerCase().trim();
+		const filtered = submenuItems.filter( ( item ) => {
+			const title = ( item.title || '' ).toLowerCase();
+			const description = ( item.description || '' ).toLowerCase();
+
+			return title.includes( searchQuery ) || description.includes( searchQuery );
+		} );
+
+		setSearchResults( filtered );
+	}, [ query, searchMode, submenuItems ] );
 
 	const handleConfirm = () => {
 		if ( confirmDialog && confirmDialog.command ) {
@@ -410,6 +334,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			setIsExecuting( false );
 			setExecutingCommandId( null );
 			setFormModal( null );
+			setMouseHoverEnabled( true );
 
 			if ( result.success ) {
 				success( result.message || __( 'Command executed successfully', 'commandify' ) );
@@ -422,6 +347,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			setIsExecuting( false );
 			setExecutingCommandId( null );
 			setFormModal( null );
+			setMouseHoverEnabled( true );
 			error( err.message || __( 'An error occurred', 'commandify' ) );
 		}
 	};
@@ -429,6 +355,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const handleFormClose = () => {
 		if ( ! isExecuting ) {
 			setFormModal( null );
+			setMouseHoverEnabled( true );
 		}
 	};
 
@@ -459,17 +386,23 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			const urlParams = new URLSearchParams( window.location.search );
 			const postId = urlParams.get( 'post' ) || ( window.wp && window.wp.data && window.wp.data.select( 'core/editor' )?.getCurrentPostId() );
 
+			const requestData = {
+				command_id: command.id,
+				context: {},
+				post_id: postId || null,
+			};
+
+			if ( command.params ) {
+				Object.assign( requestData, command.params );
+			}
+
 			const response = await fetch( commandifyData.apiUrl + '/execute', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
 					'X-WP-Nonce': commandifyData.nonce,
 				},
-				body: JSON.stringify( {
-					command_id: command.id,
-					context: {},
-					post_id: postId || null,
-				} ),
+				body: JSON.stringify( requestData ),
 			} );
 
 			const result = await response.json();
@@ -515,6 +448,17 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 						} else if ( action === 'open' ) {
 							window.open( target, '_blank' );
 							return true;
+						} else if ( action === 'copy' ) {
+							if ( navigator.clipboard && navigator.clipboard.writeText ) {
+								try {
+									await navigator.clipboard.writeText( target );
+									return true;
+								} catch ( err ) {
+									console.error( 'Failed to copy:', err );
+									return false;
+								}
+							}
+							return false;
 						}
 						return false;
 					};
@@ -528,11 +472,16 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 					const runAllJsActions = async () => {
 						let didAny = false;
+						let keepOpen = false;
 
 						for ( let i = 0; i < jsActions.length; i++ ) {
 							const actionString = jsActions[ i ];
 							if ( ! actionString || typeof actionString !== 'string' ) {
 								continue;
+							}
+
+							if ( actionString.startsWith( 'copy:' ) ) {
+								keepOpen = true;
 							}
 							const success = await handleAction( actionString );
 							if ( success ) {
@@ -545,7 +494,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 						}
 
 						// Only close if any action registered as successful
-						if ( didAny ) {
+						if ( didAny && ! keepOpen ) {
 							setTimeout( () => {
 								onClose();
 							}, 100 );
@@ -650,6 +599,159 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		}
 	};
 
+	function handleExecute( command ) {
+		doAction( 'commandify.beforeExecute', command );
+
+		if ( command.form && command.form.fields ) {
+			setMouseHoverEnabled( false );
+			setFormModal( command );
+			return;
+		}
+
+		if ( command.type === 'navigation' ) {
+			if ( command.target === '_blank' ) {
+				window.open( command.callback, '_blank' );
+			} else {
+				window.location.href = command.callback;
+			}
+			return;
+		}
+
+		if ( command.type === 'search' ) {
+			setNavigationStack( ( prev ) => [ ...prev, {
+				searchMode,
+				searchResults,
+				query,
+				selectedIndex,
+			} ] );
+			setSearchMode( command );
+			setQuery( '' );
+			setSelectedIndex( 0 );
+			return;
+		}
+
+		if ( command.type === 'submenu' && command.actions ) {
+			setNavigationStack( ( prev ) => [ ...prev, {
+				searchMode,
+				searchResults,
+				query,
+				selectedIndex,
+			} ] );
+			setSearchMode( { ...command, isSubmenu: true } );
+			setSubmenuItems( command.actions );
+			setSearchResults( command.actions );
+			setQuery( '' );
+			setSelectedIndex( 0 );
+			return;
+		}
+
+		if ( command.type === 'setting' ) {
+			if ( command.actions && command.actions.length > 0 ) {
+				setNavigationStack( ( prev ) => [ ...prev, {
+					searchMode,
+					searchResults,
+					query,
+					selectedIndex,
+				} ] );
+				setSearchMode( { ...command, isSubmenu: true } );
+				setSubmenuItems( command.actions );
+				setSearchResults( command.actions );
+				setQuery( '' );
+				setSelectedIndex( 0 );
+			} else if ( window.commandifyExecuteSetting ) {
+				window.commandifyExecuteSetting( command, {
+					setIsExecuting,
+					setExecutingCommandId,
+					success,
+					error,
+					onClose,
+				} );
+			} else {
+				error( __( 'Settings handler not loaded', 'commandify' ) );
+			}
+			return;
+		}
+
+		if ( command.type === 'toggle' ) {
+			if ( window.commandifyExecuteToggle ) {
+				window.commandifyExecuteToggle( command, {
+					setIsExecuting,
+					setExecutingCommandId,
+					success,
+					error,
+					onClose,
+				} );
+			} else {
+				error( __( 'Toggle handler not loaded', 'commandify' ) );
+			}
+			return;
+		}
+
+		if ( command.type === 'action' ) {
+			if ( command.confirm ) {
+				const confirmConfig = typeof command.confirm === 'object' ? command.confirm : {};
+				setConfirmDialog( {
+					title: confirmConfig.title || __( 'Confirm Action', 'commandify' ),
+					message: confirmConfig.message || __( 'Are you sure you want to proceed?', 'commandify' ),
+					confirmText: confirmConfig.confirm_text || __( 'Confirm', 'commandify' ),
+					cancelText: confirmConfig.cancel_text || __( 'Cancel', 'commandify' ),
+					destructive: confirmConfig.destructive || false,
+					command: command,
+				} );
+			} else {
+				executeAction( command );
+			}
+			return;
+		}
+
+		executeAction( command );
+	}
+
+	useEffect( () => {
+		if ( ! isOpen || formModal ) {
+			return undefined;
+		}
+
+		const handleKeyDown = ( e ) => {
+			const currentResults = searchMode ? searchResults : results;
+			const totalCount = currentResults.length;
+
+			if ( e.key === 'Escape' ) {
+				e.preventDefault();
+				if ( searchMode ) {
+					handleBackFromSearch();
+				} else {
+					onClose();
+				}
+			} else if ( e.key === 'ArrowDown' ) {
+				e.preventDefault();
+				setMouseHoverEnabled( false );
+				setSelectedIndex( ( prev ) => {
+					const nextIndex = prev + 1;
+					return nextIndex >= totalCount ? 0 : nextIndex;
+				} );
+			} else if ( e.key === 'ArrowUp' ) {
+				e.preventDefault();
+				setMouseHoverEnabled( false );
+				setSelectedIndex( ( prev ) => {
+					const prevIndex = prev - 1;
+					return prevIndex < 0 ? totalCount - 1 : prevIndex;
+				} );
+			} else if ( e.key === 'Enter' ) {
+				e.preventDefault();
+				if ( currentResults && currentResults[ selectedIndex ] ) {
+					handleExecute( currentResults[ selectedIndex ] );
+				}
+			} else if ( e.key === 'Backspace' && query === '' && searchMode ) {
+				e.preventDefault();
+				handleBackFromSearch();
+			}
+		};
+
+		document.addEventListener( 'keydown', handleKeyDown );
+		return () => document.removeEventListener( 'keydown', handleKeyDown );
+	}, [ isOpen, formModal, searchMode, searchResults, results, selectedIndex, query, onClose, handleExecute ] );
+
 	const handleOverlayClick = ( e ) => {
 		if ( e.target === overlayRef.current ) {
 			onClose();
@@ -738,7 +840,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							value={query}
 							onChange={setQuery}
 							placeholder={searchMode ? searchMode.placeholder : __( 'Type a command or search...', 'commandify' )}
-							disabled={isExecuting}
+							disabled={isExecuting || !! formModal}
 							searchTime={! searchMode ? searchTime : 0}
 						/>
 						<CommandList

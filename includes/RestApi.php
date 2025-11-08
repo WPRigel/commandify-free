@@ -70,29 +70,31 @@ class RestApi {
 		$context      = $request->get_param( 'context' ) ?? [];
 		$search_query = $request->get_param( 'search_query' ) ?? '';
 
-		// Check for dynamic actions FIRST (these are not registered commands).
-		if ( strpos( $command_id, 'trash-post-' ) === 0 ||
-			strpos( $command_id, 'trash-page-' ) === 0 ||
-			strpos( $command_id, 'delete-media-' ) === 0 ||
-			strpos( $command_id, 'install-plugin-' ) === 0 ||
-			strpos( $command_id, 'activate-plugin-' ) === 0 ||
-			strpos( $command_id, 'deactivate-plugin-' ) === 0 ||
-			strpos( $command_id, 'install-theme-' ) === 0 ||
-			strpos( $command_id, 'activate-theme-' ) === 0 ||
-			strpos( $command_id, 'order-add-note-' ) === 0 ||
-			strpos( $command_id, 'complete-order-' ) === 0 ||
-			strpos( $command_id, 'order-send-details-' ) === 0 ||
-			strpos( $command_id, 'order-resend-notification-' ) === 0 ) {
-			return self::handle_dynamic_action( $command_id, $context, $request );
-		}
-
-		// Now check for registered commands.
+		// First, check if it's a registered command.
 		$command = Registry::get_instance()->get_command( $command_id );
 
-		if ( ! $command ) {
-			return new \WP_Error( 'command_not_found', 'Command not found', [ 'status' => 404 ] );
+		if ( $command ) {
+			return self::execute_registered_command( $command, $request, $context, $search_query );
 		}
 
+		// Second, apply filter to let integrations handle dynamic actions.
+		$dynamic_result = apply_filters( 'commandify_execute_dynamic_action', null, $command_id, $request );
+		if ( null !== $dynamic_result ) {
+			if ( is_wp_error( $dynamic_result ) ) {
+				return $dynamic_result;
+			}
+			return rest_ensure_response( $dynamic_result );
+		}
+
+		// Finally, check legacy pattern-based dynamic actions.
+		if ( self::is_legacy_dynamic_action( $command_id ) ) {
+			return self::handle_legacy_dynamic_action( $command_id, $context, $request );
+		}
+
+		return new \WP_Error( 'command_not_found', 'Command not found', [ 'status' => 404 ] );
+	}
+
+	private static function execute_registered_command( $command, $request, $context, $search_query ) {
 		// Check capability.
 		$capability = $command['capability'];
 		if ( is_array( $capability ) ) {
@@ -136,16 +138,16 @@ class RestApi {
 			return new \WP_Error( 'callback_failed', 'Command callback is not callable', [ 'status' => 500 ] );
 		}
 
-		do_action( 'commandify_before_execute', $command_id, $context );
+		do_action( 'commandify_before_execute', $command['id'], $context );
 
 		try {
 			// Pass the full request object to callback so it can access all params.
 			$result = call_user_func( $command['callback'], $request );
 
-			do_action( 'commandify_after_execute', $command_id, $result, $context );
+			do_action( 'commandify_after_execute', $command['id'], $result, $context );
 
 			// Hook for Pro features to track command execution.
-			do_action( 'commandify_command_executed', $command_id, $command );
+			do_action( 'commandify_command_executed', $command['id'], $command );
 
 			if ( is_array( $result ) ) {
 				return rest_ensure_response( $result );
@@ -173,70 +175,18 @@ class RestApi {
 		return current_user_can( 'read' );
 	}
 
-	private static function score_command( $command, $query_lower ) {
-		$title_lower       = strtolower( $command['title'] );
-		$description_lower = strtolower( $command['description'] ?? '' );
-		$score             = 0;
-		$matched_field     = null;
-
-		// Exact match.
-		if ( $title_lower === $query_lower ) {
-			$score         = 100;
-			$matched_field = 'title';
-		} elseif ( 0 === strpos( $title_lower, $query_lower ) ) {
-			// Prefix match.
-			$score         = 80;
-			$matched_field = 'title';
-		} elseif ( false !== strpos( $title_lower, $query_lower ) ) {
-			// Contains in title.
-			$score         = 60;
-			$matched_field = 'title';
-		} elseif ( ! empty( $command['keywords'] ) ) {
-			// Keyword match.
-			foreach ( $command['keywords'] as $keyword ) {
-				if ( false !== strpos( strtolower( $keyword ), $query_lower ) ) {
-					$score         = 40;
-					$matched_field = 'keyword';
-					break;
-				}
-			}
-		}//end if
-		// Description match.
-		if ( 0 === $score && false !== strpos( $description_lower, $query_lower ) ) {
-			$score         = 30;
-			$matched_field = 'description';
-		}
-
-		// Boost by priority.
-		if ( $score > 0 ) {
-			$score += ( $command['priority'] ?? 0 );
-		}
-
-		return [
-			'score'         => $score,
-			'matched_field' => $matched_field,
-		];
+	private static function is_legacy_dynamic_action( $command_id ) {
+		return strpos( $command_id, 'trash-post-' ) === 0 ||
+			strpos( $command_id, 'trash-page-' ) === 0 ||
+			strpos( $command_id, 'delete-media-' ) === 0 ||
+			strpos( $command_id, 'install-plugin-' ) === 0 ||
+			strpos( $command_id, 'activate-plugin-' ) === 0 ||
+			strpos( $command_id, 'deactivate-plugin-' ) === 0 ||
+			strpos( $command_id, 'install-theme-' ) === 0 ||
+			strpos( $command_id, 'activate-theme-' ) === 0;
 	}
 
-	private static function check_rate_limit() {
-		$user_id = get_current_user_id();
-		$key     = 'commandify_rate_limit_' . $user_id;
-		$count   = get_transient( $key );
-
-		if ( false === $count ) {
-			set_transient( $key, 1, 60 );
-			return true;
-		}
-
-		if ( $count >= 100 ) {
-			return false;
-		}
-
-		set_transient( $key, $count + 1, 60 );
-		return true;
-	}
-
-	private static function handle_dynamic_action(
+	private static function handle_legacy_dynamic_action(
 		$command_id,
 		// phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
 		$context = [],
@@ -245,14 +195,6 @@ class RestApi {
 		// Extract post/media ID from command_id (for post/page/media actions)
 		preg_match( '/\-(\d+)$/', $command_id, $matches );
 		$item_id = ! empty( $matches[1] ) ? intval( $matches[1] ) : null;
-
-		// Handle WooCommerce actions.
-		if ( strpos( $command_id, 'order-add-note-' ) === 0 ||
-			strpos( $command_id, 'complete-order-' ) === 0 ||
-			strpos( $command_id, 'order-send-details-' ) === 0 ||
-			strpos( $command_id, 'order-resend-notification-' ) === 0 ) {
-			return self::handle_woocommerce_action( $command_id, $request );
-		}
 
 		// Extract slug for plugins/themes (everything after the action prefix)
 		$slug = null;
@@ -666,36 +608,5 @@ class RestApi {
 		}
 
 		return new \WP_Error( 'update_failed', 'Failed to update preferences', [ 'status' => 500 ] );
-	}
-
-	private static function handle_woocommerce_action( $command_id, $request ) {
-		if ( ! class_exists( 'WooCommerce' ) ) {
-			return new \WP_Error( 'woocommerce_not_active', 'WooCommerce is not active', [ 'status' => 400 ] );
-		}
-
-		preg_match( '/\-(\d+)$/', $command_id, $matches );
-		$order_id = ! empty( $matches[1] ) ? intval( $matches[1] ) : null;
-
-		if ( ! $order_id ) {
-			return new \WP_Error( 'invalid_order_id', 'Invalid order ID', [ 'status' => 400 ] );
-		}
-
-		if ( strpos( $command_id, 'order-add-note-' ) === 0 ) {
-			return \Commandify\Pro\Integration\WooCommerce\Commands\OrderCommands::add_order_note_action( $request );
-		}
-
-		if ( strpos( $command_id, 'complete-order-' ) === 0 ) {
-			return \Commandify\Pro\Integration\WooCommerce\Commands\OrderCommands::complete_order_action( $request );
-		}
-
-		if ( strpos( $command_id, 'order-send-details-' ) === 0 ) {
-			return \Commandify\Pro\Integration\WooCommerce\Commands\OrderCommands::send_order_details_action( $request );
-		}
-
-		if ( strpos( $command_id, 'order-resend-notification-' ) === 0 ) {
-			return \Commandify\Pro\Integration\WooCommerce\Commands\OrderCommands::resend_order_notification_action( $request );
-		}
-
-		return new \WP_Error( 'unknown_action', 'Unknown WooCommerce action', [ 'status' => 400 ] );
 	}
 }
