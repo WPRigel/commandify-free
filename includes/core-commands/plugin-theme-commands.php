@@ -102,9 +102,12 @@ function get_inactive_plugins_callback( $query ) {
 			$slug = basename( $plugin_file, '.php' );
 		}
 
+		// Decode any HTML entities in plugin name for display.
+		$plugin_name = html_entity_decode( $plugin_data['Name'], ENT_QUOTES, get_bloginfo( 'charset' ) );
+
 		$results[] = [
 			'id'                   => 'activate-plugin-' . $slug,
-			'title'                => $plugin_data['Name'],
+			'title'                => $plugin_name,
 			'description'          => sprintf(
 				/* translators: 1: Plugin version, 2: Plugin author */
 				__( 'Version %1$s • %2$s', 'commandify' ),
@@ -167,9 +170,12 @@ function get_active_plugins_callback( $query ) {
 			continue;
 		}
 
+		// Decode any HTML entities in plugin name for display.
+		$plugin_name = html_entity_decode( $plugin_data['Name'], ENT_QUOTES, get_bloginfo( 'charset' ) );
+
 		$results[] = [
 			'id'                   => 'deactivate-plugin-' . $slug,
-			'title'                => $plugin_data['Name'],
+			'title'                => $plugin_name,
 			'description'          => sprintf(
 				/* translators: 1: Plugin version, 2: Plugin author */
 				__( 'Version %1$s • %2$s', 'commandify' ),

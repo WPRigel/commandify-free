@@ -99,6 +99,9 @@ function search_plugins_callback( $query ) {
 		// Convert to object if it's an array.
 		$plugin = (object) $plugin;
 
+		// Decode any HTML entities in plugin name for display in React.
+		$plugin_name = html_entity_decode( $plugin->name, ENT_QUOTES, get_bloginfo( 'charset' ) );
+
 		$is_installed = is_plugin_installed( $plugin->slug );
 		$plugin_file  = $is_installed ? get_plugin_file( $plugin->slug ) : false;
 		$is_active    = $is_installed && $plugin_file && is_plugin_active( $plugin_file );
@@ -161,7 +164,7 @@ function search_plugins_callback( $query ) {
 
 		$results[] = [
 			'id'          => 'plugin-' . $plugin->slug,
-			'title'       => $plugin->name,
+			'title'       => $plugin_name,
 			/* translators: 1: Plugin status, 2: Install count, 3: Star rating */
 			'description' => sprintf( __( '%1$s • %2$s • %3$s★', 'commandify' ), $status_text, $installs_text, number_format_i18n( $plugin->rating / 20, 1 ) ),
 			'type'        => 'submenu',
@@ -222,6 +225,9 @@ function search_themes_callback( $query ) {
 		// Convert to object if it's an array.
 		$theme = (object) $theme;
 
+		// Decode any HTML entities in theme name for display in React.
+		$theme_name = html_entity_decode( $theme->name, ENT_QUOTES, get_bloginfo( 'charset' ) );
+
 		$is_installed = wp_get_theme( $theme->slug )->exists();
 		$is_active    = $is_installed && ( get_stylesheet() === $theme->slug || get_template() === $theme->slug );
 
@@ -272,7 +278,7 @@ function search_themes_callback( $query ) {
 
 		$results[] = [
 			'id'          => 'theme-' . $theme->slug,
-			'title'       => $theme->name,
+			'title'       => $theme_name,
 			/* translators: 1: Theme status, 2: Download count, 3: Star rating */
 			'description' => sprintf( __( '%1$s • %2$s • %3$s★', 'commandify' ), $status_text, $downloads_text, number_format_i18n( $theme->rating / 20, 1 ) ),
 			'type'        => 'submenu',

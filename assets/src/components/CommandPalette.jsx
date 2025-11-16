@@ -17,6 +17,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const [ isExecuting, setIsExecuting ] = useState( false );
 	const [ executingCommandId, setExecutingCommandId ] = useState( null );
 	const [ progressComplete, setProgressComplete ] = useState( false );
+	const [ showProgressBar, setShowProgressBar ] = useState( false );
 	const [ searchMode, setSearchMode ] = useState( null );
 	const [ searchResults, setSearchResults ] = useState( [] );
 	const [ searchLoading, setSearchLoading ] = useState( false );
@@ -28,6 +29,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const [ submenuItems, setSubmenuItems ] = useState( [] );
 	const [ formModal, setFormModal ] = useState( null );
 	const { commands, loading } = useCommands();
+
+	const progressTimerRef = useRef( null );
 
 	useEffect( () => {
 		const handleProLoaded = () => {
@@ -42,7 +45,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			loadFavoriteIds();
 		}
 
-		return () => window.removeEventListener( 'commandify-pro-loaded', handleProLoaded );
+		return () => {
+			if ( progressTimerRef.current ) {
+				clearTimeout( progressTimerRef.current );
+				progressTimerRef.current = null;
+			}
+		};
 	}, [] );
 
 	useEffect( () => {
@@ -93,20 +101,35 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	// Filter by screen context BEFORE smart-default-view runs
 	// Post status filtering happens inside smart-default-view
 	if ( currentScreen ) {
-		results = results.filter( ( cmd ) => {
+		const contextual = [];
+		const nonContextual = [];
+
+		results.forEach( ( cmd ) => {
 			// Keep global commands (no context)
 			if ( ! cmd.context || cmd.context.length === 0 ) {
-				return true;
+				nonContextual.push( cmd );
+				return;
 			}
 
 			// Keep navigation and search commands regardless
 			if ( cmd.type === 'navigation' || cmd.type === 'search' ) {
-				return true;
+				if ( cmd.context.includes( currentScreen ) ) {
+					contextual.push( cmd );
+				} else {
+					nonContextual.push( cmd );
+				}
+				return;
 			}
 
 			// Check if current screen matches command's context
-			return cmd.context.includes( currentScreen );
+			if ( cmd.context.includes( currentScreen ) ) {
+				contextual.push( cmd );
+			} else {
+				// Context mismatch commands are removed entirely
+			}
 		} );
+
+		results = [ ...contextual, ...nonContextual ];
 	}
 
 	// Limit results
@@ -133,73 +156,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		setSelectedIndex( 0 );
 	}, [ query ] );
 
-	useEffect( () => {
-		if ( ! searchMode || searchMode.isSubmenu ) {
-			return;
-		}
-
-		// Check if min_chars is required and query is too short
-		const minChars = searchMode.min_chars || 0;
-		if ( query.length < minChars && minChars > 0 ) {
-			setSearchResults( [] );
-			return;
-		}
-
-		// Use debouncing for API calls (search mode with backend queries)
-		// Use command's custom debounce if specified, otherwise use user preference
-		const customDebounce = searchMode.debounce || debounceDelay;
-		const searchTimeout = setTimeout( async () => {
-			setSearchLoading( true );
-			try {
-				const response = await fetch( commandifyData.apiUrl + '/execute', {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-						'X-WP-Nonce': commandifyData.nonce,
-					},
-					body: JSON.stringify( {
-						command_id: searchMode.id,
-						search_query: query,
-					} ),
-				} );
-
-				const result = await response.json();
-				if ( result.success && result.results ) {
-					setSearchResults( result.results );
-				}
-			} catch ( err ) {
-				console.error( 'Search error:', err );
-			} finally {
-				setSearchLoading( false );
-			}
-		}, query.length === 0 ? 0 : customDebounce ); // No delay for initial load, use custom or preference delay for filtering
-
-		return () => clearTimeout( searchTimeout );
-	}, [ query, searchMode, debounceDelay ] );
-
-	// Filter submenu items when query changes in submenu mode
-	useEffect( () => {
-		if ( ! searchMode || ! searchMode.isSubmenu ) {
-			return;
-		}
-
-		if ( ! query || query.trim() === '' ) {
-			// No query, show all submenu items
-			setSearchResults( submenuItems );
-			return;
-		}
-
-		// Filter submenu items based on query
-		const searchQuery = query.toLowerCase().trim();
-		const filtered = submenuItems.filter( ( item ) => {
-			const title = ( item.title || '' ).toLowerCase();
-			const description = ( item.description || '' ).toLowerCase();
-
-			return title.includes( searchQuery ) || description.includes( searchQuery );
-		} );
-
-		setSearchResults( filtered );
-	}, [ query, searchMode, submenuItems ] );
+	// NOTE: The blocks below handle search-mode API calls and submenu filtering.
+	// Similar logic existed twice; duplicate effects were removed to avoid double requests.
 
 	const handleConfirm = () => {
 		if ( confirmDialog && confirmDialog.command ) {
@@ -304,6 +262,18 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		const command = formModal;
 		setIsExecuting( true );
 		setExecutingCommandId( command.id );
+		setProgressComplete( false );
+		setShowProgressBar( false );
+		const shouldDelayProgress = ! command?.instant;
+
+		if ( progressTimerRef.current ) {
+			clearTimeout( progressTimerRef.current );
+		}
+		if ( shouldDelayProgress ) {
+			progressTimerRef.current = setTimeout( () => {
+				setShowProgressBar( true );
+			}, 120 );
+		}
 
 		try {
 			const urlParams = new URLSearchParams( window.location.search );
@@ -349,6 +319,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			setFormModal( null );
 			setMouseHoverEnabled( true );
 			error( err.message || __( 'An error occurred', 'commandify' ) );
+		} finally {
+			if ( progressTimerRef.current ) {
+				clearTimeout( progressTimerRef.current );
+				progressTimerRef.current = null;
+			}
+			setShowProgressBar( false );
 		}
 	};
 
@@ -360,6 +336,20 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	};
 
 	const executeAction = async ( command ) => {
+		let instantComplete = false;
+		setProgressComplete( false );
+		setShowProgressBar( false );
+		const shouldDelayProgress = ! command?.instant;
+
+		if ( progressTimerRef.current ) {
+			clearTimeout( progressTimerRef.current );
+		}
+		if ( shouldDelayProgress ) {
+			progressTimerRef.current = setTimeout( () => {
+				setShowProgressBar( true );
+			}, 120 );
+		}
+
 		// Check if this is a setting option action
 		if ( command.setting_id && command.value !== undefined ) {
 			// Use the custom setting handler
@@ -415,6 +405,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 				// If the result contains a JavaScript action, execute it
 				if ( result.js_action ) {
+					instantComplete = true;
+					setProgressComplete( true );
 					const handleAction = async ( singleAction ) => {
 						if ( typeof singleAction !== 'string' ) {
 							return;
@@ -554,7 +546,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 						// If we're in a submenu (plugin actions), go back to the parent list
 						// This will return us to the "Activate Plugins" list
 						handleBackFromSearch();
-					} else if ( searchMode && ! searchMode.isSubmenu ) {
+					} else if ( searchMode && ! searchMode.isSubmenu && searchMode.id !== 'install-plugin' && searchMode.id !== 'install-theme' ) {
 						// If we're in a search mode, refresh the current list
 						setTimeout( async () => {
 							try {
@@ -589,13 +581,24 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		} catch ( err ) {
 			error( __( 'An error occurred while executing the command', 'commandify' ) );
 		} finally {
-			// Show completion state briefly before hiding
-			setProgressComplete( true );
-			setTimeout( () => {
+			if ( progressTimerRef.current ) {
+				clearTimeout( progressTimerRef.current );
+				progressTimerRef.current = null;
+			}
+			if ( instantComplete ) {
 				setIsExecuting( false );
 				setExecutingCommandId( null );
 				setProgressComplete( false );
-			}, 400 ); // Show completion for 400ms
+				setShowProgressBar( false );
+			} else {
+				setProgressComplete( true );
+				setTimeout( () => {
+					setIsExecuting( false );
+					setExecutingCommandId( null );
+					setProgressComplete( false );
+					setShowProgressBar( false );
+				}, 400 );
+			}
 		}
 	};
 
@@ -823,7 +826,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				>
 					<div className="commandify-palette" onMouseMove={handleMouseMove}>
 						{/* Progress bar - shown when executing */}
-						{isExecuting && (
+						{isExecuting && showProgressBar && (
 							<div className="commandify-progress-bar">
 								<div className={`commandify-progress-bar-fill ${ isExecuting ? 'is-loading' : '' } ${ progressComplete ? 'is-complete' : '' }`}></div>
 							</div>

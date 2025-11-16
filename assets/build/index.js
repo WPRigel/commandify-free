@@ -430,6 +430,7 @@ function CommandPalette({
   const [isExecuting, setIsExecuting] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
   const [executingCommandId, setExecutingCommandId] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
   const [progressComplete, setProgressComplete] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [showProgressBar, setShowProgressBar] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
   const [searchMode, setSearchMode] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
   const [searchResults, setSearchResults] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)([]);
   const [searchLoading, setSearchLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
@@ -444,6 +445,7 @@ function CommandPalette({
     commands,
     loading
   } = (0,_hooks_useCommands__WEBPACK_IMPORTED_MODULE_9__["default"])();
+  const progressTimerRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const handleProLoaded = () => {
       setProReady(true);
@@ -456,7 +458,12 @@ function CommandPalette({
     if (window.commandifyPro && window.commandifyPro.features && window.commandifyPro.features.favorites) {
       loadFavoriteIds();
     }
-    return () => window.removeEventListener('commandify-pro-loaded', handleProLoaded);
+    return () => {
+      if (progressTimerRef.current) {
+        clearTimeout(progressTimerRef.current);
+        progressTimerRef.current = null;
+      }
+    };
   }, []);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const handlePatternUpdated = () => {
@@ -505,20 +512,33 @@ function CommandPalette({
   // Filter by screen context BEFORE smart-default-view runs
   // Post status filtering happens inside smart-default-view
   if (currentScreen) {
-    results = results.filter(cmd => {
+    const contextual = [];
+    const nonContextual = [];
+    results.forEach(cmd => {
       // Keep global commands (no context)
       if (!cmd.context || cmd.context.length === 0) {
-        return true;
+        nonContextual.push(cmd);
+        return;
       }
 
       // Keep navigation and search commands regardless
       if (cmd.type === 'navigation' || cmd.type === 'search') {
-        return true;
+        if (cmd.context.includes(currentScreen)) {
+          contextual.push(cmd);
+        } else {
+          nonContextual.push(cmd);
+        }
+        return;
       }
 
       // Check if current screen matches command's context
-      return cmd.context.includes(currentScreen);
+      if (cmd.context.includes(currentScreen)) {
+        contextual.push(cmd);
+      } else {
+        // Context mismatch commands are removed entirely
+      }
     });
+    results = [...contextual, ...nonContextual];
   }
 
   // Limit results
@@ -553,69 +573,10 @@ function CommandPalette({
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     setSelectedIndex(0);
   }, [query]);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
-    if (!searchMode || searchMode.isSubmenu) {
-      return;
-    }
 
-    // Check if min_chars is required and query is too short
-    const minChars = searchMode.min_chars || 0;
-    if (query.length < minChars && minChars > 0) {
-      setSearchResults([]);
-      return;
-    }
+  // NOTE: The blocks below handle search-mode API calls and submenu filtering.
+  // Similar logic existed twice; duplicate effects were removed to avoid double requests.
 
-    // Use debouncing for API calls (search mode with backend queries)
-    // Use command's custom debounce if specified, otherwise use user preference
-    const customDebounce = searchMode.debounce || debounceDelay;
-    const searchTimeout = setTimeout(async () => {
-      setSearchLoading(true);
-      try {
-        const response = await fetch(commandifyData.apiUrl + '/execute', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-WP-Nonce': commandifyData.nonce
-          },
-          body: JSON.stringify({
-            command_id: searchMode.id,
-            search_query: query
-          })
-        });
-        const result = await response.json();
-        if (result.success && result.results) {
-          setSearchResults(result.results);
-        }
-      } catch (err) {
-        console.error('Search error:', err);
-      } finally {
-        setSearchLoading(false);
-      }
-    }, query.length === 0 ? 0 : customDebounce); // No delay for initial load, use custom or preference delay for filtering
-
-    return () => clearTimeout(searchTimeout);
-  }, [query, searchMode, debounceDelay]);
-
-  // Filter submenu items when query changes in submenu mode
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
-    if (!searchMode || !searchMode.isSubmenu) {
-      return;
-    }
-    if (!query || query.trim() === '') {
-      // No query, show all submenu items
-      setSearchResults(submenuItems);
-      return;
-    }
-
-    // Filter submenu items based on query
-    const searchQuery = query.toLowerCase().trim();
-    const filtered = submenuItems.filter(item => {
-      const title = (item.title || '').toLowerCase();
-      const description = (item.description || '').toLowerCase();
-      return title.includes(searchQuery) || description.includes(searchQuery);
-    });
-    setSearchResults(filtered);
-  }, [query, searchMode, submenuItems]);
   const handleConfirm = () => {
     if (confirmDialog && confirmDialog.command) {
       executeAction(confirmDialog.command);
@@ -711,6 +672,17 @@ function CommandPalette({
     const command = formModal;
     setIsExecuting(true);
     setExecutingCommandId(command.id);
+    setProgressComplete(false);
+    setShowProgressBar(false);
+    const shouldDelayProgress = !command?.instant;
+    if (progressTimerRef.current) {
+      clearTimeout(progressTimerRef.current);
+    }
+    if (shouldDelayProgress) {
+      progressTimerRef.current = setTimeout(() => {
+        setShowProgressBar(true);
+      }, 120);
+    }
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const postId = urlParams.get('post') || window.wp && window.wp.data && window.wp.data.select('core/editor')?.getCurrentPostId();
@@ -749,6 +721,12 @@ function CommandPalette({
       setFormModal(null);
       setMouseHoverEnabled(true);
       error(err.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('An error occurred', 'commandify'));
+    } finally {
+      if (progressTimerRef.current) {
+        clearTimeout(progressTimerRef.current);
+        progressTimerRef.current = null;
+      }
+      setShowProgressBar(false);
     }
   };
   const handleFormClose = () => {
@@ -758,6 +736,19 @@ function CommandPalette({
     }
   };
   const executeAction = async command => {
+    let instantComplete = false;
+    setProgressComplete(false);
+    setShowProgressBar(false);
+    const shouldDelayProgress = !command?.instant;
+    if (progressTimerRef.current) {
+      clearTimeout(progressTimerRef.current);
+    }
+    if (shouldDelayProgress) {
+      progressTimerRef.current = setTimeout(() => {
+        setShowProgressBar(true);
+      }, 120);
+    }
+
     // Check if this is a setting option action
     if (command.setting_id && command.value !== undefined) {
       // Use the custom setting handler
@@ -806,6 +797,8 @@ function CommandPalette({
 
         // If the result contains a JavaScript action, execute it
         if (result.js_action) {
+          instantComplete = true;
+          setProgressComplete(true);
           const handleAction = async singleAction => {
             if (typeof singleAction !== 'string') {
               return;
@@ -943,7 +936,7 @@ function CommandPalette({
             // If we're in a submenu (plugin actions), go back to the parent list
             // This will return us to the "Activate Plugins" list
             handleBackFromSearch();
-          } else if (searchMode && !searchMode.isSubmenu) {
+          } else if (searchMode && !searchMode.isSubmenu && searchMode.id !== 'install-plugin' && searchMode.id !== 'install-theme') {
             // If we're in a search mode, refresh the current list
             setTimeout(async () => {
               try {
@@ -977,13 +970,24 @@ function CommandPalette({
     } catch (err) {
       error((0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('An error occurred while executing the command', 'commandify'));
     } finally {
-      // Show completion state briefly before hiding
-      setProgressComplete(true);
-      setTimeout(() => {
+      if (progressTimerRef.current) {
+        clearTimeout(progressTimerRef.current);
+        progressTimerRef.current = null;
+      }
+      if (instantComplete) {
         setIsExecuting(false);
         setExecutingCommandId(null);
         setProgressComplete(false);
-      }, 400); // Show completion for 400ms
+        setShowProgressBar(false);
+      } else {
+        setProgressComplete(true);
+        setTimeout(() => {
+          setIsExecuting(false);
+          setExecutingCommandId(null);
+          setProgressComplete(false);
+          setShowProgressBar(false);
+        }, 400);
+      }
     }
   };
   function handleExecute(command) {
@@ -1189,7 +1193,7 @@ function CommandPalette({
   }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
     className: "commandify-palette",
     onMouseMove: handleMouseMove
-  }, isExecuting && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+  }, isExecuting && showProgressBar && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
     className: "commandify-progress-bar"
   }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
     className: `commandify-progress-bar-fill ${isExecuting ? 'is-loading' : ''} ${progressComplete ? 'is-complete' : ''}`
