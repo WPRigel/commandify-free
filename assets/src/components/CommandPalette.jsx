@@ -664,6 +664,13 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		}
 
 		if ( command.type === 'setting' ) {
+			// Check for form first (new FormModal approach)
+			if ( command.form && command.form.fields ) {
+				setMouseHoverEnabled( false );
+				setFormModal( command );
+				return;
+			}
+			// Fallback to old actions-based approach
 			if ( command.actions && command.actions.length > 0 ) {
 				setNavigationStack( ( prev ) => [ ...prev, {
 					searchMode,

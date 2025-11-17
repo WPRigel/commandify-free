@@ -1045,6 +1045,13 @@ function CommandPalette({
       return;
     }
     if (command.type === 'setting') {
+      // Check for form first (new FormModal approach)
+      if (command.form && command.form.fields) {
+        setMouseHoverEnabled(false);
+        setFormModal(command);
+        return;
+      }
+      // Fallback to old actions-based approach
       if (command.actions && command.actions.length > 0) {
         setNavigationStack(prev => [...prev, {
           searchMode,
@@ -1386,11 +1393,15 @@ function FormModal({
       if (initialValue === undefined && field.default !== undefined) {
         initialValue = field.default;
       }
-      if (initialValue === null || initialValue === undefined) {
-        initialValue = '';
-      }
-      if (field.type === 'number' && initialValue !== '') {
-        initialValue = String(initialValue);
+      if (field.type === 'checkbox') {
+        initialValue = Boolean(initialValue);
+      } else {
+        if (initialValue === null || initialValue === undefined) {
+          initialValue = '';
+        }
+        if (field.type === 'number' && initialValue !== '') {
+          initialValue = String(initialValue);
+        }
       }
       initialValues[field.name] = initialValue;
     });
@@ -1424,9 +1435,30 @@ function FormModal({
       });
     }
   };
+  const shouldShowField = field => {
+    if (!field.show_if) {
+      return true;
+    }
+    const {
+      field: watchField,
+      value: watchValue,
+      operator = 'equals'
+    } = field.show_if;
+    const watchFieldValue = formData[watchField];
+    if (operator === 'equals') {
+      return watchFieldValue === watchValue || String(watchFieldValue) === String(watchValue);
+    }
+    if (operator === 'not_equals') {
+      return watchFieldValue !== watchValue && String(watchFieldValue) !== String(watchValue);
+    }
+    return true;
+  };
   const validateForm = () => {
     const newErrors = {};
     fields.forEach(field => {
+      if (!shouldShowField(field)) {
+        return;
+      }
       const fieldValue = formData[field.name];
       if (field.required) {
         const isEmptyString = typeof fieldValue === 'string' && fieldValue.trim() === '';
@@ -1473,14 +1505,14 @@ function FormModal({
     const hasError = !!errors[field.name];
     switch (field.type) {
       case 'textarea':
-        return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.TextareaControl, {
-          value: value,
+      case 'checkbox':
+        return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.CheckboxControl, {
+          checked: !!value,
           onChange: val => handleFieldChange(field.name, val),
-          placeholder: field.placeholder || '',
-          rows: field.rows || 4,
-          disabled: isExecuting,
-          className: hasError ? 'has-error' : ''
+          disabled: isExecuting
         });
+        // removed by dead control flow
+
       case 'number':
         return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.TextControl, {
           type: "number",
@@ -1537,9 +1569,11 @@ function FormModal({
             className: hasError ? 'has-error' : ''
           });
         }
+      case 'url':
       case 'text':
       default:
         return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.TextControl, {
+          type: field.type === 'url' ? 'url' : 'text',
           value: value,
           onChange: val => handleFieldChange(field.name, val),
           placeholder: field.placeholder || '',
@@ -1557,18 +1591,23 @@ function FormModal({
     className: "commandify-form-description"
   }, form.description), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("form", {
     onSubmit: handleSubmit
-  }, fields.map(field => (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
-    key: field.name,
-    className: "commandify-form-field-group"
-  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("label", {
-    className: "commandify-form-field-label"
-  }, field.label, field.required && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
-    className: "commandify-form-required"
-  }, " *")), renderField(field), errors[field.name] && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
-    className: "commandify-form-field-error"
-  }, errors[field.name]), field.help && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
-    className: "commandify-form-field-help"
-  }, field.help))), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+  }, fields.map(field => {
+    if (!shouldShowField(field)) {
+      return null;
+    }
+    return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      key: field.name,
+      className: "commandify-form-field-group"
+    }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("label", {
+      className: "commandify-form-field-label"
+    }, field.label, field.required && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+      className: "commandify-form-required"
+    }, " *")), renderField(field), errors[field.name] && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-form-field-error"
+    }, errors[field.name]), field.help && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-form-field-help"
+    }, field.help));
+  }), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
     className: "commandify-form-actions"
   }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.Button, {
     variant: "secondary",
