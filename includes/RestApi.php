@@ -95,6 +95,11 @@ class RestApi {
 	}
 
 	private static function execute_registered_command( $command, $request, $context, $search_query ) {
+		// Apply command filters to ensure callbacks and other enrichments are applied
+		// This is important for setting commands that auto-add callbacks
+		$command = apply_filters( 'commandify_get_commands', [ $command ] );
+		$command = $command[0] ?? $command; // Get first command from filtered array
+
 		// Check capability.
 		$capability = $command['capability'];
 		if ( is_array( $capability ) ) {
