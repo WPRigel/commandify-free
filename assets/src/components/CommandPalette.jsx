@@ -28,6 +28,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const [ patternUpdate, setPatternUpdate ] = useState( 0 );
 	const [ submenuItems, setSubmenuItems ] = useState( [] );
 	const [ formModal, setFormModal ] = useState( null );
+	const [ updatedFieldValues, setUpdatedFieldValues ] = useState( {} );
 	const { commands, loading } = useCommands();
 
 	const progressTimerRef = useRef( null );
@@ -137,6 +138,15 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 	// Apply filters (smart-default-view will handle post status filtering and grouping)
 	results = applyFilters( 'commandify.commands', results, { query, searchMode, isOpen, proReady, currentScreen, patternUpdate } );
+
+	// When Pro is available but not yet ready, and we're on the initial default view,
+	// keep showing a loading state instead of flashing the ungrouped free list.
+	const isInitialProLoading = typeof window !== 'undefined'
+		&& !! window.commandifyPro
+		&& ! proReady
+		&& isOpen
+		&& ! searchMode
+		&& ! query;
 
 	const { toasts, success, error, removeToast } = useToast();
 	const overlayRef = useRef( null );
@@ -307,6 +317,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			setMouseHoverEnabled( true );
 
 			if ( result.success ) {
+				// Store updated field values for this command so modal shows latest values when reopened
+				setUpdatedFieldValues( ( prev ) => ( {
+					...prev,
+					[ command.id ]: formData,
+				} ) );
 				success( result.message || __( 'Command executed successfully', 'commandify' ) );
 				setProgressComplete( true );
 				setTimeout( () => setProgressComplete( false ), 300 );
@@ -815,6 +830,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 					onSubmit={handleFormSubmit}
 					onClose={handleFormClose}
 					isExecuting={isExecuting}
+					updatedFieldValues={updatedFieldValues[ formModal.id ]}
 				/>
 			)}
 
@@ -851,7 +867,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							selectedIndex={selectedIndex}
 							onSelect={handleExecute}
 							onHover={handleHover}
-							loading={searchMode ? searchLoading : ( loading || searching )}
+							loading={isInitialProLoading || ( searchMode ? searchLoading : ( loading || searching ) )}
 							isExecuting={isExecuting}
 							executingCommandId={executingCommandId}
 							onFavoriteToggle={handleFavoriteToggle}

@@ -441,6 +441,7 @@ function CommandPalette({
   const [patternUpdate, setPatternUpdate] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(0);
   const [submenuItems, setSubmenuItems] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)([]);
   const [formModal, setFormModal] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
+  const [updatedFieldValues, setUpdatedFieldValues] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)({});
   const {
     commands,
     loading
@@ -553,6 +554,10 @@ function CommandPalette({
     currentScreen,
     patternUpdate
   });
+
+  // When Pro is available but not yet ready, and we're on the initial default view,
+  // keep showing a loading state instead of flashing the ungrouped free list.
+  const isInitialProLoading = typeof window !== 'undefined' && !!window.commandifyPro && !proReady && isOpen && !searchMode && !query;
   const {
     toasts,
     success,
@@ -709,6 +714,11 @@ function CommandPalette({
       setFormModal(null);
       setMouseHoverEnabled(true);
       if (result.success) {
+        // Store updated field values for this command so modal shows latest values when reopened
+        setUpdatedFieldValues(prev => ({
+          ...prev,
+          [command.id]: formData
+        }));
         success(result.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command executed successfully', 'commandify'));
         setProgressComplete(true);
         setTimeout(() => setProgressComplete(false), 300);
@@ -1185,7 +1195,8 @@ function CommandPalette({
     command: formModal,
     onSubmit: handleFormSubmit,
     onClose: handleFormClose,
-    isExecuting: isExecuting
+    isExecuting: isExecuting,
+    updatedFieldValues: updatedFieldValues[formModal.id]
   }), isOpen && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
     className: "commandify-overlay",
     ref: overlayRef,
@@ -1217,7 +1228,7 @@ function CommandPalette({
     selectedIndex: selectedIndex,
     onSelect: handleExecute,
     onHover: handleHover,
-    loading: searchMode ? searchLoading : loading || searching,
+    loading: isInitialProLoading || (searchMode ? searchLoading : loading || searching),
     isExecuting: isExecuting,
     executingCommandId: executingCommandId,
     onFavoriteToggle: handleFavoriteToggle,
@@ -1361,7 +1372,8 @@ function FormModal({
   command,
   onSubmit,
   onClose,
-  isExecuting
+  isExecuting,
+  updatedFieldValues
 }) {
   const fields = form?.fields || [];
   const [formData, setFormData] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)({});
@@ -1369,7 +1381,8 @@ function FormModal({
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const initialValues = {};
     fields.forEach(field => {
-      let initialValue = field.value;
+      // Use updated field values if available (from previous successful submission)
+      let initialValue = updatedFieldValues && updatedFieldValues[field.name] !== undefined ? updatedFieldValues[field.name] : field.value;
       if (initialValue === undefined && field.default !== undefined) {
         initialValue = field.default;
       }
@@ -1383,7 +1396,7 @@ function FormModal({
     });
     setFormData(initialValues);
     setErrors({});
-  }, [command, fields]);
+  }, [command, fields, updatedFieldValues]);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const timer = setTimeout(() => {
       const firstInput = document.querySelector('.commandify-form-modal input, .commandify-form-modal textarea, .commandify-form-modal select');
