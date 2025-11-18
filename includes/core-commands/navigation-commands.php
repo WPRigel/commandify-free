@@ -1,8 +1,6 @@
 <?php
 namespace WpRigel\Commandify;
 
-use Composer\Installers\ElggInstaller;
-
 defined( 'ABSPATH' ) || exit;
 
 /**

@@ -447,34 +447,7 @@ function CommandPalette({
     loading
   } = (0,_hooks_useCommands__WEBPACK_IMPORTED_MODULE_9__["default"])();
   const progressTimerRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
-    const handleProLoaded = () => {
-      setProReady(true);
-      // Load favorite IDs when Pro loads
-      loadFavoriteIds();
-    };
-    window.addEventListener('commandify-pro-loaded', handleProLoaded);
-
-    // Also load on mount if Pro is already available
-    if (window.commandifyPro && window.commandifyPro.features && window.commandifyPro.features.favorites) {
-      loadFavoriteIds();
-    }
-    return () => {
-      if (progressTimerRef.current) {
-        clearTimeout(progressTimerRef.current);
-        progressTimerRef.current = null;
-      }
-    };
-  }, []);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
-    const handlePatternUpdated = () => {
-      // Force re-render when pattern data arrives
-      setPatternUpdate(prev => prev + 1);
-    };
-    window.addEventListener('commandify-pattern-updated', handlePatternUpdated);
-    return () => window.removeEventListener('commandify-pattern-updated', handlePatternUpdated);
-  }, []);
-  const loadFavoriteIds = async () => {
+  const loadFavoriteIds = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(async () => {
     if (!window.commandifyPro || !window.commandifyPro.features || !window.commandifyPro.features.favorites) {
       return;
     }
@@ -492,7 +465,35 @@ function CommandPalette({
     } catch (err) {
       console.error('Failed to load favorites:', err);
     }
-  };
+  }, []);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const handleProLoaded = () => {
+      setProReady(true);
+      // Load favorite IDs when Pro loads
+      loadFavoriteIds();
+    };
+    window.addEventListener('commandify-pro-loaded', handleProLoaded);
+
+    // Also load on mount if Pro is already available
+    if (window.commandifyPro && window.commandifyPro.features && window.commandifyPro.features.favorites) {
+      loadFavoriteIds();
+    }
+    return () => {
+      window.removeEventListener('commandify-pro-loaded', handleProLoaded);
+      if (progressTimerRef.current) {
+        clearTimeout(progressTimerRef.current);
+        progressTimerRef.current = null;
+      }
+    };
+  }, [loadFavoriteIds]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const handlePatternUpdated = () => {
+      // Force re-render when pattern data arrives
+      setPatternUpdate(prev => prev + 1);
+    };
+    window.addEventListener('commandify-pattern-updated', handlePatternUpdated);
+    return () => window.removeEventListener('commandify-pattern-updated', handlePatternUpdated);
+  }, []);
 
   // Use preferences for debounce delay and results limit
   const debounceDelay = preferences?.debounce_delay || 150;
@@ -591,7 +592,7 @@ function CommandPalette({
   const handleCancelConfirm = () => {
     setConfirmDialog(null);
   };
-  const handleBackFromSearch = () => {
+  const handleBackFromSearch = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(() => {
     if (navigationStack.length > 0) {
       // Pop the last state from navigation stack
       const previousState = navigationStack[navigationStack.length - 1];
@@ -609,7 +610,7 @@ function CommandPalette({
       setSearchResults([]);
       setSelectedIndex(0);
     }
-  };
+  }, [navigationStack]);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     if (!searchMode || searchMode.isSubmenu) {
       return;
@@ -673,7 +674,7 @@ function CommandPalette({
     });
     setSearchResults(filtered);
   }, [query, searchMode, submenuItems]);
-  const handleFormSubmit = async formData => {
+  const handleFormSubmit = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(async formData => {
     const command = formModal;
     setIsExecuting(true);
     setExecutingCommandId(command.id);
@@ -738,14 +739,14 @@ function CommandPalette({
       }
       setShowProgressBar(false);
     }
-  };
-  const handleFormClose = () => {
+  }, [formModal, success, error]);
+  const handleFormClose = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(() => {
     if (!isExecuting) {
       setFormModal(null);
       setMouseHoverEnabled(true);
     }
-  };
-  const executeAction = async command => {
+  }, [isExecuting]);
+  const executeAction = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(async command => {
     let instantComplete = false;
     setProgressComplete(false);
     setShowProgressBar(false);
@@ -999,8 +1000,8 @@ function CommandPalette({
         }, 400);
       }
     }
-  };
-  function handleExecute(command) {
+  }, [searchMode, query, success, error, onClose, handleBackFromSearch]);
+  const handleExecute = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(command => {
     (0,_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__.doAction)('commandify.beforeExecute', command);
     if (command.form && command.form.fields) {
       setMouseHoverEnabled(false);
@@ -1111,7 +1112,7 @@ function CommandPalette({
       return;
     }
     executeAction(command);
-  }
+  }, [searchMode, searchResults, query, selectedIndex, navigationStack, submenuItems, success, error, onClose, executeAction]);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     if (!isOpen || formModal) {
       return undefined;

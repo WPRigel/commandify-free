@@ -122,7 +122,7 @@ function deactivate() {
 }
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );
 
-if ( function_exists( 'commandify_fs' ) && commandify_fs()->is__premium_only() ) {
+// if ( function_exists( 'commandify_fs' ) && commandify_fs()->is__premium_only() ) {
 	/**
 	 * Load Pro features if available
 	 *
@@ -146,4 +146,4 @@ if ( function_exists( 'commandify_fs' ) && commandify_fs()->is__premium_only() )
 	}
 
 	add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );
-}
+// }

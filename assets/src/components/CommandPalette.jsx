@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from '@wordpress/element';
+import { useState, useEffect, useRef, useCallback, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { applyFilters, doAction } from '@wordpress/hooks';
 import SearchInput from './SearchInput';
@@ -33,38 +33,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 	const progressTimerRef = useRef( null );
 
-	useEffect( () => {
-		const handleProLoaded = () => {
-			setProReady( true );
-			// Load favorite IDs when Pro loads
-			loadFavoriteIds();
-		};
-		window.addEventListener( 'commandify-pro-loaded', handleProLoaded );
-
-		// Also load on mount if Pro is already available
-		if ( window.commandifyPro && window.commandifyPro.features && window.commandifyPro.features.favorites ) {
-			loadFavoriteIds();
-		}
-
-		return () => {
-			if ( progressTimerRef.current ) {
-				clearTimeout( progressTimerRef.current );
-				progressTimerRef.current = null;
-			}
-		};
-	}, [] );
-
-	useEffect( () => {
-		const handlePatternUpdated = () => {
-			// Force re-render when pattern data arrives
-			setPatternUpdate( ( prev ) => prev + 1 );
-		};
-		window.addEventListener( 'commandify-pattern-updated', handlePatternUpdated );
-
-		return () => window.removeEventListener( 'commandify-pattern-updated', handlePatternUpdated );
-	}, [] );
-
-	const loadFavoriteIds = async () => {
+	const loadFavoriteIds = useCallback( async () => {
 		if ( ! window.commandifyPro || ! window.commandifyPro.features || ! window.commandifyPro.features.favorites ) {
 			return;
 		}
@@ -83,7 +52,39 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		} catch ( err ) {
 			console.error( 'Failed to load favorites:', err );
 		}
-	};
+	}, [] );
+
+	useEffect( () => {
+		const handleProLoaded = () => {
+			setProReady( true );
+			// Load favorite IDs when Pro loads
+			loadFavoriteIds();
+		};
+		window.addEventListener( 'commandify-pro-loaded', handleProLoaded );
+
+		// Also load on mount if Pro is already available
+		if ( window.commandifyPro && window.commandifyPro.features && window.commandifyPro.features.favorites ) {
+			loadFavoriteIds();
+		}
+
+		return () => {
+			window.removeEventListener( 'commandify-pro-loaded', handleProLoaded );
+			if ( progressTimerRef.current ) {
+				clearTimeout( progressTimerRef.current );
+				progressTimerRef.current = null;
+			}
+		};
+	}, [ loadFavoriteIds ] );
+
+	useEffect( () => {
+		const handlePatternUpdated = () => {
+			// Force re-render when pattern data arrives
+			setPatternUpdate( ( prev ) => prev + 1 );
+		};
+		window.addEventListener( 'commandify-pattern-updated', handlePatternUpdated );
+
+		return () => window.removeEventListener( 'commandify-pattern-updated', handlePatternUpdated );
+	}, [] );
 
 	// Use preferences for debounce delay and results limit
 	const debounceDelay = preferences?.debounce_delay || 150;
@@ -180,7 +181,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		setConfirmDialog( null );
 	};
 
-	const handleBackFromSearch = () => {
+	const handleBackFromSearch = useCallback( () => {
 		if ( navigationStack.length > 0 ) {
 			// Pop the last state from navigation stack
 			const previousState = navigationStack[ navigationStack.length - 1 ];
@@ -198,7 +199,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			setSearchResults( [] );
 			setSelectedIndex( 0 );
 		}
-	};
+	}, [ navigationStack ] );
 
 	useEffect( () => {
 		if ( ! searchMode || searchMode.isSubmenu ) {
@@ -268,7 +269,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		setSearchResults( filtered );
 	}, [ query, searchMode, submenuItems ] );
 
-	const handleFormSubmit = async ( formData ) => {
+	const handleFormSubmit = useCallback( async ( formData ) => {
 		const command = formModal;
 		setIsExecuting( true );
 		setExecutingCommandId( command.id );
@@ -341,16 +342,16 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			}
 			setShowProgressBar( false );
 		}
-	};
+	}, [ formModal, success, error ] );
 
-	const handleFormClose = () => {
+	const handleFormClose = useCallback( () => {
 		if ( ! isExecuting ) {
 			setFormModal( null );
 			setMouseHoverEnabled( true );
 		}
-	};
+	}, [ isExecuting ] );
 
-	const executeAction = async ( command ) => {
+	const executeAction = useCallback( async ( command ) => {
 		let instantComplete = false;
 		setProgressComplete( false );
 		setShowProgressBar( false );
@@ -615,9 +616,9 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				}, 400 );
 			}
 		}
-	};
+	}, [ searchMode, query, success, error, onClose, handleBackFromSearch ] );
 
-	function handleExecute( command ) {
+	const handleExecute = useCallback( ( command ) => {
 		doAction( 'commandify.beforeExecute', command );
 
 		if ( command.form && command.form.fields ) {
@@ -730,7 +731,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		}
 
 		executeAction( command );
-	}
+	}, [ searchMode, searchResults, query, selectedIndex, navigationStack, submenuItems, success, error, onClose, executeAction ] );
 
 	useEffect( () => {
 		if ( ! isOpen || formModal ) {
