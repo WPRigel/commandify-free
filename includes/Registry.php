@@ -73,7 +73,7 @@ class Registry {
 				continue;
 			}
 
-			// Setting commands are included but hidden by smart-default-view.js
+			// Setting commands are included but hidden by Pro smart default view feature
 			// They only appear when user types ">" namespace.
 
 			// Check capability - skip in non-web contexts (CLI/REST without user)

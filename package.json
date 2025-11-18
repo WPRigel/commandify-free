@@ -5,6 +5,8 @@
   "scripts": {
     "start": "wp-scripts start",
     "build": "wp-scripts build",
+    "build:pro": "wp-scripts build --config webpack.pro.config.js",
+    "build:all": "npm run build && npm run build:pro",
     "lint": "wp-scripts lint-js ./assets/src --fix",
     "lint:check": "wp-scripts lint-js ./assets/src",
 	"packages-update": "wp-scripts packages-update",
