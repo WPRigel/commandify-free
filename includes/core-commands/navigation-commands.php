@@ -212,7 +212,20 @@ add_action(
 			$menu_icon       = $menu_item[6] ?? 'dashicons-admin-generic';
 
 			// Build menu URL.
+			// menu_page_url() only works for pages registered via add_menu_page().
+			// For direct PHP files (like index.php, edit.php), it returns empty string.
 			$menu_url = menu_page_url( $menu_slug, false );
+
+			// If menu_page_url() returned empty, build URL manually.
+			if ( empty( $menu_url ) ) {
+				if ( strpos( $menu_slug, '.php' ) !== false ) {
+					// Direct PHP file (e.g., index.php, edit.php, upload.php)
+					$menu_url = admin_url( $menu_slug );
+				} else {
+					// Page slug (e.g., registered via add_menu_page())
+					$menu_url = admin_url( 'admin.php?page=' . $menu_slug );
+				}
+			}
 
 			// Extract icon class (handle both dashicons and custom icons).
 			if ( strpos( $menu_icon, 'dashicons-' ) === 0 ) {

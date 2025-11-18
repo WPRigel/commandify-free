@@ -506,55 +506,58 @@ function CommandPalette({
     searching,
     searchTime
   } = (0,_hooks_useSearch__WEBPACK_IMPORTED_MODULE_10__["default"])(query, commands, 0);
-
-  // Filter out hidden commands
-  let results = filteredResults.filter(cmd => !hiddenCommands.includes(cmd.id));
   const currentScreen = commandifyData.currentScreen || '';
 
-  // Filter by screen context BEFORE smart-default-view runs
-  // Post status filtering happens inside smart-default-view
-  if (currentScreen) {
-    const contextual = [];
-    const nonContextual = [];
-    results.forEach(cmd => {
-      // Keep global commands (no context)
-      if (!cmd.context || cmd.context.length === 0) {
-        nonContextual.push(cmd);
-        return;
-      }
+  // Memoize filtered results to avoid recalculating on every render
+  const results = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useMemo)(() => {
+    // Filter out hidden commands
+    let filtered = filteredResults.filter(cmd => !hiddenCommands.includes(cmd.id));
 
-      // Keep navigation and search commands regardless
-      if (cmd.type === 'navigation' || cmd.type === 'search') {
+    // Filter by screen context BEFORE smart-default-view runs
+    // Post status filtering happens inside smart-default-view
+    if (currentScreen) {
+      const contextual = [];
+      const nonContextual = [];
+      filtered.forEach(cmd => {
+        // Keep global commands (no context)
+        if (!cmd.context || cmd.context.length === 0) {
+          nonContextual.push(cmd);
+          return;
+        }
+
+        // Keep navigation and search commands regardless
+        if (cmd.type === 'navigation' || cmd.type === 'search') {
+          if (cmd.context.includes(currentScreen)) {
+            contextual.push(cmd);
+          } else {
+            nonContextual.push(cmd);
+          }
+          return;
+        }
+
+        // Check if current screen matches command's context
         if (cmd.context.includes(currentScreen)) {
           contextual.push(cmd);
         } else {
-          nonContextual.push(cmd);
+          // Context mismatch commands are removed entirely
         }
-        return;
-      }
+      });
+      filtered = [...contextual, ...nonContextual];
+    }
 
-      // Check if current screen matches command's context
-      if (cmd.context.includes(currentScreen)) {
-        contextual.push(cmd);
-      } else {
-        // Context mismatch commands are removed entirely
-      }
+    // Limit results
+    filtered = filtered.slice(0, resultsPerPage);
+
+    // Apply filters (smart-default-view will handle post status filtering and grouping)
+    return (0,_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__.applyFilters)('commandify.commands', filtered, {
+      query,
+      searchMode,
+      isOpen,
+      proReady,
+      currentScreen,
+      patternUpdate
     });
-    results = [...contextual, ...nonContextual];
-  }
-
-  // Limit results
-  results = results.slice(0, resultsPerPage);
-
-  // Apply filters (smart-default-view will handle post status filtering and grouping)
-  results = (0,_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__.applyFilters)('commandify.commands', results, {
-    query,
-    searchMode,
-    isOpen,
-    proReady,
-    currentScreen,
-    patternUpdate
-  });
+  }, [filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate]);
 
   // When Pro is available but not yet ready, and we're on the initial default view,
   // keep showing a loading state instead of flashing the ungrouped free list.
@@ -1113,12 +1116,16 @@ function CommandPalette({
     }
     executeAction(command);
   }, [searchMode, searchResults, query, selectedIndex, navigationStack, submenuItems, success, error, onClose, executeAction]);
+
+  // Memoize current results to avoid recalculating in useEffect
+  const currentResults = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useMemo)(() => {
+    return searchMode ? searchResults : results;
+  }, [searchMode, searchResults, results]);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     if (!isOpen || formModal) {
       return undefined;
     }
     const handleKeyDown = e => {
-      const currentResults = searchMode ? searchResults : results;
       const totalCount = currentResults.length;
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -1153,7 +1160,7 @@ function CommandPalette({
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, formModal, searchMode, searchResults, results, selectedIndex, query, onClose, handleExecute]);
+  }, [isOpen, formModal, searchMode, currentResults, selectedIndex, query, onClose, handleExecute, handleBackFromSearch]);
   const handleOverlayClick = e => {
     if (e.target === overlayRef.current) {
       onClose();

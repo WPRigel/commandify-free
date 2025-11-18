@@ -94,51 +94,57 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	// No debouncing for pre-loaded commands (instant filtering)
 	const { results: filteredResults, searching, searchTime } = useSearch( query, commands, 0 );
 
-	// Filter out hidden commands
-	let results = filteredResults
-		.filter( ( cmd ) => ! hiddenCommands.includes( cmd.id ) );
-
 	const currentScreen = commandifyData.currentScreen || '';
 
-	// Filter by screen context BEFORE smart-default-view runs
-	// Post status filtering happens inside smart-default-view
-	if ( currentScreen ) {
-		const contextual = [];
-		const nonContextual = [];
+	// Memoize filtered results to avoid recalculating on every render
+	const results = useMemo( () => {
+		// Filter out hidden commands
+		let filtered = filteredResults
+			.filter( ( cmd ) => ! hiddenCommands.includes( cmd.id ) );
 
-		results.forEach( ( cmd ) => {
-			// Keep global commands (no context)
-			if ( ! cmd.context || cmd.context.length === 0 ) {
-				nonContextual.push( cmd );
-				return;
-			}
+		// Filter by screen context BEFORE smart-default-view runs
+		// Post status filtering happens inside smart-default-view
+		if ( currentScreen ) {
+			const contextual = [];
+			const nonContextual = [];
 
-			// Keep navigation and search commands regardless
-			if ( cmd.type === 'navigation' || cmd.type === 'search' ) {
+			filtered.forEach( ( cmd ) => {
+				// Keep global commands (no context)
+				if ( ! cmd.context || cmd.context.length === 0 ) {
+					nonContextual.push( cmd );
+					return;
+				}
+
+				// Keep navigation and search commands regardless
+				if ( cmd.type === 'navigation' || cmd.type === 'search' ) {
+					if ( cmd.context.includes( currentScreen ) ) {
+						contextual.push( cmd );
+					} else {
+						nonContextual.push( cmd );
+					}
+					return;
+				}
+
+				// Check if current screen matches command's context
 				if ( cmd.context.includes( currentScreen ) ) {
 					contextual.push( cmd );
 				} else {
-					nonContextual.push( cmd );
+					// Context mismatch commands are removed entirely
 				}
-				return;
-			}
+			} );
 
-			// Check if current screen matches command's context
-			if ( cmd.context.includes( currentScreen ) ) {
-				contextual.push( cmd );
-			} else {
-				// Context mismatch commands are removed entirely
-			}
-		} );
+			filtered = [ ...contextual, ...nonContextual ];
+		}
 
-		results = [ ...contextual, ...nonContextual ];
-	}
+		// Limit results
+		filtered = filtered.slice( 0, resultsPerPage );
 
-	// Limit results
-	results = results.slice( 0, resultsPerPage );
+		// Apply filters (smart-default-view will handle post status filtering and grouping)
+		const filteredCommands = applyFilters( 'commandify.commands', filtered, { query, searchMode, isOpen, proReady, currentScreen, patternUpdate } );
 
-	// Apply filters (smart-default-view will handle post status filtering and grouping)
-	results = applyFilters( 'commandify.commands', results, { query, searchMode, isOpen, proReady, currentScreen, patternUpdate } );
+		// Ensure result is always an array
+		return Array.isArray( filteredCommands ) ? filteredCommands : filtered;
+	}, [ filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate ] );
 
 	// When Pro is available but not yet ready, and we're on the initial default view,
 	// keep showing a loading state instead of flashing the ungrouped free list.
@@ -733,13 +739,17 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		executeAction( command );
 	}, [ searchMode, searchResults, query, selectedIndex, navigationStack, submenuItems, success, error, onClose, executeAction ] );
 
+	// Memoize current results to avoid recalculating in useEffect
+	const currentResults = useMemo( () => {
+		return searchMode ? searchResults : results;
+	}, [ searchMode, searchResults, results ] );
+
 	useEffect( () => {
 		if ( ! isOpen || formModal ) {
 			return undefined;
 		}
 
 		const handleKeyDown = ( e ) => {
-			const currentResults = searchMode ? searchResults : results;
 			const totalCount = currentResults.length;
 
 			if ( e.key === 'Escape' ) {
@@ -776,7 +786,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 		document.addEventListener( 'keydown', handleKeyDown );
 		return () => document.removeEventListener( 'keydown', handleKeyDown );
-	}, [ isOpen, formModal, searchMode, searchResults, results, selectedIndex, query, onClose, handleExecute ] );
+	}, [ isOpen, formModal, searchMode, currentResults, selectedIndex, query, onClose, handleExecute, handleBackFromSearch ] );
 
 	const handleOverlayClick = ( e ) => {
 		if ( e.target === overlayRef.current ) {
