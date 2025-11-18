@@ -13,6 +13,8 @@
  * Text Domain: commandify
  * Domain Path: /languages
  *
+ * @fs_premium_only /pro/
+ *
  * @package Commandify
  */
 
@@ -25,37 +27,54 @@ define( 'COMMANDIFY_FILE', __FILE__ );
 define( 'COMMANDIFY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COMMANDIFY_URL', plugin_dir_url( __FILE__ ) );
 
+/**
+ * Load Composer autoloader first
+ */
+require_once __DIR__ . '/vendor/autoload.php';
 
 /**
- * Autoload the dependencies.
- *
- * @return bool
+ * Load Freemius SDK
  */
-function autoload(): bool {
-	static $loaded;
+if ( ! function_exists( 'commandify_fs' ) ) {
+    // Create a helper function for easy SDK access.
+    function commandify_fs() {
+        global $commandify_fs;
 
-	if ( wp_validate_boolean( $loaded ) ) {
-		return $loaded;
-	}
+        if ( ! isset( $commandify_fs ) ) {
+            // Activate multisite network integration.
+            if ( ! defined( 'WP_FS__PRODUCT_21828_MULTISITE' ) ) {
+                define( 'WP_FS__PRODUCT_21828_MULTISITE', true );
+            }
 
-	$autoload_file = COMMANDIFY_PATH . '/vendor/autoload.php';
+            // Include Freemius SDK.
+            // SDK is auto-loaded through Composer
+            $commandify_fs = fs_dynamic_init( array(
+                'id'                  => '21828',
+                'slug'                => 'commandify',
+                'type'                => 'plugin',
+                'public_key'          => 'pk_1e1fab9ab040c4629523e25a90846',
+                'is_premium'          => false,
+                'has_addons'          => false,
+                'has_paid_plans'      => true,
+                'menu'                => array(
+                    'slug'           => 'commandify-settings',
+                    'account'        => false,
+                    'contact'        => false,
+                    'support'        => false,
+                    'parent'         => array(
+                        'slug' => 'options-general.php',
+                    ),
+                ),
+            ) );
+        }
 
-	if ( file_exists( $autoload_file ) && is_readable( $autoload_file ) ) {
-		require_once $autoload_file;
-		$loaded = true;
-		return $loaded;
-	}
+        return $commandify_fs;
+    }
 
-	$loaded = false;
-	return $loaded;
-}
-
-/**
- * Don't load anything if composer autoload
- * not loaded.
- */
-if ( ! autoload() ) {
-	return;
+    // Init Freemius.
+    commandify_fs();
+    // Signal that SDK was initiated.
+    do_action( 'commandify_fs_loaded' );
 }
 
 // Load plugin functions early.
@@ -103,25 +122,28 @@ function deactivate() {
 }
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );
 
-/**
- * Load Pro features if available
- *
- * Pro features are loaded after free version is initialized
- * Free version will work normally if pro folder doesn't exist
- */
-function load_pro_features() {
-	$pro_bootstrap = COMMANDIFY_PATH . 'pro/bootstrap.php';
+if ( function_exists( 'commandify_fs' ) && commandify_fs()->is__premium_only() ) {
+	/**
+	 * Load Pro features if available
+	 *
+	 * Pro features are loaded after free version is initialized
+	 * Free version will work normally if pro folder doesn't exist
+	 * Pro features only load if user has a valid license
+	 */
+	function load_pro_features() {
+		$pro_bootstrap = COMMANDIFY_PATH . 'pro/bootstrap.php';
 
-	// Check if pro folder exists.
-	if ( ! file_exists( $pro_bootstrap ) ) {
-		return;
+		// Check if pro folder exists.
+		if ( ! file_exists( $pro_bootstrap ) ) {
+			return;
+		}
+
+		// Load pro bootstrap.
+		require_once $pro_bootstrap;
+
+		// Initialize pro features.
+		\WpRigel\Commandify\Pro\Bootstrap::init();
 	}
 
-	// Load pro bootstrap.
-	require_once $pro_bootstrap;
-
-	// Initialize pro features.
-	\WpRigel\Commandify\Pro\Bootstrap::init();
+	add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );
 }
-
-add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );
