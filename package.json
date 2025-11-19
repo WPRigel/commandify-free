@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "start": "wp-scripts start",
+    "start:pro": "wp-scripts start --config webpack.pro.config.js",
     "build": "wp-scripts build",
     "build:pro": "wp-scripts build --config webpack.pro.config.js",
     "build:all": "npm run build && npm run build:pro",
@@ -11,25 +12,26 @@
     "lint:check": "wp-scripts lint-js ./assets/src",
 	"packages-update": "wp-scripts packages-update",
 	"zip": "rm -rf commandify.zip && wp-scripts plugin-zip",
-	"makepot": "rm -rf languages/commandify.pot && wp i18n make-pot . languages/commandify.pot --exclude=vendor,node_modules,build,assets/build --ignore-domain"
+	"makepot": "rm -rf languages/commandify.pot && wp i18n make-pot . languages/commandify.pot --exclude=vendor,node_modules,build,assets/build,pro/assets/build --ignore-domain"
   },
   "files": [
-	"assets",
-	"includes",
-	"vendor",
-	"commandify.php",
-	"readme.txt",
-	"languages",
-	"package.json",
-	"composer.json"
-],
+		"assets",
+		"!assets/src",
+		"includes",
+		"pro",
+		"!pro/assets/src",
+		"vendor",
+		"commandify.php",
+		"readme.txt",
+		"languages"
+	],
 
-  "devDependencies": {
-    "@wordpress/scripts": "^26.19.0"
-  },
-  "dependencies": {
-    "@wordpress/api-fetch": "^7.0.0",
-    "@wordpress/element": "^6.0.0",
-    "@wordpress/i18n": "^5.0.0"
-  }
+	"devDependencies": {
+		"@wordpress/scripts": "^26.19.0"
+	},
+	"dependencies": {
+		"@wordpress/api-fetch": "^7.0.0",
+		"@wordpress/element": "^6.0.0",
+		"@wordpress/i18n": "^5.0.0"
+	}
 }

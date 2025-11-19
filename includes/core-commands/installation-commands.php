@@ -165,7 +165,7 @@ function search_plugins_callback( $query ) {
 		$results[] = [
 			'id'          => 'plugin-' . $plugin->slug,
 			'title'       => $plugin_name,
-			/* translators: 1: Plugin status, 2: Install count, 3: Star rating */
+			/* translators: 1: Status text, 2: Install/download count, 3: Star rating */
 			'description' => sprintf( __( '%1$s • %2$s • %3$s★', 'commandify' ), $status_text, $installs_text, number_format_i18n( $plugin->rating / 20, 1 ) ),
 			'type'        => 'submenu',
 			'icon'        => $icon,
@@ -279,7 +279,7 @@ function search_themes_callback( $query ) {
 		$results[] = [
 			'id'          => 'theme-' . $theme->slug,
 			'title'       => $theme_name,
-			/* translators: 1: Theme status, 2: Download count, 3: Star rating */
+			/* translators: 1: Status text, 2: Install/download count, 3: Star rating */
 			'description' => sprintf( __( '%1$s • %2$s • %3$s★', 'commandify' ), $status_text, $downloads_text, number_format_i18n( $theme->rating / 20, 1 ) ),
 			'type'        => 'submenu',
 			'icon'        => $icon,

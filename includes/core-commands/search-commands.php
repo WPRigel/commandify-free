@@ -252,7 +252,7 @@ function search_users_callback( $query ) {
 		$results[] = [
 			'id'          => 'user-' . $user->ID,
 			'title'       => $user->display_name,
-			/* translators: 1: User email, 2: User role */
+			/* translators: 1: Email address or filename, 2: Role or file size */
 			'description' => sprintf( __( '%1$s • %2$s', 'commandify' ), $user->user_email, $roles_text ),
 			'type'        => 'submenu',
 			'icon'        => 'dashicons-admin-users',
@@ -308,7 +308,7 @@ function search_media_callback( $query ) {
 		$results[] = [
 			'id'          => 'media-' . $attachment->ID,
 			'title'       => $attachment->post_title ?: $filename,
-			/* translators: 1: Filename, 2: File size */
+			/* translators: 1: Email address or filename, 2: Role or file size */
 			'description' => sprintf( __( '%1$s • %2$s', 'commandify' ), $filename, $filesize ),
 			'type'        => 'submenu',
 			'icon'        => 'dashicons-admin-media',

@@ -351,9 +351,10 @@ function empty_trash_callback( $request = [] ) {
 
 	$post_type_label = $post_type_obj->labels->name ?? $post_type;
 	$message         = $deleted > 0
-		/* translators: %1$d: Number deleted, %2$d: Number remaining, %3$s: Post type label */
+		/* translators: %1$d: Number deleted, %3$s: Post type label */
 		? sprintf(
-			__( 'Deleted %1$d trashed %3$s', 'commandify' ) . ( ! $completed ? ' (' . __( '%2$d remaining', 'commandify' ) . ')' : '' ),
+			/* translators: %1$d: Number deleted, %3$s: Post type label */
+			__( 'Deleted %1$d trashed %3$s', 'commandify' ) . ( ! $completed ? ' (' . sprintf( /* translators: %d: Number remaining */ __( '%d remaining', 'commandify' ), $remaining ) . ')' : '' ),
 			$deleted,
 			$remaining,
 			strtolower( $post_type_label )

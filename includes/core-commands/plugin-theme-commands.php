@@ -109,7 +109,7 @@ function get_inactive_plugins_callback( $query ) {
 			'id'                   => 'activate-plugin-' . $slug,
 			'title'                => $plugin_name,
 			'description'          => sprintf(
-				/* translators: 1: Plugin version, 2: Plugin author */
+				/* translators: 1: Version number, 2: Author name */
 				__( 'Version %1$s • %2$s', 'commandify' ),
 				$plugin_data['Version'],
 				$plugin_data['Author']
@@ -118,8 +118,11 @@ function get_inactive_plugins_callback( $query ) {
 			'icon'                 => 'dashicons-admin-plugins',
 			'category'             => 'plugins',
 			'has_dynamic_callback' => true,
-			/* translators: %s: Plugin name */
-			'loading_message'      => sprintf( __( 'Activating %s...', 'commandify' ), $plugin_data['Name'] ),
+			'loading_message'      => sprintf(
+				/* translators: %s: Plugin name or theme name */
+				__( 'Activating %s...', 'commandify' ),
+				$plugin_data['Name']
+			),
 		];
 	}//end foreach
 
@@ -177,7 +180,7 @@ function get_active_plugins_callback( $query ) {
 			'id'                   => 'deactivate-plugin-' . $slug,
 			'title'                => $plugin_name,
 			'description'          => sprintf(
-				/* translators: 1: Plugin version, 2: Plugin author */
+				/* translators: 1: Version number, 2: Author name */
 				__( 'Version %1$s • %2$s', 'commandify' ),
 				$plugin_data['Version'],
 				$plugin_data['Author']
@@ -186,7 +189,7 @@ function get_active_plugins_callback( $query ) {
 			'icon'                 => 'dashicons-admin-plugins',
 			'category'             => 'plugins',
 			'has_dynamic_callback' => true,
-			/* translators: %s: Plugin name */
+			/* translators: %s: Plugin name or theme name */
 			'loading_message'      => sprintf( __( 'Deactivating %s...', 'commandify' ), $plugin_data['Name'] ),
 		];
 	}//end foreach
@@ -223,7 +226,7 @@ function get_available_themes_callback( $query ) {
 			'id'                   => 'activate-theme-' . $theme_slug,
 			'title'                => $theme->get( 'Name' ) . ( $is_active ? ' ' . __( '(Active)', 'commandify' ) : '' ),
 			'description'          => sprintf(
-				/* translators: 1: Theme version, 2: Theme author */
+				/* translators: 1: Version number, 2: Author name */
 				__( 'Version %1$s • %2$s', 'commandify' ),
 				$theme->get( 'Version' ),
 				$theme->get( 'Author' )
@@ -232,7 +235,7 @@ function get_available_themes_callback( $query ) {
 			'icon'                 => $icon,
 			'category'             => 'themes',
 			'has_dynamic_callback' => true,
-			/* translators: %s: Theme name */
+			/* translators: %s: Plugin name or theme name */
 			'loading_message'      => sprintf( __( 'Activating %s...', 'commandify' ), $theme->get( 'Name' ) ),
 			'disabled'             => $is_active,
 		// Disable the currently active theme
