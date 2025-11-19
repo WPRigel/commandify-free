@@ -243,224 +243,224 @@ function commandify_register_navigation_commands() {
 	}//end if
 
 		// If still empty, skip.
-		if ( empty( $current_menu ) ) {
-			return;
-		}
+	if ( empty( $current_menu ) ) {
+		return;
+	}
 
 		$priority = 100;
 
-		foreach ( $current_menu as $menu_item ) {
-			// Skip separators and invalid items.
-			if ( empty( $menu_item[0] ) || strpos( $menu_item[0], 'separator' ) !== false ) {
-				continue;
-			}
+	foreach ( $current_menu as $menu_item ) {
+		// Skip separators and invalid items.
+		if ( empty( $menu_item[0] ) || strpos( $menu_item[0], 'separator' ) !== false ) {
+			continue;
+		}
 
-			// Check if has capablities for the menu item.
-			if ( ! empty( $menu_item[1] ) && ! current_user_can( $menu_item[1] ) ) {
-				continue;
-			}
+		// Check if has capablities for the menu item.
+		if ( ! empty( $menu_item[1] ) && ! current_user_can( $menu_item[1] ) ) {
+			continue;
+		}
 
-			// Extract menu data.
-			$menu_title_raw = $menu_item[0];
-			// Remove all span tags (update badges, counts, etc.) BEFORE stripping tags
-			$menu_title_raw = preg_replace( '/<span[^>]*>.*?<\/span>/is', '', $menu_title_raw );
-			$menu_title     = wp_strip_all_tags( $menu_title_raw );
-			$menu_title     = trim( $menu_title );
+		// Extract menu data.
+		$menu_title_raw = $menu_item[0];
+		// Remove all span tags (update badges, counts, etc.) BEFORE stripping tags
+		$menu_title_raw = preg_replace( '/<span[^>]*>.*?<\/span>/is', '', $menu_title_raw );
+		$menu_title     = wp_strip_all_tags( $menu_title_raw );
+		$menu_title     = trim( $menu_title );
 
-			$menu_capability = $menu_item[1] ?? 'read';
-			$menu_slug       = $menu_item[2] ?? '';
-			$menu_icon       = $menu_item[6] ?? 'dashicons-admin-generic';
+		$menu_capability = $menu_item[1] ?? 'read';
+		$menu_slug       = $menu_item[2] ?? '';
+		$menu_icon       = $menu_item[6] ?? 'dashicons-admin-generic';
 
-			// Build menu URL.
-			// menu_page_url() only works for pages registered via add_menu_page().
-			// For direct PHP files (like index.php, edit.php), it returns empty string.
-			$menu_url = menu_page_url( $menu_slug, false );
+		// Build menu URL.
+		// menu_page_url() only works for pages registered via add_menu_page().
+		// For direct PHP files (like index.php, edit.php), it returns empty string.
+		$menu_url = menu_page_url( $menu_slug, false );
 
-			// If menu_page_url() returned empty, build URL manually.
-			if ( empty( $menu_url ) ) {
-				if ( strpos( $menu_slug, '.php' ) !== false ) {
-					// Direct PHP file (e.g., index.php, edit.php, upload.php)
-					$menu_url = admin_url( $menu_slug );
-				} else {
-					// Page slug (e.g., registered via add_menu_page())
-					$menu_url = admin_url( 'admin.php?page=' . $menu_slug );
-				}
-			}
-
-			// Extract icon class (handle both dashicons and custom icons).
-			if ( strpos( $menu_icon, 'dashicons-' ) === 0 ) {
-				$icon_class = $menu_icon;
-			} elseif ( strpos( $menu_icon, 'data:image' ) === 0 || strpos( $menu_icon, 'http' ) === 0 ) {
-				$icon_class = $menu_icon;
-				// Keep full URL for images
+		// If menu_page_url() returned empty, build URL manually.
+		if ( empty( $menu_url ) ) {
+			if ( strpos( $menu_slug, '.php' ) !== false ) {
+				// Direct PHP file (e.g., index.php, edit.php, upload.php)
+				$menu_url = admin_url( $menu_slug );
 			} else {
-				$icon_class = 'dashicons-admin-generic';
+				// Page slug (e.g., registered via add_menu_page())
+				$menu_url = admin_url( 'admin.php?page=' . $menu_slug );
 			}
+		}
 
-			// Generate command ID from slug.
-			$command_id = str_replace( array( '_', ' ' ), '-', 'nav-' . sanitize_title( $menu_slug ) );
+		// Extract icon class (handle both dashicons and custom icons).
+		if ( strpos( $menu_icon, 'dashicons-' ) === 0 ) {
+			$icon_class = $menu_icon;
+		} elseif ( strpos( $menu_icon, 'data:image' ) === 0 || strpos( $menu_icon, 'http' ) === 0 ) {
+			$icon_class = $menu_icon;
+			// Keep full URL for images
+		} else {
+			$icon_class = 'dashicons-admin-generic';
+		}
 
-			// Extract keywords from menu title.
-			$title_words = explode( ' ', strtolower( $menu_title ) );
-			$keywords    = array_merge( array( 'go to', 'navigate' ), $title_words );
+		// Generate command ID from slug.
+		$command_id = str_replace( array( '_', ' ' ), '-', 'nav-' . sanitize_title( $menu_slug ) );
 
-			// Check if this menu has submenus.
-			$has_submenu = isset( $current_submenu[ $menu_slug ] ) && ! empty( $current_submenu[ $menu_slug ] );
+		// Extract keywords from menu title.
+		$title_words = explode( ' ', strtolower( $menu_title ) );
+		$keywords    = array_merge( array( 'go to', 'navigate' ), $title_words );
 
-			if ( $has_submenu ) {
-				// Register submenus with parent → child format.
-				foreach ( $current_submenu[ $menu_slug ] as $submenu_item ) {
-					$submenu_title_raw = $submenu_item[0] ?? '';
-					// Remove all span tags (update badges, counts, etc.) BEFORE stripping tags
-					$submenu_title_raw = preg_replace( '/<span[^>]*>.*?<\/span>/is', '', $submenu_title_raw );
-					$submenu_title     = wp_strip_all_tags( $submenu_title_raw );
-					$submenu_title     = trim( $submenu_title );
+		// Check if this menu has submenus.
+		$has_submenu = isset( $current_submenu[ $menu_slug ] ) && ! empty( $current_submenu[ $menu_slug ] );
 
-					// Skip if submenu title is empty.
-					if ( empty( $submenu_title ) ) {
-						continue;
+		if ( $has_submenu ) {
+			// Register submenus with parent → child format.
+			foreach ( $current_submenu[ $menu_slug ] as $submenu_item ) {
+				$submenu_title_raw = $submenu_item[0] ?? '';
+				// Remove all span tags (update badges, counts, etc.) BEFORE stripping tags
+				$submenu_title_raw = preg_replace( '/<span[^>]*>.*?<\/span>/is', '', $submenu_title_raw );
+				$submenu_title     = wp_strip_all_tags( $submenu_title_raw );
+				$submenu_title     = trim( $submenu_title );
+
+				// Skip if submenu title is empty.
+				if ( empty( $submenu_title ) ) {
+					continue;
+				}
+
+				$submenu_capability = $submenu_item[1] ?? 'read';
+				$submenu_slug       = $submenu_item[2] ?? '';
+
+				// Build submenu URL.
+				if ( strpos( $submenu_slug, '.php' ) !== false ) {
+					$submenu_url = admin_url( $submenu_slug );
+				} else {
+					$submenu_url = admin_url( 'admin.php?page=' . $submenu_slug );
+				}
+
+				// Hierarchical title format: "Parent → Child".
+				$hierarchical_title = $menu_title . ' → ' . $submenu_title;
+
+				// Generate command ID only allowed characters are letters, numbers, and hyphens.
+				$submenu_command_id = str_replace( array( '_', ' ' ), '-', 'nav-' . sanitize_title( $menu_slug . '-' . $submenu_slug ) );
+
+				// Extract keywords from both parent and submenu titles.
+				$submenu_keywords = array_merge(
+					array( 'go to', 'navigate' ),
+					explode( ' ', strtolower( $menu_title ) ),
+					explode( ' ', strtolower( $submenu_title ) )
+				);
+
+					// Determine context for this submenu based on its purpose.
+					$submenu_context = array();
+
+					// "Add New", "Add Post", "Add Page" etc. submenus should appear on list screens
+				if ( stripos( $submenu_title, 'Add New' ) !== false ||
+					stripos( $submenu_title, 'Add Post' ) !== false ||
+					stripos( $submenu_title, 'Add Page' ) !== false ||
+					stripos( $submenu_title, 'Add ' ) === 0 ) {
+
+					// Extract post type from menu slug.
+					if ( strpos( $menu_slug, 'post_type=' ) !== false ) {
+						preg_match( '/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches );
+						if ( ! empty( $matches[1] ) ) {
+							$submenu_context[] = 'edit-' . $matches[1];
+							// e.g., edit-page
+						}
+					} elseif ( 'edit.php' === $menu_slug ) {
+						$submenu_context[] = 'edit-post';
+						// Posts list page
+					} elseif ( 'upload.php' === $menu_slug ) {
+						$submenu_context[] = 'upload';
+						// Media library
+					} elseif ( 'users.php' === $menu_slug ) {
+						$submenu_context[] = 'users';
+						// Users list page
 					}
+				}
 
-					$submenu_capability = $submenu_item[1] ?? 'read';
-					$submenu_slug       = $submenu_item[2] ?? '';
+					// "All X" submenus should appear on edit/new screens
+				if ( stripos( $submenu_title, 'All ' ) === 0 ) {
+					// Extract post type from menu slug.
+					if ( strpos( $menu_slug, 'post_type=' ) !== false ) {
+						preg_match( '/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches );
+						if ( ! empty( $matches[1] ) ) {
+							$post_type         = $matches[1];
+							$submenu_context[] = $post_type;
+							// e.g., page (edit screen)
+							$submenu_context[] = $post_type . '-new';
+							// e.g., page-new
+						}
+					} elseif ( 'edit.php' === $menu_slug ) {
+						$submenu_context[] = 'post';
+						// Post edit screen
+						$submenu_context[] = 'post-new';
+						// New post screen
+					} elseif ( 'upload.php' === $menu_slug ) {
+						$submenu_context[] = 'attachment';
+						// Media edit
+					} elseif ( 'users.php' === $menu_slug ) {
+						$submenu_context[] = 'user-edit';
+						// User edit
+						$submenu_context[] = 'user-new';
+						// New user
+					}//end if
+				}//end if
 
-					// Build submenu URL.
-					if ( strpos( $submenu_slug, '.php' ) !== false ) {
-						$submenu_url = admin_url( $submenu_slug );
-					} else {
-						$submenu_url = admin_url( 'admin.php?page=' . $submenu_slug );
-					}
-
-					// Hierarchical title format: "Parent → Child".
-					$hierarchical_title = $menu_title . ' → ' . $submenu_title;
-
-					// Generate command ID only allowed characters are letters, numbers, and hyphens.
-					$submenu_command_id = str_replace( array( '_', ' ' ), '-', 'nav-' . sanitize_title( $menu_slug . '-' . $submenu_slug ) );
-
-					// Extract keywords from both parent and submenu titles.
-					$submenu_keywords = array_merge(
-						array( 'go to', 'navigate' ),
-						explode( ' ', strtolower( $menu_title ) ),
-						explode( ' ', strtolower( $submenu_title ) )
+					// Build command array.
+					$submenu_command = array(
+						'id'          => $submenu_command_id,
+						'title'       => $hierarchical_title,
+						/* translators: %s: Menu item title */
+						'description' => sprintf( __( 'Navigate to %s', 'commandify' ), $submenu_title ),
+						'type'        => 'navigation',
+						'callback'    => $submenu_url,
+						'category'    => 'navigation',
+						'icon'        => $icon_class,
+						'keywords'    => array_unique( $submenu_keywords ),
+						'capability'  => $submenu_capability,
+						'priority'    => $priority--,
 					);
 
-						// Determine context for this submenu based on its purpose.
-						$submenu_context = array();
-
-						// "Add New", "Add Post", "Add Page" etc. submenus should appear on list screens
-					if ( stripos( $submenu_title, 'Add New' ) !== false ||
-						stripos( $submenu_title, 'Add Post' ) !== false ||
-						stripos( $submenu_title, 'Add Page' ) !== false ||
-						stripos( $submenu_title, 'Add ' ) === 0 ) {
-
-						// Extract post type from menu slug.
-						if ( strpos( $menu_slug, 'post_type=' ) !== false ) {
-							preg_match( '/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches );
-							if ( ! empty( $matches[1] ) ) {
-								$submenu_context[] = 'edit-' . $matches[1];
-								// e.g., edit-page
-							}
-						} elseif ( 'edit.php' === $menu_slug ) {
-							$submenu_context[] = 'edit-post';
-							// Posts list page
-						} elseif ( 'upload.php' === $menu_slug ) {
-							$submenu_context[] = 'upload';
-							// Media library
-						} elseif ( 'users.php' === $menu_slug ) {
-							$submenu_context[] = 'users';
-							// Users list page
-						}
-					}
-
-						// "All X" submenus should appear on edit/new screens
-					if ( stripos( $submenu_title, 'All ' ) === 0 ) {
-						// Extract post type from menu slug.
-						if ( strpos( $menu_slug, 'post_type=' ) !== false ) {
-							preg_match( '/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches );
-							if ( ! empty( $matches[1] ) ) {
-								$post_type         = $matches[1];
-								$submenu_context[] = $post_type;
-								// e.g., page (edit screen)
-								$submenu_context[] = $post_type . '-new';
-								// e.g., page-new
-							}
-						} elseif ( 'edit.php' === $menu_slug ) {
-							$submenu_context[] = 'post';
-							// Post edit screen
-							$submenu_context[] = 'post-new';
-							// New post screen
-						} elseif ( 'upload.php' === $menu_slug ) {
-							$submenu_context[] = 'attachment';
-							// Media edit
-						} elseif ( 'users.php' === $menu_slug ) {
-							$submenu_context[] = 'user-edit';
-							// User edit
-							$submenu_context[] = 'user-new';
-							// New user
-						}//end if
-					}//end if
-
-						// Build command array.
-						$submenu_command = array(
-							'id'          => $submenu_command_id,
-							'title'       => $hierarchical_title,
-							/* translators: %s: Menu item title */
-							'description' => sprintf( __( 'Navigate to %s', 'commandify' ), $submenu_title ),
-							'type'        => 'navigation',
-							'callback'    => $submenu_url,
-							'category'    => 'navigation',
-							'icon'        => $icon_class,
-							'keywords'    => array_unique( $submenu_keywords ),
-							'capability'  => $submenu_capability,
-							'priority'    => $priority--,
-						);
-
-						// Only add context if it has values (don't add empty arrays).
+					// Only add context if it has values (don't add empty arrays).
 					if ( ! empty( $submenu_context ) ) {
 						$submenu_command['context'] = $submenu_context;
 					}
 
-						// Register submenu command.
-						commandify_register_command( $submenu_command );
-				}//end foreach
-			} else {
-				// Determine context for top-level menus.
-				// For custom post types, the top-level menu goes to the list page,.
-				// so it should be contextual on edit/new screens
-				$menu_context = array();
-				if ( strpos( $menu_slug, 'post_type=' ) !== false ) {
-					preg_match( '/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches );
-					if ( ! empty( $matches[1] ) ) {
-						$post_type      = $matches[1];
-						$menu_context[] = $post_type;
-						// Edit screen (e.g., ap_announcement)
-						$menu_context[] = $post_type . '-new';
-						// New screen (e.g., ap_announcement-new)
-					}
+					// Register submenu command.
+					commandify_register_command( $submenu_command );
+			}//end foreach
+		} else {
+			// Determine context for top-level menus.
+			// For custom post types, the top-level menu goes to the list page,.
+			// so it should be contextual on edit/new screens
+			$menu_context = array();
+			if ( strpos( $menu_slug, 'post_type=' ) !== false ) {
+				preg_match( '/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches );
+				if ( ! empty( $matches[1] ) ) {
+					$post_type      = $matches[1];
+					$menu_context[] = $post_type;
+					// Edit screen (e.g., ap_announcement)
+					$menu_context[] = $post_type . '-new';
+					// New screen (e.g., ap_announcement-new)
 				}
+			}
 
-				// Build command array.
-				$menu_command = array(
-					'id'          => $command_id,
-					'title'       => $menu_title,
-					/* translators: %s: Menu item title */
-					'description' => sprintf( __( 'Navigate to %s', 'commandify' ), $menu_title ),
-					'type'        => 'navigation',
-					'callback'    => $menu_url,
-					'category'    => 'navigation',
-					'icon'        => $icon_class,
-					'keywords'    => array_unique( $keywords ),
-					'capability'  => $menu_capability,
-					'priority'    => $priority--,
-				);
+			// Build command array.
+			$menu_command = array(
+				'id'          => $command_id,
+				'title'       => $menu_title,
+				/* translators: %s: Menu item title */
+				'description' => sprintf( __( 'Navigate to %s', 'commandify' ), $menu_title ),
+				'type'        => 'navigation',
+				'callback'    => $menu_url,
+				'category'    => 'navigation',
+				'icon'        => $icon_class,
+				'keywords'    => array_unique( $keywords ),
+				'capability'  => $menu_capability,
+				'priority'    => $priority--,
+			);
 
-				// Only add context if it has values.
-				if ( ! empty( $menu_context ) ) {
-					$menu_command['context'] = $menu_context;
-				}
+			// Only add context if it has values.
+			if ( ! empty( $menu_context ) ) {
+				$menu_command['context'] = $menu_context;
+			}
 
-				// Register top-level menu without submenus.
-				commandify_register_command( $menu_command );
-			}//end if
-		}//end foreach
+			// Register top-level menu without submenus.
+			commandify_register_command( $menu_command );
+		}//end if
+	}//end foreach
 }

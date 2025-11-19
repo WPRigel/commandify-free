@@ -148,4 +148,4 @@ if ( function_exists( 'commandify_fs' ) && commandify_fs()->is__premium_only() )
 	}
 
 	add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );
-}// end if
+}//end if

@@ -236,8 +236,9 @@ function empty_trash_callback( $request = array() ) {
 	}
 
 	// Extend execution time for large operations
-	@set_time_limit( 300 );
-	// 5 minutes
+	if ( function_exists( 'set_time_limit' ) ) {
+		set_time_limit( 300 );
+	}
 
 	// Get total count first
 	$total_count = wp_count_posts( $post_type );
