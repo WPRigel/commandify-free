@@ -137,50 +137,110 @@ add_action(
  * This hooks into commandify_register_commands which is fired from Registry::load_commands()
  * Priority 20 ensures it runs after early commands but before late commands
  */
+/**
+ * Determine if we should wait for the admin menu to be built (to avoid stale caches)
+ *
+ * @return bool
+ */
+function should_delay_navigation_registration() {
+	if ( ! is_admin() ) {
+		return false;
+	}
+
+	if ( wp_doing_ajax() || wp_doing_cron() ) {
+		return false;
+	}
+	// Remove wp_doing_rest check since the function does not exist or is not available
+
+	if ( did_action( 'admin_menu' ) ) {
+		return false;
+	}
+
+	return empty( $GLOBALS['menu'] );
+}
+
+/**
+ * Bootstrap navigation commands registration.
+ *
+ * If we're still before admin_menu and no global menu exists yet, delay registration until
+ * after the admin menu has been built so that brand-new plugin menus appear immediately.
+ * Otherwise, register commands right away (e.g. for AJAX/REST contexts).
+ */
 add_action(
 	'commandify_register_commands',
 	function () {
-		global $menu, $submenu;
+		if ( should_delay_navigation_registration() ) {
+			add_action(
+				'admin_menu',
+				function () {
+					commandify_register_navigation_commands();
+				},
+				9999
+			);
+			return;
+		}
 
-		// Strategy: Always ensure we have a complete menu structure.
-		// 1. If global menu exists (admin context), use it
-		// 2. If empty, check cache from previous admin page load
-		// 3. If cache also empty, build a minimal menu programmatically
+		commandify_register_navigation_commands();
+	},
+	5
+);
 
-		// Use local variables to avoid modifying globals.
-		$current_menu    = null;
-		$current_submenu = null;
+/**
+ * Register navigation commands.
+ *
+ * This function encapsulates the existing logic but ensures it only runs once, regardless
+ * of whether it's triggered immediately or deferred until after admin_menu.
+ */
+function commandify_register_navigation_commands() {
+	static $registered = false;
 
-		if ( ! empty( $menu ) ) {
-			// Use global menu (admin context).
-			$current_menu    = $menu;
-			$current_submenu = $submenu;
+	if ( $registered ) {
+		return;
+	}
+
+	$registered = true;
+
+	global $menu, $submenu;
+
+	// Strategy: Always ensure we have a complete menu structure.
+	// 1. If global menu exists (admin context), use it
+	// 2. If empty, check cache from previous admin page load
+	// 3. If cache also empty, build a minimal menu programmatically
+
+	// Use local variables to avoid modifying globals.
+	$current_menu    = null;
+	$current_submenu = null;
+
+	if ( ! empty( $menu ) ) {
+		// Use global menu (admin context).
+		$current_menu    = $menu;
+		$current_submenu = $submenu;
+	} else {
+		// Try cache first.
+		$cached_menu = get_transient( 'commandify_menu_data' );
+		if ( $cached_menu && ! empty( $cached_menu['menu'] ) ) {
+			$current_menu    = $cached_menu['menu'];
+			$current_submenu = $cached_menu['submenu'];
 		} else {
-			// Try cache first.
-			$cached_menu = get_transient( 'commandify_menu_data' );
-			if ( $cached_menu && ! empty( $cached_menu['menu'] ) ) {
-				$current_menu    = $cached_menu['menu'];
-				$current_submenu = $cached_menu['submenu'];
-			} else {
-				// Cache is empty - build a minimal but useful menu programmatically.
-				// This provides basic navigation even if admin hasn't been visited yet.
-				$built_menu      = build_minimal_wordpress_menu();
-				$current_menu    = $built_menu['menu'];
-				$current_submenu = $built_menu['submenu'];
+			// Cache is empty - build a minimal but useful menu programmatically.
+			// This provides basic navigation even if admin hasn't been visited yet.
+			$built_menu      = build_minimal_wordpress_menu();
+			$current_menu    = $built_menu['menu'];
+			$current_submenu = $built_menu['submenu'];
 
-				// Cache it for next time.
-				if ( ! empty( $current_menu ) ) {
-					set_transient(
-						'commandify_menu_data',
-						array(
-							'menu'    => $current_menu,
-							'submenu' => $current_submenu,
-						),
-						HOUR_IN_SECONDS
-					);
-				}
-			}//end if
+			// Cache it for next time.
+			if ( ! empty( $current_menu ) ) {
+				set_transient(
+					'commandify_menu_data',
+					array(
+						'menu'    => $current_menu,
+						'submenu' => $current_submenu,
+					),
+					HOUR_IN_SECONDS
+				);
+			}
 		}//end if
+	}//end if
 
 		// If still empty, skip.
 		if ( empty( $current_menu ) ) {
@@ -403,6 +463,4 @@ add_action(
 				commandify_register_command( $menu_command );
 			}//end if
 		}//end foreach
-	},
-	20
-);
+}

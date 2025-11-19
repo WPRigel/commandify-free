@@ -385,6 +385,9 @@ class RestApi {
 			return new \WP_Error( 'install_failed', 'Installation failed', array( 'status' => 500 ) );
 		}
 
+		// Clear cache after successful plugin installation.
+		Cache::clear();
+
 		// Return updated actions for the installed plugin.
 		$actions = array(
 			array(
@@ -431,6 +434,9 @@ class RestApi {
 			return new \WP_Error( 'activation_failed', $result->get_error_message(), array( 'status' => 500 ) );
 		}
 
+		// Clear cache after successful plugin activation.
+		Cache::clear();
+
 		return rest_ensure_response(
 			array(
 				'success' => true,
@@ -449,6 +455,9 @@ class RestApi {
 		}
 
 		deactivate_plugins( $plugin_file );
+
+		// Clear cache after successful plugin deactivation.
+		Cache::clear();
 
 		return rest_ensure_response(
 			array(
@@ -500,6 +509,9 @@ class RestApi {
 			return new \WP_Error( 'install_failed', 'Installation failed', array( 'status' => 500 ) );
 		}
 
+		// Clear cache after successful theme installation.
+		Cache::clear();
+
 		// Return updated actions for the installed theme.
 		$actions = array(
 			array(
@@ -548,6 +560,9 @@ class RestApi {
 		// Check if it's a child theme or parent theme.
 		$stylesheet = $theme->get_stylesheet();
 		switch_theme( $stylesheet );
+
+		// Clear cache after successful theme activation.
+		Cache::clear();
 
 		return rest_ensure_response(
 			array(
