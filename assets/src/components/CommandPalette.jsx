@@ -420,6 +420,57 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			const result = await response.json();
 
 			if ( result.success ) {
+				// Handle batch processing continuation
+				if ( result.data && result.data.continue === true && typeof result.data.offset !== 'undefined' ) {
+					// Helper function to process batches recursively
+					const processBatch = async ( currentOffset ) => {
+						const batchRequestData = {
+							...requestData,
+							offset: currentOffset,
+						};
+
+						const batchResponse = await fetch( commandifyData.apiUrl + '/execute', {
+							method: 'POST',
+							headers: {
+								'Content-Type': 'application/json',
+								'X-WP-Nonce': commandifyData.nonce,
+							},
+							body: JSON.stringify( batchRequestData ),
+						} );
+
+						const batchResult = await batchResponse.json();
+
+						if ( ! batchResult.success ) {
+							error( batchResult.message || __( 'Command execution failed', 'commandify' ) );
+							setIsExecuting( false );
+							setExecutingCommandId( null );
+							return;
+						}
+
+						// Check if more batches need processing
+						if ( batchResult.data && batchResult.data.continue === true && typeof batchResult.data.offset !== 'undefined' ) {
+							// Small delay to prevent overwhelming the server
+							await new Promise( ( resolve ) => setTimeout( resolve, 100 ) );
+							// Continue with next batch
+							await processBatch( batchResult.data.offset );
+						} else {
+							// All batches complete
+							if ( ! batchResult.silent ) {
+								success( batchResult.message || __( 'Command executed successfully', 'commandify' ) );
+							}
+							setIsExecuting( false );
+							setExecutingCommandId( null );
+							setTimeout( () => {
+								onClose();
+							}, 500 );
+						}
+					};
+
+					// Start processing next batch
+					await processBatch( result.data.offset );
+					return;
+				}
+
 				// Show toast message only if not silent
 				if ( ! result.silent ) {
 					success( result.message || __( 'Command executed successfully', 'commandify' ) );

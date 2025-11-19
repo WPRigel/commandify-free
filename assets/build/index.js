@@ -549,7 +549,7 @@ function CommandPalette({
     filtered = filtered.slice(0, resultsPerPage);
 
     // Apply filters (smart-default-view will handle post status filtering and grouping)
-    return (0,_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__.applyFilters)('commandify.commands', filtered, {
+    const filteredCommands = (0,_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__.applyFilters)('commandify.commands', filtered, {
       query,
       searchMode,
       isOpen,
@@ -557,6 +557,9 @@ function CommandPalette({
       currentScreen,
       patternUpdate
     });
+
+    // Ensure result is always an array
+    return Array.isArray(filteredCommands) ? filteredCommands : filtered;
   }, [filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate]);
 
   // When Pro is available but not yet ready, and we're on the initial default view,
@@ -804,6 +807,54 @@ function CommandPalette({
       });
       const result = await response.json();
       if (result.success) {
+        // Handle batch processing continuation
+        if (result.data && result.data.continue === true && typeof result.data.offset !== 'undefined') {
+          // Helper function to process batches recursively
+          const processBatch = async currentOffset => {
+            const batchRequestData = {
+              ...requestData,
+              offset: currentOffset
+            };
+            const batchResponse = await fetch(commandifyData.apiUrl + '/execute', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-WP-Nonce': commandifyData.nonce
+              },
+              body: JSON.stringify(batchRequestData)
+            });
+            const batchResult = await batchResponse.json();
+            if (!batchResult.success) {
+              error(batchResult.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command execution failed', 'commandify'));
+              setIsExecuting(false);
+              setExecutingCommandId(null);
+              return;
+            }
+
+            // Check if more batches need processing
+            if (batchResult.data && batchResult.data.continue === true && typeof batchResult.data.offset !== 'undefined') {
+              // Small delay to prevent overwhelming the server
+              await new Promise(resolve => setTimeout(resolve, 100));
+              // Continue with next batch
+              await processBatch(batchResult.data.offset);
+            } else {
+              // All batches complete
+              if (!batchResult.silent) {
+                success(batchResult.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command executed successfully', 'commandify'));
+              }
+              setIsExecuting(false);
+              setExecutingCommandId(null);
+              setTimeout(() => {
+                onClose();
+              }, 500);
+            }
+          };
+
+          // Start processing next batch
+          await processBatch(result.data.offset);
+          return;
+        }
+
         // Show toast message only if not silent
         if (!result.silent) {
           success(result.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command executed successfully', 'commandify'));
