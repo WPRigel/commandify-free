@@ -6,8 +6,8 @@ defined( 'ABSPATH' ) || exit;
 class Assets {
 
 	public static function init() {
-		add_action( 'admin_enqueue_scripts', [ __CLASS__, 'enqueue_assets' ] );
-		add_action( 'admin_footer', [ __CLASS__, 'render_root' ] );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+		add_action( 'admin_footer', array( __CLASS__, 'render_root' ) );
 	}
 
 	public static function enqueue_assets() {
@@ -38,7 +38,7 @@ class Assets {
 			wp_enqueue_style(
 				'commandify',
 				COMMANDIFY_URL . 'assets/build/index.css',
-				[],
+				array(),
 				$asset['version']
 			);
 		}
@@ -85,7 +85,7 @@ class Assets {
 		wp_localize_script(
 			'commandify',
 			'commandifyData',
-			[
+			array(
 				'nonce'         => wp_create_nonce( 'wp_rest' ),
 				'apiUrl'        => rest_url( 'commandify/v1' ),
 				'userId'        => get_current_user_id(),
@@ -95,7 +95,7 @@ class Assets {
 				'postId'        => $post_id,
 				'isBlockEditor' => $is_block_editor,
 				'commands'      => $commands,
-			]
+			)
 		);
 	}
 

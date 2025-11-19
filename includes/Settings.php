@@ -18,8 +18,8 @@ class Settings {
 	}
 
 	private function __construct() {
-		add_action( 'admin_menu', [ $this, 'add_settings_page' ] );
-		add_action( 'admin_init', [ $this, 'register_settings' ] );
+		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
+		add_action( 'admin_init', array( $this, 'register_settings' ) );
 	}
 
 	public function add_settings_page() {
@@ -28,7 +28,7 @@ class Settings {
 			__( 'Commandify', 'commandify' ),
 			'manage_options',
 			'commandify-settings',
-			[ $this, 'render_settings_page' ]
+			array( $this, 'render_settings_page' )
 		);
 	}
 
@@ -36,43 +36,43 @@ class Settings {
 		register_setting(
 			'commandify_settings_group',
 			self::OPTION_KEY,
-			[
-				'sanitize_callback' => [ $this, 'sanitize_settings' ],
-			]
+			array(
+				'sanitize_callback' => array( $this, 'sanitize_settings' ),
+			)
 		);
 
 		// General Settings Section.
 		add_settings_section(
 			'commandify_general_section',
 			__( 'General Settings', 'commandify' ),
-			[ $this, 'render_general_section' ],
+			array( $this, 'render_general_section' ),
 			'commandify-settings'
 		);
 
 		add_settings_field(
 			'enable_palette',
 			__( 'Enable Command Palette', 'commandify' ),
-			[ $this, 'render_checkbox_field' ],
+			array( $this, 'render_checkbox_field' ),
 			'commandify-settings',
 			'commandify_general_section',
-			[
+			array(
 				'label_for'   => 'enable_palette',
 				'description' => __( 'Enable or disable the command palette for all users', 'commandify' ),
 				'default'     => true,
-			]
+			)
 		);
 
 		add_settings_field(
 			'keyboard_shortcut',
 			__( 'Keyboard Shortcut', 'commandify' ),
-			[ $this, 'render_shortcut_field' ],
+			array( $this, 'render_shortcut_field' ),
 			'commandify-settings',
 			'commandify_general_section',
-			[
+			array(
 				'label_for'   => 'keyboard_shortcut',
 				'description' => __( 'Default keyboard shortcut to open the command palette', 'commandify' ),
 				'default'     => 'mod+k',
-			]
+			)
 		);
 
 		// Allow Pro features to register their own settings.
@@ -82,53 +82,53 @@ class Settings {
 		add_settings_section(
 			'commandify_performance_section',
 			__( 'Performance Settings', 'commandify' ),
-			[ $this, 'render_performance_section' ],
+			array( $this, 'render_performance_section' ),
 			'commandify-settings'
 		);
 
 		add_settings_field(
 			'results_per_page',
 			__( 'Results Per Page', 'commandify' ),
-			[ $this, 'render_number_field' ],
+			array( $this, 'render_number_field' ),
 			'commandify-settings',
 			'commandify_performance_section',
-			[
+			array(
 				'label_for'   => 'results_per_page',
 				'description' => __( 'Maximum number of results to display at once', 'commandify' ),
 				'default'     => 50,
 				'min'         => 10,
 				'max'         => 100,
-			]
+			)
 		);
 
 		add_settings_field(
 			'debounce_delay',
 			__( 'Search Debounce Delay (ms)', 'commandify' ),
-			[ $this, 'render_number_field' ],
+			array( $this, 'render_number_field' ),
 			'commandify-settings',
 			'commandify_performance_section',
-			[
+			array(
 				'label_for'   => 'debounce_delay',
 				'description' => __( 'Delay before search starts while typing (milliseconds)', 'commandify' ),
 				'default'     => 150,
 				'min'         => 0,
 				'max'         => 1000,
-			]
+			)
 		);
 
 		add_settings_field(
 			'cache_ttl',
 			__( 'Cache Duration (hours)', 'commandify' ),
-			[ $this, 'render_number_field' ],
+			array( $this, 'render_number_field' ),
 			'commandify-settings',
 			'commandify_performance_section',
-			[
+			array(
 				'label_for'   => 'cache_ttl',
 				'description' => __( 'How long to cache commands and search results', 'commandify' ),
 				'default'     => 1,
 				'min'         => 1,
 				'max'         => 24,
-			]
+			)
 		);
 	}
 
@@ -245,7 +245,7 @@ class Settings {
 	}
 
 	public function sanitize_settings( $input ) {
-		$sanitized = [];
+		$sanitized = array();
 
 		$sanitized['enable_palette'] = isset( $input['enable_palette'] ) ? true : false;
 
@@ -290,18 +290,18 @@ class Settings {
 	}
 
 	public function get_settings() {
-		$defaults = [
+		$defaults = array(
 			'enable_palette'    => true,
 			'keyboard_shortcut' => 'mod+k',
 			'results_per_page'  => 50,
 			'debounce_delay'    => 150,
 			'cache_ttl'         => 1,
-		];
+		);
 
 		// Allow Pro features to add their own defaults.
 		$defaults = apply_filters( 'commandify_settings_defaults', $defaults );
 
-		$settings = get_option( self::OPTION_KEY, [] );
+		$settings = get_option( self::OPTION_KEY, array() );
 		return wp_parse_args( $settings, $defaults );
 	}
 
@@ -311,17 +311,17 @@ class Settings {
 			$user_id = get_current_user_id();
 		}
 
-		$defaults = [
+		$defaults = array(
 			'keyboard_shortcut' => null,
 			'results_per_page'  => null,
 			'debounce_delay'    => null,
-			'hidden_commands'   => [],
-		];
+			'hidden_commands'   => array(),
+		);
 
 		$prefs = get_user_meta( $user_id, self::USER_PREFS_KEY, true );
 
 		if ( ! is_array( $prefs ) ) {
-			$prefs = [];
+			$prefs = array();
 		}
 
 		return wp_parse_args( $prefs, $defaults );
@@ -335,7 +335,7 @@ class Settings {
 		$current_prefs = self::get_user_preferences( $user_id );
 
 		// Sanitize.
-		$sanitized = [];
+		$sanitized = array();
 
 		if ( isset( $preferences['keyboard_shortcut'] ) ) {
 			$sanitized['keyboard_shortcut'] = '' === $preferences['keyboard_shortcut']
@@ -356,7 +356,7 @@ class Settings {
 		if ( isset( $preferences['hidden_commands'] ) ) {
 			$sanitized['hidden_commands'] = is_array( $preferences['hidden_commands'] )
 				? array_map( 'sanitize_key', $preferences['hidden_commands'] )
-				: [];
+				: array();
 		}
 
 		$updated_prefs = array_merge( $current_prefs, $sanitized );
@@ -369,12 +369,12 @@ class Settings {
 		$global_settings = $instance->get_settings();
 		$user_prefs      = self::get_user_preferences( $user_id );
 
-		return [
+		return array(
 			'keyboard_shortcut' => $user_prefs['keyboard_shortcut'] ?? $global_settings['keyboard_shortcut'],
 			'results_per_page'  => $user_prefs['results_per_page'] ?? $global_settings['results_per_page'],
 			'debounce_delay'    => $user_prefs['debounce_delay'] ?? $global_settings['debounce_delay'],
-			'hidden_commands'   => $user_prefs['hidden_commands'] ?? [],
-		];
+			'hidden_commands'   => $user_prefs['hidden_commands'] ?? array(),
+		);
 	}
 }
 

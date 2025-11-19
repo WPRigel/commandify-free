@@ -12,7 +12,7 @@ add_action(
 	function () {
 		// Activate Plugins - Show all inactive plugins.
 		commandify_register_command(
-			[
+			array(
 				'id'          => 'activate-plugins',
 				'title'       => __( 'Activate Plugins', 'commandify' ),
 				'description' => __( 'View and activate inactive plugins', 'commandify' ),
@@ -23,14 +23,14 @@ add_action(
 				'placeholder' => __( 'Search inactive plugins...', 'commandify' ),
 				'min_chars'   => 0,
 				'capability'  => 'activate_plugins',
-				'keywords'    => [ 'activate', 'enable', 'plugin' ],
+				'keywords'    => array( 'activate', 'enable', 'plugin' ),
 				'priority'    => 40,
-			]
+			)
 		);
 
 		// Deactivate Plugins - Show all active plugins.
 		commandify_register_command(
-			[
+			array(
 				'id'          => 'deactivate-plugins',
 				'title'       => __( 'Deactivate Plugins', 'commandify' ),
 				'description' => __( 'View and deactivate active plugins', 'commandify' ),
@@ -41,14 +41,14 @@ add_action(
 				'placeholder' => __( 'Search active plugins...', 'commandify' ),
 				'min_chars'   => 0,
 				'capability'  => 'activate_plugins',
-				'keywords'    => [ 'deactivate', 'disable', 'plugin' ],
+				'keywords'    => array( 'deactivate', 'disable', 'plugin' ),
 				'priority'    => 35,
-			]
+			)
 		);
 
 		// Switch Theme - Show all available themes.
 		commandify_register_command(
-			[
+			array(
 				'id'          => 'switch-theme',
 				'title'       => __( 'Switch Theme', 'commandify' ),
 				'description' => __( 'Browse and activate themes', 'commandify' ),
@@ -59,9 +59,9 @@ add_action(
 				'placeholder' => __( 'Search themes...', 'commandify' ),
 				'min_chars'   => 0,
 				'capability'  => 'switch_themes',
-				'keywords'    => [ 'switch', 'change', 'theme', 'appearance' ],
+				'keywords'    => array( 'switch', 'change', 'theme', 'appearance' ),
 				'priority'    => 30,
-			]
+			)
 		);
 	}
 );
@@ -78,7 +78,7 @@ function get_inactive_plugins_callback( $query ) {
 	}
 
 	$all_plugins = get_plugins();
-	$results     = [];
+	$results     = array();
 	$query_lower = strtolower( trim( $query ) );
 
 	foreach ( $all_plugins as $plugin_file => $plugin_data ) {
@@ -105,7 +105,7 @@ function get_inactive_plugins_callback( $query ) {
 		// Decode any HTML entities in plugin name for display.
 		$plugin_name = html_entity_decode( $plugin_data['Name'], ENT_QUOTES, get_bloginfo( 'charset' ) );
 
-		$results[] = [
+		$results[] = array(
 			'id'                   => 'activate-plugin-' . $slug,
 			'title'                => $plugin_name,
 			'description'          => sprintf(
@@ -123,7 +123,7 @@ function get_inactive_plugins_callback( $query ) {
 				__( 'Activating %s...', 'commandify' ),
 				$plugin_data['Name']
 			),
-		];
+		);
 	}//end foreach
 
 	return $results;
@@ -141,7 +141,7 @@ function get_active_plugins_callback( $query ) {
 	}
 
 	$all_plugins = get_plugins();
-	$results     = [];
+	$results     = array();
 	$query_lower = strtolower( trim( $query ) );
 
 	foreach ( $all_plugins as $plugin_file => $plugin_data ) {
@@ -176,7 +176,7 @@ function get_active_plugins_callback( $query ) {
 		// Decode any HTML entities in plugin name for display.
 		$plugin_name = html_entity_decode( $plugin_data['Name'], ENT_QUOTES, get_bloginfo( 'charset' ) );
 
-		$results[] = [
+		$results[] = array(
 			'id'                   => 'deactivate-plugin-' . $slug,
 			'title'                => $plugin_name,
 			'description'          => sprintf(
@@ -191,7 +191,7 @@ function get_active_plugins_callback( $query ) {
 			'has_dynamic_callback' => true,
 			/* translators: %s: Plugin name or theme name */
 			'loading_message'      => sprintf( __( 'Deactivating %s...', 'commandify' ), $plugin_data['Name'] ),
-		];
+		);
 	}//end foreach
 
 	return $results;
@@ -203,7 +203,7 @@ function get_active_plugins_callback( $query ) {
 function get_available_themes_callback( $query ) {
 	$all_themes    = wp_get_themes();
 	$current_theme = get_stylesheet();
-	$results       = [];
+	$results       = array();
 	$query_lower   = strtolower( trim( $query ) );
 
 	foreach ( $all_themes as $theme_slug => $theme ) {
@@ -222,7 +222,7 @@ function get_available_themes_callback( $query ) {
 		$screenshot = $theme->get_screenshot();
 		$icon       = $screenshot ? $screenshot : 'dashicons-admin-appearance';
 
-		$results[] = [
+		$results[] = array(
 			'id'                   => 'activate-theme-' . $theme_slug,
 			'title'                => $theme->get( 'Name' ) . ( $is_active ? ' ' . __( '(Active)', 'commandify' ) : '' ),
 			'description'          => sprintf(
@@ -239,7 +239,7 @@ function get_available_themes_callback( $query ) {
 			'loading_message'      => sprintf( __( 'Activating %s...', 'commandify' ), $theme->get( 'Name' ) ),
 			'disabled'             => $is_active,
 		// Disable the currently active theme
-		];
+		);
 	}//end foreach
 
 	return $results;

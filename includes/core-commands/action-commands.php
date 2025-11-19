@@ -12,7 +12,7 @@ add_action(
 	function () {
 		// Clear Cache.
 		commandify_register_command(
-			[
+			array(
 				'id'              => 'clear-cache',
 				'title'           => __( 'Clear Cache', 'commandify' ),
 				'description'     => __( 'Clear all WordPress caches', 'commandify' ),
@@ -20,26 +20,26 @@ add_action(
 				'callback'        => function () {
 					wp_cache_flush();
 
-					return [
+					return array(
 						'success' => true,
 						'message' => __( 'All caches cleared successfully! Object cache, transients, and opcache flushed.', 'commandify' ),
-						'data'    => [
+						'data'    => array(
 							'timestamp' => current_time( 'mysql' ),
-						],
-					];
+						),
+					);
 				},
 				'category'        => 'tools',
 				'icon'            => 'dashicons-update',
-				'keywords'        => [ 'cache', 'clear', 'flush', 'performance' ],
+				'keywords'        => array( 'cache', 'clear', 'flush', 'performance' ),
 				'capability'      => 'manage_options',
 				'priority'        => 30,
 				'loading_message' => __( 'Clearing cache...', 'commandify' ),
-			]
+			)
 		);
 
 		// Check for Updates.
 		commandify_register_command(
-			[
+			array(
 				'id'              => 'check-updates',
 				'title'           => __( 'Check for Updates', 'commandify' ),
 				'description'     => __( 'Check for WordPress, plugin, and theme updates', 'commandify' ),
@@ -59,7 +59,7 @@ add_action(
 
 					$total = $plugin_updates + $theme_updates + $core_updates;
 
-					$message_parts = [];
+					$message_parts = array();
 					if ( $core_updates > 0 ) {
 						/* translators: %d: Number of WordPress updates */
 						$message_parts[] = sprintf( __( '%d WordPress update', 'commandify' ), $core_updates );
@@ -78,29 +78,29 @@ add_action(
 					? sprintf( __( 'Found: %s', 'commandify' ), implode( ', ', $message_parts ) )
 						: __( 'Everything is up to date!', 'commandify' );
 
-					return [
+					return array(
 						'success' => true,
 						'message' => $message,
-						'data'    => [
+						'data'    => array(
 							'total'          => $total,
 							'plugin_updates' => $plugin_updates,
 							'theme_updates'  => $theme_updates,
 							'core_updates'   => $core_updates,
-						],
-					];
+						),
+					);
 				},
 				'category'        => 'tools',
 				'icon'            => 'dashicons-update',
-				'keywords'        => [ 'updates', 'check', 'upgrade', 'version' ],
+				'keywords'        => array( 'updates', 'check', 'upgrade', 'version' ),
 				'capability'      => 'update_plugins',
 				'priority'        => 25,
 				'loading_message' => __( 'Checking for updates...', 'commandify' ),
-			]
+			)
 		);
 
 		// Empty Trash.
 		commandify_register_command(
-			[
+			array(
 				'id'              => 'empty-trash',
 				'title'           => __( 'Empty Trash', 'commandify' ),
 				'description'     => __( 'Permanently delete all trashed items by post type', 'commandify' ),
@@ -108,30 +108,30 @@ add_action(
 				'callback'        => 'WpRigel\Commandify\empty_trash_callback',
 				'category'        => 'tools',
 				'icon'            => 'dashicons-trash',
-				'keywords'        => [ 'trash', 'empty', 'delete', 'clean' ],
+				'keywords'        => array( 'trash', 'empty', 'delete', 'clean' ),
 				'capability'      => 'delete_posts',
 				'priority'        => 20,
 				'loading_message' => __( 'Emptying trash...', 'commandify' ),
-				'form'            => [
+				'form'            => array(
 					'title'       => __( 'Empty Trash', 'commandify' ),
 					'description' => __( 'Select a post type to permanently delete all trashed items. This action cannot be undone.', 'commandify' ),
-					'fields'      => [
-						[
+					'fields'      => array(
+						array(
 							'name'     => 'post_type',
 							'label'    => __( 'Post Type', 'commandify' ),
 							'type'     => 'select',
 							'required' => true,
 							'options'  => get_empty_trash_post_types(),
-						],
-					],
+						),
+					),
 					'submit_text' => __( 'Empty Trash', 'commandify' ),
-				],
-			]
+				),
+			)
 		);
 
 		// Flush Rewrite Rules.
 		commandify_register_command(
-			[
+			array(
 				'id'              => 'flush-rewrite-rules',
 				'title'           => __( 'Flush Rewrite Rules', 'commandify' ),
 				'description'     => __( 'Regenerate permalink rewrite rules', 'commandify' ),
@@ -139,21 +139,21 @@ add_action(
 				'callback'        => function () {
 					flush_rewrite_rules( false );
 
-					return [
+					return array(
 						'success' => true,
 						'message' => __( 'Rewrite rules flushed successfully! Permalink structure has been regenerated.', 'commandify' ),
-						'data'    => [
+						'data'    => array(
 							'timestamp' => current_time( 'mysql' ),
-						],
-					];
+						),
+					);
 				},
 				'category'        => 'tools',
 				'icon'            => 'dashicons-admin-links',
-				'keywords'        => [ 'flush', 'rewrite', 'rules', 'permalinks', 'permalink' ],
+				'keywords'        => array( 'flush', 'rewrite', 'rules', 'permalinks', 'permalink' ),
 				'capability'      => 'manage_options',
 				'priority'        => 15,
 				'loading_message' => __( 'Flushing rewrite rules...', 'commandify' ),
-			]
+			)
 		);
 	}
 );
@@ -166,18 +166,18 @@ add_action(
  */
 function get_empty_trash_post_types() {
 	$post_types = get_post_types(
-		[
-			'public'   => true,
-			'show_ui'  => true,
-		],
+		array(
+			'public'  => true,
+			'show_ui' => true,
+		),
 		'objects'
 	);
 
-	$options = [];
+	$options = array();
 
 	foreach ( $post_types as $post_type ) {
 		// Skip built-in types that don't support trash
-		if ( in_array( $post_type->name, [ 'attachment', 'nav_menu_item', 'revision' ], true ) ) {
+		if ( in_array( $post_type->name, array( 'attachment', 'nav_menu_item', 'revision' ), true ) ) {
 			continue;
 		}
 
@@ -187,7 +187,7 @@ function get_empty_trash_post_types() {
 			continue;
 		}
 
-		$label = $post_type->labels->name ?? $post_type->name;
+		$label                       = $post_type->labels->name ?? $post_type->name;
 		$options[ $post_type->name ] = $label;
 	}
 
@@ -201,42 +201,43 @@ function get_empty_trash_post_types() {
  * @param \WP_REST_Request|array $request Request object or params array
  * @return array Response array with success status and message
  */
-function empty_trash_callback( $request = [] ) {
+function empty_trash_callback( $request = array() ) {
 	// Extract params from request object or use array directly
 	if ( $request instanceof \WP_REST_Request ) {
 		$params = $request->get_params();
 	} else {
-		$params = is_array( $request ) ? $request : [];
+		$params = is_array( $request ) ? $request : array();
 	}
 
 	$post_type = isset( $params['post_type'] ) ? sanitize_text_field( $params['post_type'] ) : '';
 
 	if ( empty( $post_type ) ) {
-		return [
+		return array(
 			'success' => false,
 			'message' => __( 'Post type is required', 'commandify' ),
-		];
+		);
 	}
 
 	// Verify post type exists and user has permission
 	$post_type_obj = get_post_type_object( $post_type );
 	if ( ! $post_type_obj ) {
-		return [
+		return array(
 			'success' => false,
 			'message' => __( 'Invalid post type', 'commandify' ),
-		];
+		);
 	}
 
 	$cap = $post_type_obj->cap->delete_posts ?? 'delete_posts';
 	if ( ! current_user_can( $cap ) ) {
-		return [
+		return array(
 			'success' => false,
 			'message' => __( 'You do not have permission to delete posts of this type', 'commandify' ),
-		];
+		);
 	}
 
 	// Extend execution time for large operations
-	@set_time_limit( 300 ); // 5 minutes
+	@set_time_limit( 300 );
+	// 5 minutes
 
 	// Get total count first
 	$total_count = wp_count_posts( $post_type );
@@ -244,26 +245,28 @@ function empty_trash_callback( $request = [] ) {
 
 	if ( 0 === $trash_count ) {
 		$post_type_label = $post_type_obj->labels->name ?? $post_type;
-		return [
+		return array(
 			'success' => true,
 			/* translators: %s: Post type label */
 			'message' => sprintf( __( 'No trashed %s found', 'commandify' ), strtolower( $post_type_label ) ),
-			'data'    => [
+			'data'    => array(
 				'deleted' => 0,
 				'total'   => 0,
-			],
-		];
+			),
+		);
 	}
 
-	$threshold = 200; // Use batch processing if more than 200 items
-	$offset    = isset( $params['offset'] ) ? (int) $params['offset'] : 0;
-	$limit     = isset( $params['limit'] ) ? (int) $params['limit'] : 200; // Process 200 items per batch
+	$threshold = 200;
+	// Use batch processing if more than 200 items
+	$offset = isset( $params['offset'] ) ? (int) $params['offset'] : 0;
+	$limit  = isset( $params['limit'] ) ? (int) $params['limit'] : 200;
+	// Process 200 items per batch
 
 	// For small datasets, delete all at once (normal operation)
 	if ( $trash_count <= $threshold && 0 === $offset ) {
 		// Query all trashed posts of this type
 		$trashed_posts_query = new \WP_Query(
-			[
+			array(
 				'post_status'            => 'trash',
 				'post_type'              => $post_type,
 				'posts_per_page'         => -1,
@@ -273,7 +276,7 @@ function empty_trash_callback( $request = [] ) {
 				'update_post_term_cache' => false,
 				'orderby'                => 'ID',
 				'order'                  => 'ASC',
-			]
+			)
 		);
 
 		$deleted = 0;
@@ -294,20 +297,20 @@ function empty_trash_callback( $request = [] ) {
 			/* translators: %s: Post type label */
 			: sprintf( __( 'No trashed %s found', 'commandify' ), strtolower( $post_type_label ) );
 
-		return [
+		return array(
 			'success' => true,
 			'message' => $message,
-			'data'    => [
+			'data'    => array(
 				'deleted'   => $deleted,
 				'total'     => $trash_count,
 				'completed' => true,
-			],
-		];
-	}
+			),
+		);
+	}//end if
 
 	// For large datasets, use batch processing
 	$trashed_posts_query = new \WP_Query(
-		[
+		array(
 			'post_status'            => 'trash',
 			'post_type'              => $post_type,
 			'posts_per_page'         => $limit,
@@ -318,7 +321,7 @@ function empty_trash_callback( $request = [] ) {
 			'update_post_term_cache' => false,
 			'orderby'                => 'ID',
 			'order'                  => 'ASC',
-		]
+		)
 	);
 
 	$deleted    = 0;
@@ -327,7 +330,8 @@ function empty_trash_callback( $request = [] ) {
 	if ( $trashed_posts_query->have_posts() ) {
 		foreach ( $trashed_posts_query->posts as $post_id ) {
 			// Check time limit (stop if approaching timeout)
-			if ( ( time() - $start_time ) > 240 ) { // Stop at 4 minutes
+			if ( ( time() - $start_time ) > 240 ) {
+				// Stop at 4 minutes
 				break;
 			}
 
@@ -336,7 +340,7 @@ function empty_trash_callback( $request = [] ) {
 			}
 
 			// Free memory periodically
-			if ( $deleted % 50 === 0 ) {
+			if ( 0 === $deleted % 50 ) {
 				\wp_cache_flush_group( 'posts' );
 				\wp_cache_flush_group( 'post_meta' );
 			}
@@ -347,7 +351,7 @@ function empty_trash_callback( $request = [] ) {
 
 	$new_offset = $offset + count( $trashed_posts_query->posts );
 	$remaining  = max( 0, $trash_count - $new_offset );
-	$completed  = $remaining === 0;
+	$completed  = 0 === $remaining;
 
 	$post_type_label = $post_type_obj->labels->name ?? $post_type;
 	$message         = $deleted > 0
@@ -362,16 +366,16 @@ function empty_trash_callback( $request = [] ) {
 		/* translators: %s: Post type label */
 		: sprintf( __( 'No trashed %s found', 'commandify' ), strtolower( $post_type_label ) );
 
-	return [
+	return array(
 		'success' => true,
 		'message' => $message,
-		'data'    => [
+		'data'    => array(
 			'deleted'   => $deleted,
 			'total'     => $trash_count,
 			'offset'    => $new_offset,
 			'remaining' => $remaining,
 			'completed' => $completed,
 			'continue'  => ! $completed,
-		],
-	];
+		),
+	);
 }

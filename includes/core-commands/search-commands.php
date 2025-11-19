@@ -12,10 +12,11 @@ add_action(
 	function () {
 		// Register search commands for all public post types dynamically.
 		$post_types = get_post_types(
-			[
+			array(
 				'show_ui'      => true,
 				'show_in_menu' => true,
-			],
+				'public'       => true,
+			),
 			'objects'
 		);
 
@@ -26,7 +27,7 @@ add_action(
 			}
 
 			// Allow other integrations to exclude post types from auto-registration.
-			$excluded_post_types = apply_filters( 'commandify_excluded_post_types', [] );
+			$excluded_post_types = apply_filters( 'commandify_excluded_post_types', array() );
 			if ( in_array( $post_type->name, $excluded_post_types, true ) ) {
 				continue;
 			}
@@ -49,7 +50,7 @@ add_action(
 			$capability = $post_type->cap->edit_posts ?? 'edit_posts';
 
 			// Build keywords.
-			$keywords   = [ 'search', 'find' ];
+			$keywords   = array( 'search', 'find' );
 			$keywords[] = strtolower( $label );
 			$keywords[] = strtolower( $singular );
 			if ( 'post' === $post_type->name ) {
@@ -66,14 +67,14 @@ add_action(
 			}
 
 			// Determine context screens where this search is contextually relevant.
-			$search_context = [
+			$search_context = array(
 				'edit-' . $post_type->name,
 				$post_type->name,
 				'post' === $post_type->name ? 'post-new' : $post_type->name . '-new',
-			];
+			);
 
 			commandify_register_command(
-				[
+				array(
 					'id'          => 'search-' . $post_type->name,
 					/* translators: %s: Post type label (Posts, Pages, etc.) */
 					'title'       => sprintf( __( 'Search %s', 'commandify' ), $label ),
@@ -92,13 +93,13 @@ add_action(
 					'placeholder' => sprintf( __( 'Search %s...', 'commandify' ), strtolower( $label ) ),
 					'min_chars'   => 2,
 					'context'     => $search_context,
-				]
+				)
 			);
 		}//end foreach
 
 		// Search Users.
 		commandify_register_command(
-			[
+			array(
 				'id'          => 'search-users',
 				'title'       => __( 'Search Users', 'commandify' ),
 				'description' => __( 'Find users by name or email', 'commandify' ),
@@ -106,18 +107,18 @@ add_action(
 				'callback'    => 'WpRigel\Commandify\search_users_callback',
 				'category'    => 'users',
 				'icon'        => 'dashicons-admin-users',
-				'keywords'    => [ 'search', 'users', 'find', 'people' ],
+				'keywords'    => array( 'search', 'users', 'find', 'people' ),
 				'capability'  => 'list_users',
 				'priority'    => 60,
 				'placeholder' => __( 'Search users...', 'commandify' ),
 				'min_chars'   => 2,
-				'context'     => [ 'users', 'user-edit', 'user-new' ],
-			]
+				'context'     => array( 'users', 'user-edit', 'user-new' ),
+			)
 		);
 
 		// Search Media.
 		commandify_register_command(
-			[
+			array(
 				'id'          => 'search-media',
 				'title'       => __( 'Search Media', 'commandify' ),
 				'description' => __( 'Find media files by name', 'commandify' ),
@@ -125,13 +126,13 @@ add_action(
 				'callback'    => 'WpRigel\Commandify\search_media_callback',
 				'category'    => 'content',
 				'icon'        => 'dashicons-admin-media',
-				'keywords'    => [ 'search', 'media', 'find', 'images', 'files' ],
+				'keywords'    => array( 'search', 'media', 'find', 'images', 'files' ),
 				'capability'  => 'upload_files',
 				'priority'    => 55,
 				'placeholder' => __( 'Search media...', 'commandify' ),
 				'min_chars'   => 2,
-				'context'     => [ 'upload', 'attachment' ],
-			]
+				'context'     => array( 'upload', 'attachment' ),
+			)
 		);
 	},
 	10
@@ -141,19 +142,19 @@ add_action(
 function search_post_type_callback( $query, $context, $post_type_name ) {
 	$post_type_obj = get_post_type_object( $post_type_name );
 	if ( ! $post_type_obj ) {
-		return [];
+		return array();
 	}
 
-	$args = [
+	$args = array(
 		's'              => sanitize_text_field( $query ),
 		'post_type'      => $post_type_name,
 		'post_status'    => 'any',
 		'posts_per_page' => 10,
 		'orderby'        => 'relevance',
-	];
+	);
 
 	$posts   = get_posts( $args );
-	$results = [];
+	$results = array();
 
 	// Get icon.
 	$icon = 'dashicons-admin-post';
@@ -167,62 +168,62 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 		$status_text = ucfirst( $post->post_status );
 		$date_text   = get_the_date( 'M j, Y', $post );
 
-		$description_parts = [ $status_text, $date_text ];
+		$description_parts = array( $status_text, $date_text );
 		if ( 'post' === $post_type_name ) {
 			$description_parts[] = get_the_author_meta( 'display_name', $post->post_author );
 		}
 
-		$actions = [
-			[
+		$actions = array(
+			array(
 				'id'       => 'edit-' . $post_type_name . '-' . $post->ID,
 				'title'    => __( 'Edit', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => get_edit_post_link( $post->ID, 'raw' ),
 				'icon'     => 'dashicons-edit',
 				'target'   => '_self',
-			],
-		];
+			),
+		);
 
 		// Add preview action (works for both published and draft posts).
 		$preview_url = get_preview_post_link( $post->ID );
 		if ( $preview_url ) {
-			$actions[] = [
+			$actions[] = array(
 				'id'       => 'preview-' . $post_type_name . '-' . $post->ID,
 				'title'    => __( 'Preview', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => $preview_url,
 				'icon'     => 'dashicons-visibility',
 				'target'   => '_blank',
-			];
+			);
 		}
 
 		// Add view action if post type is publicly viewable and post is published.
 		if ( $post_type_obj->public && 'publish' === $post->post_status && get_permalink( $post->ID ) ) {
-			$actions[] = [
+			$actions[] = array(
 				'id'       => 'view-' . $post_type_name . '-' . $post->ID,
 				'title'    => __( 'View', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => get_permalink( $post->ID ),
 				'icon'     => 'dashicons-external',
 				'target'   => '_blank',
-			];
+			);
 		}
 
 		// Add trash/delete action
-		$actions[] = [
+		$actions[] = array(
 			'id'                   => 'trash-' . $post_type_name . '-' . $post->ID,
 			'title'                => 'trash' === $post->post_status ? __( 'Delete Permanently', 'commandify' ) : __( 'Move to Trash', 'commandify' ),
 			'type'                 => 'action',
 			'icon'                 => 'dashicons-trash',
 			'has_dynamic_callback' => true,
-			'confirm'              => 'trash' === $post->post_status ? [
+			'confirm'              => 'trash' === $post->post_status ? array(
 				/* translators: %s: Post type singular label in lowercase */
 				'message'     => sprintf( __( 'Permanently delete this %s?', 'commandify' ), strtolower( $post_type_obj->labels->singular_name ) ),
 				'destructive' => true,
-			] : false,
-		];
+			) : false,
+		);
 
-		$results[] = [
+		$results[] = array(
 			'id'          => $post_type_name . '-' . $post->ID,
 			'title'       => $post->post_title ?: __( '(No title)', 'commandify' ),
 			'description' => implode( ' • ', $description_parts ),
@@ -230,26 +231,26 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 			'icon'        => $icon,
 			'category'    => $post_type_name,
 			'actions'     => $actions,
-		];
+		);
 	}//end foreach
 
 	return $results;
 }
 
 function search_users_callback( $query ) {
-	$args = [
+	$args = array(
 		'search'  => '*' . sanitize_text_field( $query ) . '*',
 		'number'  => 10,
 		'orderby' => 'display_name',
-	];
+	);
 
 	$users   = get_users( $args );
-	$results = [];
+	$results = array();
 
 	foreach ( $users as $user ) {
 		$roles_text = ! empty( $user->roles ) ? ucfirst( $user->roles[0] ) : __( 'No role', 'commandify' );
 
-		$results[] = [
+		$results[] = array(
 			'id'          => 'user-' . $user->ID,
 			'title'       => $user->display_name,
 			/* translators: 1: Email address or filename, 2: Role or file size */
@@ -257,55 +258,55 @@ function search_users_callback( $query ) {
 			'type'        => 'submenu',
 			'icon'        => 'dashicons-admin-users',
 			'category'    => 'users',
-			'actions'     => [
-				[
+			'actions'     => array(
+				array(
 					'id'       => 'edit-user-' . $user->ID,
 					'title'    => __( 'Edit Profile', 'commandify' ),
 					'type'     => 'navigation',
 					'callback' => get_edit_user_link( $user->ID ),
 					'icon'     => 'dashicons-edit',
 					'target'   => '_self',
-				],
-				[
+				),
+				array(
 					'id'       => 'view-user-posts-' . $user->ID,
 					'title'    => __( 'View Posts', 'commandify' ),
 					'type'     => 'navigation',
 					'callback' => admin_url( 'edit.php?author=' . $user->ID ),
 					'icon'     => 'dashicons-admin-post',
 					'target'   => '_self',
-				],
-				[
+				),
+				array(
 					'id'       => 'email-user-' . $user->ID,
 					'title'    => __( 'Send Email', 'commandify' ),
 					'type'     => 'navigation',
 					'callback' => 'mailto:' . $user->user_email,
 					'icon'     => 'dashicons-email',
 					'target'   => '_blank',
-				],
-			],
-		];
+				),
+			),
+		);
 	}//end foreach
 
 	return $results;
 }
 
 function search_media_callback( $query ) {
-	$args = [
+	$args = array(
 		's'              => sanitize_text_field( $query ),
 		'post_type'      => 'attachment',
 		'post_status'    => 'any',
 		'posts_per_page' => 10,
-	];
+	);
 
 	$attachments = get_posts( $args );
-	$results     = [];
+	$results     = array();
 
 	foreach ( $attachments as $attachment ) {
 		$file     = get_attached_file( $attachment->ID );
 		$filename = basename( $file );
 		$filesize = file_exists( $file ) ? size_format( filesize( $file ) ) : '';
 
-		$results[] = [
+		$results[] = array(
 			'id'          => 'media-' . $attachment->ID,
 			'title'       => $attachment->post_title ?: $filename,
 			/* translators: 1: Email address or filename, 2: Role or file size */
@@ -313,36 +314,36 @@ function search_media_callback( $query ) {
 			'type'        => 'submenu',
 			'icon'        => 'dashicons-admin-media',
 			'category'    => 'media',
-			'actions'     => [
-				[
+			'actions'     => array(
+				array(
 					'id'       => 'edit-media-' . $attachment->ID,
 					'title'    => __( 'Edit', 'commandify' ),
 					'type'     => 'navigation',
 					'callback' => admin_url( 'post.php?post=' . $attachment->ID . '&action=edit' ),
 					'icon'     => 'dashicons-edit',
 					'target'   => '_self',
-				],
-				[
+				),
+				array(
 					'id'       => 'view-media-' . $attachment->ID,
 					'title'    => __( 'View', 'commandify' ),
 					'type'     => 'navigation',
 					'callback' => wp_get_attachment_url( $attachment->ID ),
 					'icon'     => 'dashicons-visibility',
 					'target'   => '_blank',
-				],
-				[
+				),
+				array(
 					'id'                   => 'delete-media-' . $attachment->ID,
 					'title'                => __( 'Delete Permanently', 'commandify' ),
 					'type'                 => 'action',
 					'icon'                 => 'dashicons-trash',
 					'has_dynamic_callback' => true,
-					'confirm'              => [
+					'confirm'              => array(
 						'message'     => __( 'Permanently delete this media file?', 'commandify' ),
 						'destructive' => true,
-					],
-				],
-			],
-		];
+					),
+				),
+			),
+		);
 	}//end foreach
 
 	return $results;

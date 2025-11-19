@@ -11,16 +11,16 @@ add_action(
 	'commandify_register_commands',
 	function () {
 		commandify_register_command(
-			[
+			array(
 				'id'          => 'user-preferences',
 				'title'       => __( 'User Preferences', 'commandify' ),
 				'description' => __( 'Customize your command palette preferences', 'commandify' ),
 				'category'    => 'settings',
-				'keywords'    => [ 'settings', 'preferences', 'customize', 'config', 'keyboard', 'shortcut' ],
+				'keywords'    => array( 'settings', 'preferences', 'customize', 'config', 'keyboard', 'shortcut' ),
 				'icon'        => 'dashicons-admin-users',
 				'type'        => 'submenu',
 				'callback'    => __NAMESPACE__ . '\\get_user_preferences_callback',
-			]
+			)
 		);
 	},
 	40
@@ -31,10 +31,10 @@ function get_user_preferences_callback() {
 	$global_settings = $settings->get_settings();
 	$effective_prefs = Settings::get_effective_preferences();
 
-	$actions = [];
+	$actions = array();
 
 	// Keyboard Shortcut.
-	$actions[] = [
+	$actions[] = array(
 		'id'          => 'set-keyboard-shortcut',
 		'title'       => __( 'Change Keyboard Shortcut', 'commandify' ),
 		'description' => sprintf(
@@ -47,15 +47,15 @@ function get_user_preferences_callback() {
 		'icon'        => 'dashicons-keyboard-hide',
 		'type'        => 'action',
 		'callback'    => function () {
-			return [
+			return array(
 				'success' => true,
 				'message' => __( 'Feature coming soon: Interactive keyboard shortcut picker', 'commandify' ),
-			];
+			);
 		},
-	];
+	);
 
 	// Results Per Page.
-	$actions[] = [
+	$actions[] = array(
 		'id'          => 'set-results-per-page',
 		'title'       => __( 'Change Results Per Page', 'commandify' ),
 		'description' => sprintf(
@@ -69,7 +69,7 @@ function get_user_preferences_callback() {
 		'type'        => 'submenu',
 		'actions'     => array_map(
 			function ( $value ) use ( $effective_prefs ) {
-				return [
+				return array(
 					'id'       => "set-results-$value",
 					/* translators: %d: Number of results to show */
 					'title'    => sprintf( __( 'Show %d results', 'commandify' ), $value ),
@@ -78,21 +78,21 @@ function get_user_preferences_callback() {
 					'type'     => 'action',
 					'selected' => $effective_prefs['results_per_page'] === $value,
 					'callback' => function () use ( $value ) {
-						Settings::update_user_preferences( [ 'results_per_page' => $value ] );
-						return [
+						Settings::update_user_preferences( array( 'results_per_page' => $value ) );
+						return array(
 							'success' => true,
 							/* translators: %d: Number of results */
 							'message' => sprintf( __( 'Results per page set to %d', 'commandify' ), $value ),
-						];
+						);
 					},
-				];
+				);
 			},
-			[ 10, 20, 30, 50, 75, 100 ]
+			array( 10, 20, 30, 50, 75, 100 )
 		),
-	];
+	);
 
 	// Debounce Delay.
-	$actions[] = [
+	$actions[] = array(
 		'id'          => 'set-debounce-delay',
 		'title'       => __( 'Change Search Debounce Delay', 'commandify' ),
 		'description' => sprintf(
@@ -108,7 +108,7 @@ function get_user_preferences_callback() {
 			function ( $value ) use ( $effective_prefs ) {
 				/* translators: %d: Delay in milliseconds */
 				$label = 0 === $value ? __( 'Instant', 'commandify' ) : sprintf( __( '%dms delay', 'commandify' ), $value );
-					return [
+					return array(
 						'id'       => "set-debounce-$value",
 						'title'    => $label,
 						'category' => 'settings',
@@ -116,44 +116,44 @@ function get_user_preferences_callback() {
 						'type'     => 'action',
 						'selected' => $value === $effective_prefs['debounce_delay'],
 						'callback' => function () use ( $value ) {
-							Settings::update_user_preferences( [ 'debounce_delay' => $value ] );
-							return [
+							Settings::update_user_preferences( array( 'debounce_delay' => $value ) );
+							return array(
 								'success' => true,
 								/* translators: %d: Delay in milliseconds */
 								'message' => sprintf( __( 'Debounce delay set to %dms', 'commandify' ), $value ),
-							];
+							);
 						},
-					];
+					);
 			},
-			[ 0, 50, 100, 150, 200, 300, 500 ]
+			array( 0, 50, 100, 150, 200, 300, 500 )
 		),
-	];
+	);
 
 	// Reset to defaults.
-	$actions[] = [
+	$actions[] = array(
 		'id'          => 'reset-preferences',
 		'title'       => __( 'Reset to Default Settings', 'commandify' ),
 		'description' => __( 'Reset all your preferences to global defaults', 'commandify' ),
 		'category'    => 'settings',
 		'icon'        => 'dashicons-image-rotate',
 		'type'        => 'action',
-		'confirm'     => [
+		'confirm'     => array(
 			'title'   => __( 'Reset Preferences?', 'commandify' ),
 			'message' => __( 'This will reset all your preferences to the global defaults. This action cannot be undone.', 'commandify' ),
-		],
+		),
 		'callback'    => function () {
 			$user_id = get_current_user_id();
 			delete_user_meta( $user_id, Settings::USER_PREFS_KEY );
-			return [
+			return array(
 				'success' => true,
 				'message' => __( 'All preferences reset to defaults', 'commandify' ),
-			];
+			);
 		},
-	];
+	);
 
-	return [
+	return array(
 		'actions' => $actions,
-	];
+	);
 }
 
 /**
@@ -164,16 +164,16 @@ add_action(
 	'commandify_register_commands',
 	function () {
 		commandify_register_command(
-			[
+			array(
 				'id'          => 'open-settings',
 				'title'       => __( 'Plugin Settings', 'commandify' ),
 				'description' => __( 'Open Commandify plugin settings page', 'commandify' ),
 				'category'    => 'settings',
-				'keywords'    => [ 'settings', 'plugin', 'admin', 'config' ],
+				'keywords'    => array( 'settings', 'plugin', 'admin', 'config' ),
 				'icon'        => 'dashicons-admin-settings',
 				'type'        => 'navigation',
 				'callback'    => admin_url( 'options-general.php?page=commandify-settings' ),
-			]
+			)
 		);
 	},
 	40

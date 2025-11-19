@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 class Registry {
 
 	private static $instance = null;
-	private $commands        = [];
+	private $commands        = array();
 
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -17,7 +17,7 @@ class Registry {
 
 	private function __construct() {
 		// Load commands on init at priority 10 (after all command files have registered their hooks on plugins_loaded).
-		add_action( 'init', [ $this, 'load_commands' ], 9999 );
+		add_action( 'init', array( $this, 'load_commands' ), 9999 );
 	}
 
 	public function load_commands() {
@@ -38,17 +38,17 @@ class Registry {
 		}
 
 		// Set defaults.
-		$defaults = [
+		$defaults = array(
 			'description' => '',
 			'category'    => 'general',
 			'icon'        => 'dashicons-admin-generic',
-			'keywords'    => [],
+			'keywords'    => array(),
 			'capability'  => 'read',
 			'priority'    => 10,
 			'source'      => $this->detect_source(),
 			'disabled'    => false,
-			'context'     => [],
-		];
+			'context'     => array(),
+		);
 
 		$command = wp_parse_args( $command, $defaults );
 
@@ -64,7 +64,7 @@ class Registry {
 			$this->load_commands();
 		}
 
-		$user_commands = [];
+		$user_commands = array();
 
 		foreach ( $this->commands as $command ) {
 			// Skip pattern type commands - they're used internally for dynamic pattern detection.
@@ -129,7 +129,7 @@ class Registry {
 
 	private function validate_command( $command ) {
 		// Required fields.
-		$required = [ 'id', 'title', 'type' ];
+		$required = array( 'id', 'title', 'type' );
 
 		foreach ( $required as $field ) {
 			if ( empty( $command[ $field ] ) ) {
@@ -138,7 +138,7 @@ class Registry {
 		}
 
 		// Validate type.
-		$valid_types = [ 'navigation', 'action', 'search', 'toggle', 'pattern', 'setting' ];
+		$valid_types = array( 'navigation', 'action', 'search', 'toggle', 'pattern', 'setting' );
 		if ( ! in_array( $command['type'], $valid_types, true ) ) {
 			return new \WP_Error( 'invalid_type', 'Command type must be navigation, action, search, toggle, pattern, or setting' );
 		}

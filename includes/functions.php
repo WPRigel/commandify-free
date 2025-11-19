@@ -45,10 +45,10 @@ function commandify_has_pro_feature( $feature ) {
 		return false;
 	}
 
-	$available_features = [
+	$available_features = array(
 		'smart_default_view',
 		// More features will be added here as we build them.
-	];
+	);
 
 	return in_array( $feature, $available_features, true );
 }

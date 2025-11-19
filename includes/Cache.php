@@ -6,9 +6,9 @@ defined( 'ABSPATH' ) || exit;
 class Cache {
 
 	public static function init_hooks() {
-		add_action( 'activated_plugin', [ __CLASS__, 'clear' ] );
-		add_action( 'deactivated_plugin', [ __CLASS__, 'clear' ] );
-		add_action( 'switch_theme', [ __CLASS__, 'clear' ] );
+		add_action( 'activated_plugin', array( __CLASS__, 'clear' ) );
+		add_action( 'deactivated_plugin', array( __CLASS__, 'clear' ) );
+		add_action( 'switch_theme', array( __CLASS__, 'clear' ) );
 	}
 
 	public static function clear() {

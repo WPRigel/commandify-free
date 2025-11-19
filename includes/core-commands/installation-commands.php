@@ -12,7 +12,7 @@ add_action(
 	function () {
 		// Install Plugin.
 		commandify_register_command(
-			[
+			array(
 				'id'          => 'install-plugin',
 				'title'       => __( 'Install Plugin', 'commandify' ),
 				'description' => __( 'Search and install plugins from WordPress.org', 'commandify' ),
@@ -20,18 +20,18 @@ add_action(
 				'callback'    => 'WpRigel\Commandify\search_plugins_callback',
 				'category'    => 'plugins',
 				'icon'        => 'dashicons-admin-plugins',
-				'keywords'    => [ 'install', 'plugin', 'add', 'download' ],
+				'keywords'    => array( 'install', 'plugin', 'add', 'download' ),
 				'capability'  => 'install_plugins',
 				'priority'    => 50,
 				'placeholder' => __( 'Search WordPress.org plugins...', 'commandify' ),
 				'min_chars'   => 3,
 				'debounce'    => 500,
-			]
+			)
 		);
 
 		// Install Theme.
 		commandify_register_command(
-			[
+			array(
 				'id'          => 'install-theme',
 				'title'       => __( 'Install Theme', 'commandify' ),
 				'description' => __( 'Search and install themes from WordPress.org', 'commandify' ),
@@ -39,13 +39,13 @@ add_action(
 				'callback'    => 'WpRigel\Commandify\search_themes_callback',
 				'category'    => 'themes',
 				'icon'        => 'dashicons-admin-appearance',
-				'keywords'    => [ 'install', 'theme', 'add', 'download' ],
+				'keywords'    => array( 'install', 'theme', 'add', 'download' ),
 				'capability'  => 'install_themes',
 				'priority'    => 45,
 				'placeholder' => __( 'Search WordPress.org themes...', 'commandify' ),
 				'min_chars'   => 3,
 				'debounce'    => 500,
-			]
+			)
 		);
 	}
 );
@@ -54,7 +54,7 @@ add_action(
 function search_plugins_callback( $query ) {
 	// Require at least 3 characters.
 	if ( strlen( $query ) < 3 ) {
-		return [];
+		return array();
 	}
 
 	if ( ! function_exists( 'plugins_api' ) ) {
@@ -71,28 +71,28 @@ function search_plugins_callback( $query ) {
 		return $cached;
 	}
 
-	$args = [
+	$args = array(
 		'search'   => sanitize_text_field( $query ),
 		'per_page' => 10,
-		'fields'   => [
+		'fields'   => array(
 			'short_description' => true,
 			'icons'             => true,
 			'active_installs'   => true,
 			'rating'            => true,
 			'downloaded'        => true,
-		],
-	];
+		),
+	);
 
 	$api = plugins_api( 'query_plugins', $args );
 
 	if ( is_wp_error( $api ) ) {
-		return [];
+		return array();
 	}
 
-	$results = [];
+	$results = array();
 
 	if ( empty( $api->plugins ) ) {
-		return [];
+		return array();
 	}
 
 	foreach ( $api->plugins as $plugin ) {
@@ -110,42 +110,42 @@ function search_plugins_callback( $query ) {
 		/* translators: %s: Number of active installations */
 		$installs_text = sprintf( __( '%s+ installs', 'commandify' ), number_format_i18n( $plugin->active_installs ) );
 
-		$actions = [];
+		$actions = array();
 
 		if ( ! $is_installed ) {
-			$actions[] = [
+			$actions[] = array(
 				'id'                   => 'install-plugin-' . $plugin->slug,
 				'title'                => __( 'Install', 'commandify' ),
 				'type'                 => 'action',
 				'icon'                 => 'dashicons-download',
 				'has_dynamic_callback' => true,
 				'loading_message'      => __( 'Installing plugin...', 'commandify' ),
-			];
+			);
 		} else {
-			$actions[] = [
+			$actions[] = array(
 				'id'       => 'view-plugin-' . $plugin->slug,
 				'title'    => __( 'View Details', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $plugin->slug ),
 				'icon'     => 'dashicons-info',
-			];
+			);
 
 			if ( ! $is_active ) {
-				$actions[] = [
+				$actions[] = array(
 					'id'                   => 'activate-plugin-' . $plugin->slug,
 					'title'                => __( 'Activate', 'commandify' ),
 					'type'                 => 'action',
 					'icon'                 => 'dashicons-yes',
 					'has_dynamic_callback' => true,
-				];
+				);
 			} else {
-				$actions[] = [
+				$actions[] = array(
 					'id'                   => 'deactivate-plugin-' . $plugin->slug,
 					'title'                => __( 'Deactivate', 'commandify' ),
 					'type'                 => 'action',
 					'icon'                 => 'dashicons-no',
 					'has_dynamic_callback' => true,
-				];
+				);
 			}
 		}//end if
 
@@ -162,7 +162,7 @@ function search_plugins_callback( $query ) {
 			}
 		}
 
-		$results[] = [
+		$results[] = array(
 			'id'          => 'plugin-' . $plugin->slug,
 			'title'       => $plugin_name,
 			/* translators: 1: Status text, 2: Install/download count, 3: Star rating */
@@ -173,7 +173,7 @@ function search_plugins_callback( $query ) {
 			'actions'     => $actions,
 			'plugin_slug' => $plugin->slug,
 		// Store slug for post-install refresh
-		];
+		);
 	}//end foreach
 
 	// Cache the results for 5 minutes.
@@ -185,7 +185,7 @@ function search_plugins_callback( $query ) {
 function search_themes_callback( $query ) {
 	// Require at least 3 characters.
 	if ( strlen( $query ) < 3 ) {
-		return [];
+		return array();
 	}
 
 	if ( ! function_exists( 'themes_api' ) ) {
@@ -199,27 +199,27 @@ function search_themes_callback( $query ) {
 		return $cached;
 	}
 
-	$args = [
+	$args = array(
 		'search'   => sanitize_text_field( $query ),
 		'per_page' => 10,
-		'fields'   => [
+		'fields'   => array(
 			'description' => true,
 			'downloaded'  => true,
 			'rating'      => true,
-		],
-	];
+		),
+	);
 
 	$api = themes_api( 'query_themes', $args );
 
 	if ( is_wp_error( $api ) ) {
-		return [];
+		return array();
 	}
 
 	if ( empty( $api->themes ) ) {
-		return [];
+		return array();
 	}
 
-	$results = [];
+	$results = array();
 
 	foreach ( $api->themes as $theme ) {
 		// Convert to object if it's an array.
@@ -235,35 +235,35 @@ function search_themes_callback( $query ) {
 		/* translators: %s: Number of downloads */
 		$downloads_text = sprintf( __( '%s downloads', 'commandify' ), number_format_i18n( $theme->downloaded ) );
 
-		$actions = [];
+		$actions = array();
 
 		if ( ! $is_installed ) {
-			$actions[] = [
+			$actions[] = array(
 				'id'                   => 'install-theme-' . $theme->slug,
 				'title'                => __( 'Install', 'commandify' ),
 				'type'                 => 'action',
 				'icon'                 => 'dashicons-download',
 				'has_dynamic_callback' => true,
 				'loading_message'      => __( 'Installing theme...', 'commandify' ),
-			];
+			);
 		} else {
-			$actions[] = [
+			$actions[] = array(
 				'id'       => 'view-theme-' . $theme->slug,
 				'title'    => __( 'View Details', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => admin_url( 'theme-install.php?theme=' . $theme->slug ),
 				'icon'     => 'dashicons-info',
-			];
+			);
 
 			if ( ! $is_active ) {
-				$actions[] = [
+				$actions[] = array(
 					'id'                   => 'activate-theme-' . $theme->slug,
 					'title'                => __( 'Activate', 'commandify' ),
 					'type'                 => 'action',
 					'icon'                 => 'dashicons-yes',
 					'has_dynamic_callback' => true,
 					'loading_message'      => __( 'Activating theme...', 'commandify' ),
-				];
+				);
 			}
 		}//end if
 
@@ -276,7 +276,7 @@ function search_themes_callback( $query ) {
 			$icon = str_starts_with( $theme->screenshots[0], '//' ) ? 'https:' . $theme->screenshots[0] : $theme->screenshots[0];
 		}
 
-		$results[] = [
+		$results[] = array(
 			'id'          => 'theme-' . $theme->slug,
 			'title'       => $theme_name,
 			/* translators: 1: Status text, 2: Install/download count, 3: Star rating */
@@ -287,7 +287,7 @@ function search_themes_callback( $query ) {
 			'actions'     => $actions,
 			'theme_slug'  => $theme->slug,
 		// Store slug for post-install refresh
-		];
+		);
 	}//end foreach
 
 	// Cache the results for 5 minutes.

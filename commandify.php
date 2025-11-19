@@ -36,46 +36,48 @@ require_once __DIR__ . '/vendor/autoload.php';
  * Load Freemius SDK
  */
 if ( ! function_exists( 'commandify_fs' ) ) {
-    // Create a helper function for easy SDK access.
-    function commandify_fs() {
-        global $commandify_fs;
+	// Create a helper function for easy SDK access.
+	function commandify_fs() {
+		global $commandify_fs;
 
-        if ( ! isset( $commandify_fs ) ) {
-            // Activate multisite network integration.
-            if ( ! defined( 'WP_FS__PRODUCT_21828_MULTISITE' ) ) {
-                define( 'WP_FS__PRODUCT_21828_MULTISITE', true );
-            }
+		if ( ! isset( $commandify_fs ) ) {
+			// Activate multisite network integration.
+			if ( ! defined( 'WP_FS__PRODUCT_21828_MULTISITE' ) ) {
+				define( 'WP_FS__PRODUCT_21828_MULTISITE', true );
+			}
 
-            // Include Freemius SDK.
-            // SDK is auto-loaded through Composer
-            $commandify_fs = fs_dynamic_init( array(
-                'id'                  => '21828',
-                'slug'                => 'commandify',
-                'type'                => 'plugin',
-                'public_key'          => 'pk_1e1fab9ab040c4629523e25a90846',
-                'is_premium'          => false,
-                'has_addons'          => false,
-                'has_paid_plans'      => true,
-                'menu'                => array(
-                    'slug'           => 'commandify-settings',
-                    'account'        => false,
-                    'contact'        => false,
-                    'support'        => false,
-                    'parent'         => array(
-                        'slug' => 'options-general.php',
-                    ),
-                ),
-            ) );
-        }
+			// Include Freemius SDK.
+			// SDK is auto-loaded through Composer
+			$commandify_fs = fs_dynamic_init(
+				array(
+					'id'             => '21828',
+					'slug'           => 'commandify',
+					'type'           => 'plugin',
+					'public_key'     => 'pk_1e1fab9ab040c4629523e25a90846',
+					'is_premium'     => false,
+					'has_addons'     => false,
+					'has_paid_plans' => true,
+					'menu'           => array(
+						'slug'    => 'commandify-settings',
+						'account' => false,
+						'contact' => false,
+						'support' => false,
+						'parent'  => array(
+							'slug' => 'options-general.php',
+						),
+					),
+				)
+			);
+		}//end if
 
-        return $commandify_fs;
-    }
+		return $commandify_fs;
+	}
 
-    // Init Freemius.
-    commandify_fs();
-    // Signal that SDK was initiated.
-    do_action( 'commandify_fs_loaded' );
-}
+	// Init Freemius.
+	commandify_fs();
+	// Signal that SDK was initiated.
+	do_action( 'commandify_fs_loaded' );
+}//end if
 
 // Load plugin functions early.
 require_once COMMANDIFY_PATH . 'includes/functions.php';
@@ -122,7 +124,7 @@ function deactivate() {
 }
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );
 
-// if ( function_exists( 'commandify_fs' ) && commandify_fs()->is__premium_only() ) {
+if ( function_exists( 'commandify_fs' ) && commandify_fs()->is__premium_only() ) {
 	/**
 	 * Load Pro features if available
 	 *
@@ -146,4 +148,4 @@ register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );
 	}
 
 	add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );
-// }
+}// end if

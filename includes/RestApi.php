@@ -8,7 +8,7 @@ class RestApi {
 	private static $namespace = 'commandify/v1';
 
 	public static function init() {
-		add_action( 'rest_api_init', [ __CLASS__, 'register_routes' ] );
+		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 	}
 
 	public static function register_routes() {
@@ -18,47 +18,47 @@ class RestApi {
 		register_rest_route(
 			self::$namespace,
 			'/execute',
-			[
+			array(
 				'methods'             => 'POST',
-				'callback'            => [ __CLASS__, 'execute_command' ],
-				'permission_callback' => [ __CLASS__, 'verify_nonce' ],
-				'args'                => [
-					'command_id' => [
+				'callback'            => array( __CLASS__, 'execute_command' ),
+				'permission_callback' => array( __CLASS__, 'verify_nonce' ),
+				'args'                => array(
+					'command_id' => array(
 						'required'          => true,
 						'sanitize_callback' => 'sanitize_key',
-					],
-				],
-			]
+					),
+				),
+			)
 		);
 
 		// GET user preferences.
 		register_rest_route(
 			self::$namespace,
 			'/preferences',
-			[
+			array(
 				'methods'             => 'GET',
-				'callback'            => [ __CLASS__, 'get_preferences' ],
+				'callback'            => array( __CLASS__, 'get_preferences' ),
 				'permission_callback' => function () {
 					return is_user_logged_in();
 				},
-			]
+			)
 		);
 
 		// POST update preferences.
 		register_rest_route(
 			self::$namespace,
 			'/preferences',
-			[
+			array(
 				'methods'             => 'POST',
-				'callback'            => [ __CLASS__, 'update_preferences' ],
-				'permission_callback' => [ __CLASS__, 'verify_nonce' ],
-				'args'                => [
-					'preferences' => [
+				'callback'            => array( __CLASS__, 'update_preferences' ),
+				'permission_callback' => array( __CLASS__, 'verify_nonce' ),
+				'args'                => array(
+					'preferences' => array(
 						'required' => true,
 						'type'     => 'object',
-					],
-				],
-			]
+					),
+				),
+			)
 		);
 	}
 
@@ -67,7 +67,7 @@ class RestApi {
 
 	public static function execute_command( $request ) {
 		$command_id   = $request->get_param( 'command_id' );
-		$context      = $request->get_param( 'context' ) ?? [];
+		$context      = $request->get_param( 'context' ) ?? array();
 		$search_query = $request->get_param( 'search_query' ) ?? '';
 
 		// First, check if it's a registered command.
@@ -91,14 +91,15 @@ class RestApi {
 			return self::handle_legacy_dynamic_action( $command_id, $context, $request );
 		}
 
-		return new \WP_Error( 'command_not_found', 'Command not found', [ 'status' => 404 ] );
+		return new \WP_Error( 'command_not_found', 'Command not found', array( 'status' => 404 ) );
 	}
 
 	private static function execute_registered_command( $command, $request, $context, $search_query ) {
 		// Apply command filters to ensure callbacks and other enrichments are applied
 		// This is important for setting commands that auto-add callbacks
-		$command = apply_filters( 'commandify_get_commands', [ $command ] );
-		$command = $command[0] ?? $command; // Get first command from filtered array
+		$command = apply_filters( 'commandify_get_commands', array( $command ) );
+		$command = $command[0] ?? $command;
+		// Get first command from filtered array
 
 		// Check capability.
 		$capability = $command['capability'];
@@ -111,36 +112,36 @@ class RestApi {
 				}
 			}
 			if ( ! $has_cap ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission to execute this command', [ 'status' => 403 ] );
+				return new \WP_Error( 'insufficient_permissions', 'You do not have permission to execute this command', array( 'status' => 403 ) );
 			}
 		} elseif ( ! current_user_can( $capability ) ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission to execute this command', [ 'status' => 403 ] );
+				return new \WP_Error( 'insufficient_permissions', 'You do not have permission to execute this command', array( 'status' => 403 ) );
 		}
 
 		// Handle search command type.
 		if ( 'search' === $command['type'] ) {
 			if ( ! isset( $command['callback'] ) || ! is_callable( $command['callback'] ) ) {
-				return new \WP_Error( 'callback_failed', 'Search callback is not callable', [ 'status' => 500 ] );
+				return new \WP_Error( 'callback_failed', 'Search callback is not callable', array( 'status' => 500 ) );
 			}
 
 			try {
 				$results = call_user_func( $command['callback'], $search_query, $context );
 
 				return rest_ensure_response(
-					[
+					array(
 						'success' => true,
 						'results' => $results,
 						'query'   => $search_query,
-					]
+					)
 				);
 			} catch ( \Exception $e ) {
-				return new \WP_Error( 'search_failed', $e->getMessage(), [ 'status' => 500 ] );
+				return new \WP_Error( 'search_failed', $e->getMessage(), array( 'status' => 500 ) );
 			}
 		}
 
 		// Execute action callback.
 		if ( ! isset( $command['callback'] ) || ! is_callable( $command['callback'] ) ) {
-			return new \WP_Error( 'callback_failed', 'Command callback is not callable', [ 'status' => 500 ] );
+			return new \WP_Error( 'callback_failed', 'Command callback is not callable', array( 'status' => 500 ) );
 		}
 
 		do_action( 'commandify_before_execute', $command['id'], $context );
@@ -159,14 +160,14 @@ class RestApi {
 			}
 
 			return rest_ensure_response(
-				[
+				array(
 					'success' => true,
 					'message' => 'Command executed successfully',
-				]
+				)
 			);
 
 		} catch ( \Exception $e ) {
-			return new \WP_Error( 'callback_failed', $e->getMessage(), [ 'status' => 500 ] );
+			return new \WP_Error( 'callback_failed', $e->getMessage(), array( 'status' => 500 ) );
 		}//end try
 	}
 
@@ -174,7 +175,7 @@ class RestApi {
 		$nonce = $request->get_header( 'X-WP-Nonce' );
 
 		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new \WP_Error( 'invalid_nonce', 'Invalid nonce', [ 'status' => 403 ] );
+			return new \WP_Error( 'invalid_nonce', 'Invalid nonce', array( 'status' => 403 ) );
 		}
 
 		return current_user_can( 'read' );
@@ -194,7 +195,8 @@ class RestApi {
 	private static function handle_legacy_dynamic_action(
 		$command_id,
 		// phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
-		$context = [],
+		$context = array(),
+		// phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
 		$request = null
 	) {
 		// Extract post/media ID from command_id (for post/page/media actions)
@@ -225,12 +227,12 @@ class RestApi {
 			// Get the post.
 			$post = get_post( $item_id );
 			if ( ! $post || $post->post_type !== $post_type ) {
-				return new \WP_Error( 'post_not_found', 'Item not found', [ 'status' => 404 ] );
+				return new \WP_Error( 'post_not_found', 'Item not found', array( 'status' => 404 ) );
 			}
 
 			// Check permissions.
 			if ( ! current_user_can( 'delete_post', $item_id ) ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', [ 'status' => 403 ] );
+				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', array( 'status' => 403 ) );
 			}
 
 			// Get post type object for labels.
@@ -240,20 +242,20 @@ class RestApi {
 			if ( 'trash' === $post->post_status ) {
 				wp_delete_post( $item_id, true );
 				return rest_ensure_response(
-					[
+					array(
 						'success' => true,
 						/* translators: %s: Post type label */
 						'message' => sprintf( __( '%s deleted permanently', 'commandify' ), ucfirst( $label ) ),
-					]
+					)
 				);
 			} else {
 				wp_trash_post( $item_id );
 				return rest_ensure_response(
-					[
+					array(
 						'success' => true,
 						/* translators: %s: Post type label */
 						'message' => sprintf( __( '%s moved to trash', 'commandify' ), ucfirst( $label ) ),
-					]
+					)
 				);
 			}
 		}//end if
@@ -261,26 +263,26 @@ class RestApi {
 		// Handle delete media.
 		if ( strpos( $command_id, 'delete-media-' ) === 0 ) {
 			if ( ! current_user_can( 'delete_post', $item_id ) ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', [ 'status' => 403 ] );
+				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', array( 'status' => 403 ) );
 			}
 
 			wp_delete_attachment( $item_id, true );
 			return rest_ensure_response(
-				[
+				array(
 					'success' => true,
 					'message' => __( 'Media deleted permanently', 'commandify' ),
-				]
+				)
 			);
 		}
 
 		// Handle plugin installation.
 		if ( strpos( $command_id, 'install-plugin-' ) === 0 ) {
 			if ( ! current_user_can( 'install_plugins' ) ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', [ 'status' => 403 ] );
+				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', array( 'status' => 403 ) );
 			}
 
 			if ( ! $slug ) {
-				return new \WP_Error( 'invalid_slug', 'Invalid plugin slug', [ 'status' => 400 ] );
+				return new \WP_Error( 'invalid_slug', 'Invalid plugin slug', array( 'status' => 400 ) );
 			}
 
 			return self::install_plugin( $slug );
@@ -289,11 +291,11 @@ class RestApi {
 		// Handle plugin activation.
 		if ( strpos( $command_id, 'activate-plugin-' ) === 0 ) {
 			if ( ! current_user_can( 'activate_plugins' ) ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', [ 'status' => 403 ] );
+				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', array( 'status' => 403 ) );
 			}
 
 			if ( ! $slug ) {
-				return new \WP_Error( 'invalid_slug', 'Invalid plugin slug', [ 'status' => 400 ] );
+				return new \WP_Error( 'invalid_slug', 'Invalid plugin slug', array( 'status' => 400 ) );
 			}
 
 			return self::activate_plugin( $slug );
@@ -302,11 +304,11 @@ class RestApi {
 		// Handle plugin deactivation.
 		if ( strpos( $command_id, 'deactivate-plugin-' ) === 0 ) {
 			if ( ! current_user_can( 'activate_plugins' ) ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', [ 'status' => 403 ] );
+				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', array( 'status' => 403 ) );
 			}
 
 			if ( ! $slug ) {
-				return new \WP_Error( 'invalid_slug', 'Invalid plugin slug', [ 'status' => 400 ] );
+				return new \WP_Error( 'invalid_slug', 'Invalid plugin slug', array( 'status' => 400 ) );
 			}
 
 			return self::deactivate_plugin( $slug );
@@ -315,11 +317,11 @@ class RestApi {
 		// Handle theme installation.
 		if ( strpos( $command_id, 'install-theme-' ) === 0 ) {
 			if ( ! current_user_can( 'install_themes' ) ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', [ 'status' => 403 ] );
+				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', array( 'status' => 403 ) );
 			}
 
 			if ( ! $slug ) {
-				return new \WP_Error( 'invalid_slug', 'Invalid theme slug', [ 'status' => 400 ] );
+				return new \WP_Error( 'invalid_slug', 'Invalid theme slug', array( 'status' => 400 ) );
 			}
 
 			return self::install_theme( $slug );
@@ -328,17 +330,17 @@ class RestApi {
 		// Handle theme activation.
 		if ( strpos( $command_id, 'activate-theme-' ) === 0 ) {
 			if ( ! current_user_can( 'switch_themes' ) ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', [ 'status' => 403 ] );
+				return new \WP_Error( 'insufficient_permissions', 'You do not have permission', array( 'status' => 403 ) );
 			}
 
 			if ( ! $slug ) {
-				return new \WP_Error( 'invalid_slug', 'Invalid theme slug', [ 'status' => 400 ] );
+				return new \WP_Error( 'invalid_slug', 'Invalid theme slug', array( 'status' => 400 ) );
 			}
 
 			return self::activate_theme( $slug );
 		}
 
-		return new \WP_Error( 'unknown_action', 'Unknown action', [ 'status' => 400 ] );
+		return new \WP_Error( 'unknown_action', 'Unknown action', array( 'status' => 400 ) );
 	}
 
 	private static function install_plugin( $slug ) {
@@ -354,38 +356,38 @@ class RestApi {
 
 		$api = plugins_api(
 			'plugin_information',
-			[
+			array(
 				'slug'   => $slug,
-				'fields' => [
+				'fields' => array(
 					'sections' => false,
 					'tags'     => false,
 					'reviews'  => false,
-				],
-			]
+				),
+			)
 		);
 
 		if ( is_wp_error( $api ) ) {
-			return new \WP_Error( 'plugin_not_found', 'Plugin not found on WordPress.org', [ 'status' => 404 ] );
+			return new \WP_Error( 'plugin_not_found', 'Plugin not found on WordPress.org', array( 'status' => 404 ) );
 		}
 
 		if ( empty( $api->download_link ) ) {
-			return new \WP_Error( 'no_download_link', 'No download link available', [ 'status' => 500 ] );
+			return new \WP_Error( 'no_download_link', 'No download link available', array( 'status' => 500 ) );
 		}
 
 		$upgrader = new \Plugin_Upgrader( new \WP_Ajax_Upgrader_Skin() );
 		$result   = $upgrader->install( $api->download_link );
 
 		if ( is_wp_error( $result ) ) {
-			return new \WP_Error( 'install_failed', $result->get_error_message(), [ 'status' => 500 ] );
+			return new \WP_Error( 'install_failed', $result->get_error_message(), array( 'status' => 500 ) );
 		}
 
 		if ( false === $result ) {
-			return new \WP_Error( 'install_failed', 'Installation failed', [ 'status' => 500 ] );
+			return new \WP_Error( 'install_failed', 'Installation failed', array( 'status' => 500 ) );
 		}
 
 		// Return updated actions for the installed plugin.
-		$actions = [
-			[
+		$actions = array(
+			array(
 				'id'                   => 'activate-plugin-' . $slug,
 				'title'                => __( 'Activate', 'commandify' ),
 				'type'                 => 'action',
@@ -393,24 +395,24 @@ class RestApi {
 				'has_dynamic_callback' => true,
 				/* translators: %s: Plugin name */
 				'loading_message'      => sprintf( __( 'Activating %s...', 'commandify' ), $api->name ),
-			],
-			[
+			),
+			array(
 				'id'       => 'view-plugin-details',
 				'title'    => __( 'View in Plugins', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => admin_url( 'plugins.php' ),
 				'icon'     => 'dashicons-admin-plugins',
-			],
-		];
+			),
+		);
 
 		return rest_ensure_response(
-			[
+			array(
 				'success'         => true,
 				/* translators: %s: Plugin name */
 				'message'         => sprintf( __( 'Plugin "%s" installed successfully!', 'commandify' ), $api->name ),
 				'updated_actions' => $actions,
 				'plugin_slug'     => $slug,
-			]
+			)
 		);
 	}
 
@@ -420,20 +422,20 @@ class RestApi {
 		$plugin_file = self::get_plugin_file_by_slug( $slug );
 
 		if ( ! $plugin_file ) {
-			return new \WP_Error( 'plugin_not_found', 'Plugin not installed', [ 'status' => 404 ] );
+			return new \WP_Error( 'plugin_not_found', 'Plugin not installed', array( 'status' => 404 ) );
 		}
 
 		$result = activate_plugin( $plugin_file );
 
 		if ( is_wp_error( $result ) ) {
-			return new \WP_Error( 'activation_failed', $result->get_error_message(), [ 'status' => 500 ] );
+			return new \WP_Error( 'activation_failed', $result->get_error_message(), array( 'status' => 500 ) );
 		}
 
 		return rest_ensure_response(
-			[
+			array(
 				'success' => true,
 				'message' => __( 'Plugin activated successfully!', 'commandify' ),
-			]
+			)
 		);
 	}
 
@@ -443,16 +445,16 @@ class RestApi {
 		$plugin_file = self::get_plugin_file_by_slug( $slug );
 
 		if ( ! $plugin_file ) {
-			return new \WP_Error( 'plugin_not_found', 'Plugin not installed', [ 'status' => 404 ] );
+			return new \WP_Error( 'plugin_not_found', 'Plugin not installed', array( 'status' => 404 ) );
 		}
 
 		deactivate_plugins( $plugin_file );
 
 		return rest_ensure_response(
-			[
+			array(
 				'success' => true,
 				'message' => __( 'Plugin deactivated successfully!', 'commandify' ),
-			]
+			)
 		);
 	}
 
@@ -469,38 +471,38 @@ class RestApi {
 
 		$api = themes_api(
 			'theme_information',
-			[
+			array(
 				'slug'   => $slug,
-				'fields' => [
+				'fields' => array(
 					'sections' => false,
 					'tags'     => false,
 					'reviews'  => false,
-				],
-			]
+				),
+			)
 		);
 
 		if ( is_wp_error( $api ) ) {
-			return new \WP_Error( 'theme_not_found', 'Theme not found on WordPress.org', [ 'status' => 404 ] );
+			return new \WP_Error( 'theme_not_found', 'Theme not found on WordPress.org', array( 'status' => 404 ) );
 		}
 
 		if ( empty( $api->download_link ) ) {
-			return new \WP_Error( 'no_download_link', 'No download link available', [ 'status' => 500 ] );
+			return new \WP_Error( 'no_download_link', 'No download link available', array( 'status' => 500 ) );
 		}
 
 		$upgrader = new \Theme_Upgrader( new \WP_Ajax_Upgrader_Skin() );
 		$result   = $upgrader->install( $api->download_link );
 
 		if ( is_wp_error( $result ) ) {
-			return new \WP_Error( 'install_failed', $result->get_error_message(), [ 'status' => 500 ] );
+			return new \WP_Error( 'install_failed', $result->get_error_message(), array( 'status' => 500 ) );
 		}
 
 		if ( false === $result ) {
-			return new \WP_Error( 'install_failed', 'Installation failed', [ 'status' => 500 ] );
+			return new \WP_Error( 'install_failed', 'Installation failed', array( 'status' => 500 ) );
 		}
 
 		// Return updated actions for the installed theme.
-		$actions = [
-			[
+		$actions = array(
+			array(
 				'id'                   => 'activate-theme-' . $slug,
 				'title'                => __( 'Activate', 'commandify' ),
 				'type'                 => 'action',
@@ -508,31 +510,31 @@ class RestApi {
 				'has_dynamic_callback' => true,
 				/* translators: %s: Theme name */
 				'loading_message'      => sprintf( __( 'Activating %s...', 'commandify' ), $api->name ),
-			],
-			[
+			),
+			array(
 				'id'       => 'customize-theme',
 				'title'    => __( 'Customize', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => admin_url( 'customize.php?theme=' . $slug ),
 				'icon'     => 'dashicons-admin-customizer',
-			],
-			[
+			),
+			array(
 				'id'       => 'view-themes',
 				'title'    => __( 'View in Themes', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => admin_url( 'themes.php' ),
 				'icon'     => 'dashicons-admin-appearance',
-			],
-		];
+			),
+		);
 
 		return rest_ensure_response(
-			[
+			array(
 				'success'         => true,
 				/* translators: %s: Theme name */
 				'message'         => sprintf( __( 'Theme "%s" installed successfully!', 'commandify' ), $api->name ),
 				'updated_actions' => $actions,
 				'theme_slug'      => $slug,
-			]
+			)
 		);
 	}
 
@@ -540,7 +542,7 @@ class RestApi {
 		$theme = wp_get_theme( $slug );
 
 		if ( ! $theme->exists() ) {
-			return new \WP_Error( 'theme_not_found', 'Theme not installed', [ 'status' => 404 ] );
+			return new \WP_Error( 'theme_not_found', 'Theme not installed', array( 'status' => 404 ) );
 		}
 
 		// Check if it's a child theme or parent theme.
@@ -548,11 +550,11 @@ class RestApi {
 		switch_theme( $stylesheet );
 
 		return rest_ensure_response(
-			[
+			array(
 				'success' => true,
 				/* translators: %s: Theme name */
 				'message' => sprintf( __( 'Theme "%s" activated successfully!', 'commandify' ), $theme->get( 'Name' ) ),
-			]
+			)
 		);
 	}
 
@@ -586,10 +588,10 @@ class RestApi {
 		$preferences = Settings::get_effective_preferences();
 
 		return rest_ensure_response(
-			[
+			array(
 				'success' => true,
 				'data'    => $preferences,
-			]
+			)
 		);
 	}
 
@@ -597,21 +599,21 @@ class RestApi {
 		$preferences = $request->get_param( 'preferences' );
 
 		if ( ! is_array( $preferences ) ) {
-			return new \WP_Error( 'invalid_preferences', 'Preferences must be an object', [ 'status' => 400 ] );
+			return new \WP_Error( 'invalid_preferences', 'Preferences must be an object', array( 'status' => 400 ) );
 		}
 
 		$result = Settings::update_user_preferences( $preferences );
 
 		if ( $result ) {
 			return rest_ensure_response(
-				[
+				array(
 					'success' => true,
 					'message' => __( 'Preferences updated successfully', 'commandify' ),
 					'data'    => Settings::get_effective_preferences(),
-				]
+				)
 			);
 		}
 
-		return new \WP_Error( 'update_failed', 'Failed to update preferences', [ 'status' => 500 ] );
+		return new \WP_Error( 'update_failed', 'Failed to update preferences', array( 'status' => 500 ) );
 	}
 }
