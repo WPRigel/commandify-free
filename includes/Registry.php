@@ -162,13 +162,15 @@ class Registry {
 	 * @return string The plugin or theme slug, or 'commandify'.
 	 */
 	private function detect_source() {
-		// Try to detect core plugin/theme via constants.
-		if ( defined( 'WP_PLUGIN_DIR' ) ) {
+		// Try to detect core plugin/theme via plugin directory path.
+		$plugins_dir = commandify_get_plugins_dir();
+
+		if ( $plugins_dir ) {
 			// Check if the file exists in the plugins directory.
 			$current_file = isset( $_SERVER['SCRIPT_FILENAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ) ) : '';
 
-			if ( $current_file && false !== strpos( $current_file, WP_PLUGIN_DIR ) ) {
-				$plugin_file = str_replace( WP_PLUGIN_DIR . '/', '', $current_file );
+			if ( $current_file && false !== strpos( $current_file, $plugins_dir ) ) {
+				$plugin_file = str_replace( $plugins_dir . '/', '', $current_file );
 				$plugin_slug = explode( '/', $plugin_file )[0];
 				return $plugin_slug;
 			}

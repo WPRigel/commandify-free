@@ -236,8 +236,10 @@ function empty_trash_callback( $request = array() ) {
 	}
 
 	// Extend execution time for large operations
+	// Note: This is scoped only to this specific callback function, not a global setting
 	if ( function_exists( 'set_time_limit' ) ) {
 		set_time_limit( 300 );
+		// 5 minutes
 	}
 
 	// Get total count first

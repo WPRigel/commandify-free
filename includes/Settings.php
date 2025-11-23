@@ -57,7 +57,7 @@ class Settings {
 			'commandify_general_section',
 			array(
 				'label_for'   => 'enable_palette',
-				'description' => __( 'Enable or disable the command palette for all users', 'commandify' ),
+				'description' => __( 'Enable the command palette for all users', 'commandify' ),
 				'default'     => true,
 			)
 		);
@@ -71,7 +71,7 @@ class Settings {
 			array(
 				'label_for'   => 'keyboard_shortcut',
 				'description' => __( 'Default keyboard shortcut to open the command palette', 'commandify' ),
-				'default'     => 'mod+k',
+				'default'     => 'cmd+k',
 			)
 		);
 
@@ -160,20 +160,90 @@ class Settings {
 	public function render_shortcut_field( $args ) {
 		$settings = $this->get_settings();
 		$value    = isset( $settings[ $args['label_for'] ] ) ? $settings[ $args['label_for'] ] : $args['default'];
+
+		// Common presets - values are the same, labels will change based on OS
+		$presets = array(
+			'mod+k'       => array(
+				'mac'     => __( '⌘ + K', 'commandify' ),
+				'windows' => __( 'Ctrl+K', 'commandify' ),
+			),
+			'mod+p'       => array(
+				'mac'     => __( '⌘ + P', 'commandify' ),
+				'windows' => __( 'Ctrl+P', 'commandify' ),
+			),
+			'mod+e'       => array(
+				'mac'     => __( '⌘ + E', 'commandify' ),
+				'windows' => __( 'Ctrl+E', 'commandify' ),
+			),
+			'mod+shift+k' => array(
+				'mac'     => __( '⌘ + ⇧ + K', 'commandify' ),
+				'windows' => __( 'Ctrl+Shift+K', 'commandify' ),
+			),
+			'alt+space'   => array(
+				'mac'     => __( '⌥Space', 'commandify' ),
+				'windows' => __( 'Alt+Space', 'commandify' ),
+			),
+			'mod+shift+p' => array(
+				'mac'     => __( '⌘ + ⇧ + P', 'commandify' ),
+				'windows' => __( 'Ctrl+Shift+P', 'commandify' ),
+			),
+			'mod+shift+e' => array(
+				'mac'     => __( '⌘ + ⇧ + E', 'commandify' ),
+				'windows' => __( 'Ctrl+Shift+E', 'commandify' ),
+			),
+			'mod+alt+k' => array(
+				'mac'     => __( '⌘ + ⌥ + K', 'commandify' ),
+				'windows' => __( 'Ctrl+Alt+K', 'commandify' ),
+			),
+			'mod+alt+p' => array(
+				'mac'     => __( '⌘ + ⌥ + P', 'commandify' ),
+				'windows' => __( 'Ctrl+Alt+P', 'commandify' ),
+			),
+		);
 		?>
-		<input
-			type="text"
-			id="<?php echo esc_attr( $args['label_for'] ); ?>"
-			name="<?php echo esc_attr( self::OPTION_KEY ); ?>[<?php echo esc_attr( $args['label_for'] ); ?>]"
-			value="<?php echo esc_attr( $value ); ?>"
-			class="regular-text"
-			placeholder="mod+k"
-		/>
-		<p class="description">
-			<?php echo esc_html( $args['description'] ); ?><br>
-			<?php esc_html_e( 'Use "mod" for Cmd/Ctrl, "shift", "alt", or specific keys like "k", "p", etc.', 'commandify' ); ?>
-		</p>
+		<div class="commandify-shortcut-field">
+			<!-- Hidden input for form submission (stores mod format) -->
+			<input
+				type="hidden"
+				id="<?php echo esc_attr( $args['label_for'] ); ?>"
+				name="<?php echo esc_attr( self::OPTION_KEY ); ?>[<?php echo esc_attr( $args['label_for'] ); ?>]"
+				value="<?php echo esc_attr( $value ); ?>"
+				class="commandify-shortcut-hidden"
+			/>
+			<!-- Visible input for display (shows cmd/Ctrl based on OS) -->
+			<input
+				type="text"
+				class="regular-text commandify-shortcut-input"
+				data-target="<?php echo esc_attr( $args['label_for'] ); ?>"
+				value=""
+			/>
+
+			<!-- Quick presets -->
+			<div class="commandify-shortcut-presets" style="margin-top: 8px;">
+				<?php foreach ( $presets as $preset_value => $preset_labels ) : ?>
+					<button
+						type="button"
+						class="button button-small commandify-preset-btn <?php echo $value === $preset_value ? 'button-primary' : ''; ?>"
+						data-shortcut="<?php echo esc_attr( $preset_value ); ?>"
+						data-target="<?php echo esc_attr( $args['label_for'] ); ?>"
+						data-label-mac="<?php echo esc_attr( $preset_labels['mac'] ); ?>"
+						data-label-windows="<?php echo esc_attr( $preset_labels['windows'] ); ?>"
+						style="margin-right: 5px; margin-bottom: 5px;"
+					>
+						<!-- Label will be set by JavaScript based on OS -->
+					</button>
+				<?php endforeach; ?>
+			</div>
+
+			<p class="description" style="margin-top: 8px;">
+				<?php echo esc_html( $args['description'] ); ?><br>
+				<?php esc_html_e( 'Click the field and press your keys, or use the preset buttons above.', 'commandify' ); ?>
+			</p>
+		</div>
+
 		<?php
+		// Enqueue the JavaScript for key capture
+		$this->enqueue_shortcut_capture_script();
 	}
 
 	public function render_number_field( $args ) {
@@ -190,6 +260,133 @@ class Settings {
 			class="small-text"
 		/>
 		<p class="description"><?php echo esc_html( $args['description'] ); ?></p>
+		<?php
+	}
+
+	/**
+	 * Enqueue JavaScript for key capture functionality
+	 */
+	private function enqueue_shortcut_capture_script() {
+		static $enqueued = false;
+
+		if ( $enqueued ) {
+			return;
+		}
+
+		$enqueued = true;
+		?>
+		<script type="text/javascript">
+		(function($) {
+			'use strict';
+
+			$(document).ready(function() {
+				// Detect OS
+				const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+
+				// Convert mod to cmd/Ctrl for display
+				function modToDisplay(value) {
+					if (!value) return value;
+					return value.replace(/\bmod\b/g, isMac ? 'cmd' : 'ctrl');
+				}
+
+				// Convert cmd/Ctrl back to mod for storage
+				function displayToMod(value) {
+					if (!value) return value;
+					// Convert both 'cmd' and 'ctrl' (case insensitive) to 'mod'
+					return value.replace(/\b(cmd|ctrl)\b/gi, 'mod');
+				}
+
+				// Update preset button labels based on OS
+				$('.commandify-preset-btn').each(function() {
+					const label = isMac
+						? $(this).data('label-mac')
+						: $(this).data('label-windows');
+					$(this).text(label);
+				});
+
+				// Convert stored values (mod) to display values (cmd/Ctrl) on page load
+				$('.commandify-shortcut-input').each(function() {
+					const target = $(this).data('target');
+					const hiddenInput = $('#' + target);
+					const storedValue = hiddenInput.val() || '';
+					const displayValue = modToDisplay(storedValue);
+					$(this).val(displayValue);
+
+					// Set placeholder to the saved value (or default if empty)
+					const placeholderValue = displayValue || (isMac ? 'cmd+k' : 'Ctrl+k');
+					$(this).attr('placeholder', placeholderValue);
+				});
+
+				// Update hidden input when visible input changes (manual typing)
+				$('.commandify-shortcut-input').on('blur', function() {
+					// Convert display value back to mod for storage
+					const displayValue = $(this).val();
+					const storedValue = displayToMod(displayValue);
+					const target = $(this).data('target');
+
+					// Update hidden input with mod format for form submission
+					$('#' + target).val(storedValue);
+				});
+
+				// Update preset buttons based on current value
+				function updatePresetButtons(target, value) {
+					$('.commandify-preset-btn[data-target="' + target + '"]')
+						.removeClass('button-primary')
+						.filter('[data-shortcut="' + value + '"]')
+						.addClass('button-primary');
+				}
+
+				// Initialize preset buttons based on current value
+				$('.commandify-shortcut-input').each(function() {
+					const target = $(this).data('target');
+					const hiddenInput = $('#' + target);
+					const storedValue = hiddenInput.val() || '';
+
+					if (storedValue) {
+						updatePresetButtons(target, storedValue);
+					}
+				});
+
+				// Preset buttons
+				$('.commandify-preset-btn').on('click', function(e) {
+					e.preventDefault();
+					const shortcut = $(this).data('shortcut'); // This is in mod format
+					const target = $(this).data('target');
+
+					// Store as mod
+					$('#' + target).val(shortcut);
+
+					// Display as cmd/Ctrl
+					const displayValue = modToDisplay(shortcut);
+					$('.commandify-shortcut-input[data-target="' + target + '"]').val(displayValue);
+
+					updatePresetButtons(target, shortcut);
+				});
+
+				// Update preset buttons when manually typing
+				$('.commandify-shortcut-input').on('input', function() {
+					const displayValue = $(this).val();
+					const storedValue = displayToMod(displayValue);
+					const target = $(this).data('target');
+
+					// Update hidden input with mod format for form submission
+					$('#' + target).val(storedValue);
+
+					updatePresetButtons(target, storedValue);
+				});
+
+				// Ensure hidden input is updated before form submission
+				$('form').on('submit', function() {
+					$('.commandify-shortcut-input').each(function() {
+						const displayValue = $(this).val();
+						const storedValue = displayToMod(displayValue);
+						const target = $(this).data('target');
+						$('#' + target).val(storedValue);
+					});
+				});
+			});
+		})(jQuery);
+		</script>
 		<?php
 	}
 

@@ -302,7 +302,8 @@ function is_plugin_installed( $slug ) {
 	}
 
 	$plugin_file = get_plugin_file( $slug );
-	return $plugin_file && file_exists( WP_PLUGIN_DIR . '/' . $plugin_file );
+	$plugins_dir = commandify_get_plugins_dir();
+	return $plugin_file && $plugins_dir && file_exists( $plugins_dir . '/' . $plugin_file );
 }
 
 function get_plugin_file( $slug ) {
@@ -319,12 +320,13 @@ function get_plugin_file( $slug ) {
 	}
 
 	// Check if slug.php exists directly
-	if ( file_exists( WP_PLUGIN_DIR . '/' . $slug . '.php' ) ) {
+	$plugins_dir = commandify_get_plugins_dir();
+	if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '.php' ) ) {
 		return $slug . '.php';
 	}
 
 	// Check if slug/slug.php exists
-	if ( file_exists( WP_PLUGIN_DIR . '/' . $slug . '/' . $slug . '.php' ) ) {
+	if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '/' . $slug . '.php' ) ) {
 		return $slug . '/' . $slug . '.php';
 	}
 

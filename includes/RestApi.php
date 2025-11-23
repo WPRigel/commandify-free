@@ -587,12 +587,13 @@ class RestApi {
 		}
 
 		// Check if slug.php exists directly
-		if ( file_exists( WP_PLUGIN_DIR . '/' . $slug . '.php' ) ) {
+		$plugins_dir = commandify_get_plugins_dir();
+		if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '.php' ) ) {
 			return $slug . '.php';
 		}
 
 		// Check if slug/slug.php exists
-		if ( file_exists( WP_PLUGIN_DIR . '/' . $slug . '/' . $slug . '.php' ) ) {
+		if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '/' . $slug . '.php' ) ) {
 			return $slug . '/' . $slug . '.php';
 		}
 

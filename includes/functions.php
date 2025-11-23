@@ -22,7 +22,18 @@ function commandify() {
  * Check if commandify is enabled for current user
  */
 function commandify_is_enabled() {
-	return is_admin() && current_user_can( 'read' );
+	// Check if user is in admin and has read capability
+	if ( ! is_admin() || ! current_user_can( 'read' ) ) {
+		return false;
+	}
+
+	// Check if command palette is enabled in settings
+	$settings = Settings::get_instance()->get_settings();
+	if ( ! isset( $settings['enable_palette'] ) || ! $settings['enable_palette'] ) {
+		return false;
+	}
+
+	return true;
 }
 
 /**
@@ -51,4 +62,22 @@ function commandify_has_pro_feature( $feature ) {
 	);
 
 	return in_array( $feature, $available_features, true );
+}
+
+/**
+ * Get the plugins directory path
+ * Uses plugin_dir_path() instead of hardcoded WP_PLUGIN_DIR constant
+ *
+ * @return string Plugins directory path
+ */
+function commandify_get_plugins_dir() {
+	static $plugins_dir = null;
+
+	if ( null === $plugins_dir ) {
+		// Get plugins directory by going up one level from plugin directory
+		$plugin_dir  = plugin_dir_path( COMMANDIFY_FILE );
+		$plugins_dir = dirname( $plugin_dir );
+	}
+
+	return $plugins_dir;
 }

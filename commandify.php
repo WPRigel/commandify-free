@@ -50,19 +50,21 @@ if ( ! function_exists( 'commandify_fs' ) ) {
 			// SDK is auto-loaded through Composer
 			$commandify_fs = fs_dynamic_init(
 				array(
-					'id'             => '21828',
-					'slug'           => 'commandify',
-					'type'           => 'plugin',
-					'public_key'     => 'pk_1e1fab9ab040c4629523e25a90846',
-					'is_premium'     => false,
-					'has_addons'     => false,
-					'has_paid_plans' => true,
-					'menu'           => array(
-						'slug'    => 'commandify-settings',
-						'account' => false,
+					'id'               => '21828',
+					'slug'             => 'commandify',
+					'type'             => 'plugin',
+					'public_key'       => 'pk_1e1fab9ab040c4629523e25a90846',
+					'is_premium'       => false,
+					'has_addons'       => false,
+					'has_paid_plans'   => true,
+					'is_org_compliant' => true,
+					// Enable WordPress.org compatibility mode
+					'menu' => array(
+						'slug' => 'commandify-settings',
+						'account' => true,
 						'contact' => false,
 						'support' => false,
-						'parent'  => array(
+						'parent' => array(
 							'slug' => 'options-general.php',
 						),
 					),
@@ -124,28 +126,27 @@ function deactivate() {
 }
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );
 
-if ( function_exists( 'commandify_fs' ) && commandify_fs()->is__premium_only() ) {
-	/**
-	 * Load Pro features if available
-	 *
-	 * Pro features are loaded after free version is initialized
-	 * Free version will work normally if pro folder doesn't exist
-	 * Pro features only load if user has a valid license
-	 */
-	function load_pro_features() {
-		$pro_bootstrap = COMMANDIFY_PATH . 'pro/bootstrap.php';
+/**
+ * Load Pro features if available
+ *
+ * Pro features are loaded after free version is initialized
+ * Free version will work normally if pro folder doesn't exist
+ * Pro features only load if user has a valid license
+ */
+function load_pro_features() {
+	$pro_bootstrap = COMMANDIFY_PATH . 'pro/bootstrap.php';
 
-		// Check if pro folder exists.
-		if ( ! file_exists( $pro_bootstrap ) ) {
-			return;
-		}
-
-		// Load pro bootstrap.
-		require_once $pro_bootstrap;
-
-		// Initialize pro features.
-		\WpRigel\Commandify\Pro\Bootstrap::init();
+	// Check if pro folder exists.
+	if ( ! file_exists( $pro_bootstrap ) ) {
+		return;
 	}
 
-	add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );
-}//end if
+	// Load pro bootstrap.
+	require_once $pro_bootstrap;
+
+	// Initialize pro features.
+	// The Bootstrap class will check license validity internally
+	\WpRigel\Commandify\Pro\Bootstrap::init();
+}
+
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_features', 100 );
