@@ -58,13 +58,12 @@ if ( ! function_exists( 'commandify_fs' ) ) {
 					'has_addons'       => false,
 					'has_paid_plans'   => true,
 					'is_org_compliant' => true,
-					// Enable WordPress.org compatibility mode
-					'menu' => array(
-						'slug' => 'commandify-settings',
+					'menu'             => array(
+						'slug'    => 'commandify-settings',
 						'account' => true,
 						'contact' => false,
 						'support' => false,
-						'parent' => array(
+						'parent'  => array(
 							'slug' => 'options-general.php',
 						),
 					),

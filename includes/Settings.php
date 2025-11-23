@@ -191,11 +191,11 @@ class Settings {
 				'mac'     => __( '⌘ + ⇧ + E', 'commandify' ),
 				'windows' => __( 'Ctrl+Shift+E', 'commandify' ),
 			),
-			'mod+alt+k' => array(
+			'mod+alt+k'   => array(
 				'mac'     => __( '⌘ + ⌥ + K', 'commandify' ),
 				'windows' => __( 'Ctrl+Alt+K', 'commandify' ),
 			),
-			'mod+alt+p' => array(
+			'mod+alt+p'   => array(
 				'mac'     => __( '⌘ + ⌥ + P', 'commandify' ),
 				'windows' => __( 'Ctrl+Alt+P', 'commandify' ),
 			),
