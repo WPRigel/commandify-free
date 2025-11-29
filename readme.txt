@@ -1,6 +1,6 @@
-=== Commandify ===
+=== Commandify – Command Palette, Content Search, Themes Control, Product Edits, Context Actions ===
 Contributors: wprigel
-Tags: command, search, keyboard shortcuts, productivity, navigation
+Tags: admin search, navigation tools, woocommerce action, command-palette, productivity tools
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
@@ -8,109 +8,188 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-A command palette for WordPress that helps you navigate the admin, search for content, and run common tasks using a simple keyboard shortcut.
+Commandify, a smart command palette for WordPress & WooCommerce. Instantly navigate, search, and manage admin tasks with fast keyboard commands.
 
 == Description ==
 
-Commandify adds a command palette to the WordPress admin area, letting you open screens, search for content, and perform routine actions using your keyboard. Press `Cmd+K` (Mac) or `Ctrl+K` (Windows/Linux) to open the palette and type what you want to do.
+Commandify is a modern **command palette for WordPress**, designed to help you work faster, stay focused, and control your entire site with a single keyboard shortcut. **Cmd/Ctrl + K**!
 
-The interface is designed to feel familiar to users who have worked with command palettes in tools such as code editors or operating system search. New users can access the built-in commands without any configuration, and the plugin works immediately after activation.
+Whether you manage a blog, a learning community or membership platform, an agency portfolio, or a WooCommerce store, Commandify gives you instant access to navigation, content search, settings, maintenance tools, and powerful admin actions from any screen inside WordPress.
 
-### Who is Commandify for?
-- Site administrators who frequently switch between different areas of the dashboard
-- Editors and content creators managing posts, pages, or media items
-- Developers and technical users who prefer keyboard-driven workflows
-- Agencies managing multiple sites where quick access reduces repetitive navigation
+Built for creators, developers, store owners, and productivity lovers, Commandify replaces slow menu-clicking with a clean command palette or keyboard-first workflow powered by **Cmd/Ctrl + K**.
 
-### What you can do with Commandify
+[Features](https://wprigel.com/commandify/) | [Documentation](https://wprigel.com/docs/commandify/) | [Pricing](https://wprigel.com/commandify/#commandify-pricing-section)
 
-#### Navigate Admin Screens
-- Open any core admin page: Dashboard, Posts, Pages, Media, Comments, Appearance, Plugins, Users, Tools, Settings
-- Access submenu items directly (for example, “Plugins → Add New”)
-- Navigate to custom post type screens automatically detected by WordPress
+### Commandify Free Features at a Glance
 
-#### Search for Content
-- Search posts, pages, media items, and users
-- Search custom post types registered by themes or plugins
-- Use keyboard navigation to open, edit, view, or trash items when applicable
+A clean, fast, and lightweight command palette available to all WordPress users.
 
-#### Plugin Management
-- Search the WordPress.org plugin directory
-- Install plugins from search results
-- Activate or deactivate installed plugins
-- View additional plugin information before installation
+- **Global Command Palette** (Cmd/Ctrl + K)
+- **Instant Admin Navigation** across settings, tools, and CPTs
+- **Universal Content Search** for posts, pages, media, and users
+- **Plugin & Theme Control** (install/activate/deactivate)
+- **Keyboard-First Workflow** optimized for speed and focus
+- **Fuzzy Search** for fast results, even on large sites
+- **Lightweight & Performance-friendly**, works with all major themes and plugins
+- **Smart and user-friendly** interface
 
-#### Theme Management
-- Search the WordPress.org theme directory
-- Install themes from within the command palette
-- Switch between installed themes
-- View theme information and details
+### Commandify Pro Features at a Glance
 
-#### Quick Actions
-- Check for WordPress, plugin, and theme updates
-- Empty the trash (posts, pages, and custom post types)
-- Clear caches where supported by the active environment
-- Flushing rewrites rules easily.
+Advanced features designed for power users, agencies, and WooCommerce stores.
 
-#### User Preferences
-- Change the keyboard shortcut used to open the palette
-- Adjust the number of results shown
-- Modify the input delay for search filtering
-- Hide specific commands you prefer not to use
+- **Smart Default View** (Favorites, Recent, Most Used)
+- **Context-Aware Commands** based on your current screen
+- **WooCommerce Order Actions** (status, notes, coupons, totals, emails)
+- **Product & Variation Editing** (stock, SKU, pricing, delete, view)
+- **Dynamic Pattern Recognition** (#postID, @userID, emails)
+- **Quick Maintenance Tools** (clear transients, delete spam, regenerate thumbnails)
+- **Advanced Settings Forms** (site title, timezone, discussion, more)
+- **Toggle Commands** including maintenance mode
+- **Customer Lookup** with order insights
+- **Beacon-powered Smooth UX** for consistent palette state
 
-### User Experience
-The palette supports full keyboard navigation. Clear messages appear when actions complete, and visual indicators show when WordPress is processing a request. The interface follows core WordPress design patterns and supports both LTR and RTL languages.
+### Why Use Commandify?
+
+The WordPress admin is powerful, but as your website grows (more plugins, more settings, more custom post types, more business operations) the dashboard becomes slower and harder to navigate. Every task requires clicking, scrolling, loading new screens, and dealing with constant context switching.
+
+**Commandify** brings a modern, keyboard-first workflow to WordPress with a **Spotlight-style command palette** that helps you navigate, search, and perform admin actions instantly using **Cmd/Ctrl + K**.
+
+Where most admin search tools stop at navigation, Commandify focuses on **actions**, workflow automation, contextual intelligence, and WooCommerce-first capabilities. These make Commandify valuable for creators, developers, agencies, and online stores managing complex, high-volume sites.
+
+### Detailed LITE Feature Breakdown
+
+#### Spotlight-Style Global Command Palette (Cmd/Ctrl + K)
+
+The command palette is the center of Commandify. Open it from any screen, type what you need, and execute instantly. Fast fuzzy search makes it easy to find settings, tools, content, or pages even if you don’t remember the exact name.
+
+This offers a focused, keyboard-first experience for users who want to work without breaking their flow.
+
+#### Admin Menu Navigation- Without Hunting Through Submenus
+
+Commandify automatically mirrors your full admin menu structure whatever plugin and theme you have. Just type the page name and jump straight there, perfect for large sites with long, complex admin menus.
+
+#### Universal Content Search & Quick Actions
+
+Search for: Posts, Pages, Media items, Users or any registered customer post types. Each result includes context (date, status, author) and quick actions such as: Edit, View, Preview and Trash/Permanent Delete. This drastically speeds up work for content-heavy websites, editorial teams, creators, and publishers.
+
+#### Plugin & Theme Management
+
+You can manage plugins and themes without leaving the palette:
+
+- Search WordPress.org plugins
+- Install plugins
+- Activate or deactivate plugins
+- Switch themes
+- Install new themes
+
+A single, centralized launcher for setup, testing, or client site maintenance.
+
+#### User Lookup & Quick Profile Access
+
+Search users by name or email and open profiles instantly. Ideal for sites with memberships, communities, customer logins, or LMS dashboards.
+
+#### Personal Preferences for a Flexible Workflow
+
+Each user can customize Commandify to fit their preference:, Change shortcut, Adjust search command size, Modify debounce timing, Clearing cache. It adapts to your personal workflow for maximum productivity.
+
+### Detailed PRO Feature Breakdown
+
+#### Smart Default View: Do More Before Typing Anything
+
+Instead of starting with an empty input field, Commandify Pro shows:
+
+- Favorites (commands+actions)
+- Recent commands
+- Most used actions
+- Gloabl commands
+
+Ideal for workflows where you repeat key actions throughout the day.
+
+#### Context-Aware Command Packs
+
+Commandify Pro adapts based on the screen you're viewing, providing relevant commands instantly. For example: In post editor the context command will be **Publish**, **Update**, **Save draft** and **Preview**. Same like on list table the contextual commands will be **See all post**, **Add post**. This dynamic behavior reduces navigation steps even further.
+
+#### Dynamic Pattern Recognition
+
+Commandify Pro intelligently detects patterns and offers relevant actions:
+
+- **#123** → Open post with ID 123
+- **@58** → Open user ID 58
+- **email@example.com** → Find user or customer profile
+- **Order numbers** → Jump directly into WooCommerce order management (Upcoming)
+
+This feature is extremely useful for support teams, developers, online store managers, and administrators working with IDs or copied references.
+
+#### Advanced Settings Forms & Toggle Commands
+
+Perform key configuration updates without navigating through settings pages. Update most of the required wordpress settings using command palette. Secure REST-powered forms make updates faster and more reliable.
+
+#### Full WooCommerce Feature Set
+
+Commandify Pro includes the most comprehensive WooCommerce command system available in any WordPress command palette.
+
+**WooCommerce Order Management**
+
+- Search order by order number, Customer name or customer email.
+- Each order there are lots of actions like **Edit order**, **Change order status**, **Add order notes**, **Apply coupons**, **Recalculate totals**, **Resend order emails**, **Copy customer email or order number**, **View order**, **Send order details email**. No other command palette offers this level of WooCommerce depth.
+
+**WooCommerce Product & Variation Management**
+
+Search products with variations easily. Which also include lots of actions like: **Edit product**, **View product**, **Trash or permanently delete**, **Copy product link**, **Copy SKU**, **Update stock**, **Update regular price**, **Update sale price**, **Update SKU**, **Change stock status**. Perfect for large stores managing hundreds or thousands of SKUs.
+
+**WooCommerce Customer Workflow**
+
+Search customers instantly by name or email. which include this actions: **Open customer profile**, **View associated orders**, **Copy customer details(Upcoming)**, **Email the customer**. This drastically speeds up support and order management workflows.
+
+#### Quick Maintenance Tools
+
+Easy one-click maintenance actions designed to handle large volumes of data without timing out:
+
+**Clear Transients**
+
+Safely removes expired and active transients, even on databases with 100k+ records.
+
+**Regenerate Thumbnails**
+
+Rebuild all image sizes for theme changes, bulk uploads, or redesigns.
+
+**Delete All Spam Comments**
+
+Deletes thousands of spam comments instantly — ideal for high-traffic blogs.
+
+These tools replace multiple plugins and keep your site running efficiently.
 
 == Installation ==
 
-### Automatic Installation
-1. Go to **Plugins → Add New**
-2. Search for “Commandify”
-3. Click **Install Now**
-4. Click **Activate**
-5. Press `Cmd+K` or `Ctrl+K` to open the command palette
-
-### Manual Installation
-1. Download the plugin ZIP file
-2. Go to **Plugins → Add New → Upload Plugin**
-3. Select the ZIP file and click **Install Now**
-4. Activate the plugin
-5. Press `Cmd+K` / `Ctrl+K` to begin using the palette
-
-### First Steps
-1. Open the palette using the default shortcut
-2. Try typing:
-   - "Dashboard"
-   - "Install Plugin"
-   - "Activate Plugin"
-   - "Switch Theme"
-   - "Search Posts"
-3. Use arrow keys to navigate results and Enter to run a command
-4. Press Esc or click outside to close the palette
+1. Navigate to Plugins → Add New in your WordPress admin.
+2. Search for “Commandify”.
+3. Click Install Now, then Activate.
+4. Press Cmd/Ctrl + K to open the command palette anywhere in the admin.
+5. Explore settings under Preferences to customize your workflow.
+6. Upgrade to Commandify Pro for advanced actions, WooCommerce tools, and contextual commands.
 
 == Frequently Asked Questions ==
 
-= How do I open the command palette? =
-Press `Cmd+K` (Mac) or `Ctrl+K` (Windows/Linux). You can change this in the Preferences command.
+= Does Commandify slow down my website? =
+No. Commandify is lightweight and optimized for speed. All scans and lookups are done efficiently, and Pro maintenance tools are designed to safely handle large datasets.
 
-= Can I search for posts and pages? =
-Yes, you can search for any post, page, or custom post type, and open related actions directly from the results.
+= Does Commandify work with WooCommerce? =
+Yes. Commandify Pro includes the most advanced WooCommerce command system available, including orders, products, variations, and customer actions.
 
-= Does it work with custom post types? =
-Yes. Commandify automatically detects custom post types and adds navigation and search commands for them.
+= How is Commandify different from CommandUI or WP Spotlight? =
+Other command palettes focus primarily on search.
+Commandify focuses on actions — order actions, product updates, settings toggles, contextual commands, and deep workflow automation.
+It’s built for users who want to do more without leaving the current screen.
 
-= Can I disable Commandify on certain pages? =
-The palette is available across the admin area. You can hide specific commands using the Preferences command.
+= Does it work with all themes and plugins? =
+Yes. Commandify works across the entire WordPress admin, including page builders, SEO tools, LMS plugins, membership systems, and WooCommerce extensions.
 
-= Is there a Pro version? =
-Yes. The Pro version adds features such as favorite commands, recent commands, contextual actions, and settings management through the palette.
-Learn more at https://wprigel.com/commandify-pricing/
+= Can I customize the keyboard shortcut? =
+Yes. You can change the shortcut inside Preferences.
 
-= Does it affect performance? =
-Commandify uses lightweight scripts and filters results on the client side. Most interactions run without needing a page reload.
-
-= Can I change the keyboard shortcut? =
-Yes. Open the palette, type “keyboard shortcut”, and choose your preferred key combination.
+= Does it work on large sites? =
+Absolutely. Commandify is designed and tested on high-volume and WooCommerce-heavy sites.
+Pro cleanup actions handle 100k+ records safely.
 
 = Is it compatible with multisite? =
 Yes, Commandify works on multisite installations.
@@ -120,6 +199,10 @@ Yes. Type “Install Plugin” and search the WordPress.org plugin directory. Yo
 
 = Can I switch themes from the palette? =
 Yes. You can install themes from the directory or activate installed themes.
+
+= Where can I learn more? =
+Documentation: [https://wprigel.com/docs/commandify/](https://wprigel.com/docs/commandify/)
+Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wprigel.com/commandify/#commandify-pricing-section)
 
 == Screenshots ==
 1. Command Palette – main interface
@@ -133,7 +216,7 @@ Yes. You can install themes from the directory or activate installed themes.
 
 == Changelog ==
 
-= 1.0.0 – October 28, 2025 =
+= 1.0.0 – November 28, 2025 =
 * Initial release
 * Navigation for all admin pages and custom post types
 * Search for posts, pages, media, and users
@@ -143,7 +226,6 @@ Yes. You can install themes from the directory or activate installed themes.
 * User preferences for shortcuts and display options
 * Keyboard navigation and accessible UI
 * Client-side caching for faster command filtering
-* Developer API for registering custom commands
 
 == Upgrade Notice ==
 
@@ -151,7 +233,7 @@ Yes. You can install themes from the directory or activate installed themes.
 Initial release. Press Cmd+K or Ctrl+K to open the palette.
 
 == Author ==
-Created by wpRigel (https://wprigel.com)
+Created by [wpRigel](https://wprigel.com)
 
 == Support ==
-For help or bug reports, please visit the support forum or contact us at https://wprigel.com/contact/.
+For help or bug reports, please visit the support forum or contact us at [https://wprigel.com/contact/](https://wprigel.com/contact/).
