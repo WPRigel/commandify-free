@@ -155,6 +155,33 @@ add_action(
 				'loading_message' => __( 'Flushing rewrite rules...', 'commandify' ),
 			)
 		);
+
+		// Logout.
+		commandify_register_command(
+			array(
+				'id'          => 'logout',
+				'title'       => __( 'Logout', 'commandify' ),
+				'description' => __( 'Log out from WordPress', 'commandify' ),
+				'type'        => 'action',
+				'callback'    => function () {
+					// Return a special response that tells the frontend to redirect to logout URL
+					return array(
+						'success'   => true,
+						'message'   => __( 'Logging out...', 'commandify' ),
+						'js_action' => 'open:' . wp_logout_url(),
+					);
+				},
+				'category'    => 'tools',
+				'icon'        => 'dashicons-exit',
+				'keywords'    => array( 'logout', 'log out', 'sign out', 'exit' ),
+				'capability'  => 'read',
+				'priority'    => 5,
+				'confirm'     => array(
+					'message'     => __( 'Are you sure you want to log out?', 'commandify' ),
+					'destructive' => false,
+				),
+			)
+		);
 	}
 );
 

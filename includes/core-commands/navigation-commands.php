@@ -15,6 +15,9 @@ function build_minimal_wordpress_menu() {
 	// Dashboard.
 	$menu[2] = array( 'Dashboard', 'read', 'index.php', 'Dashboard', 'menu-dashboard', 'menu-top menu-icon-dashboard', 'dashicons-dashboard' );
 
+	// Visit Site (added to minimal menu).
+	$menu[4] = array( 'Visit Site', 'read', home_url(), 'Visit Site', 'menu-visit-site', 'menu-top', 'dashicons-admin-home' );
+
 	// Posts.
 	if ( isset( $post_types['post'] ) ) {
 		$menu[5]             = array( 'Posts', 'edit_posts', 'edit.php', 'Posts', 'menu-posts', 'menu-top menu-icon-post', 'dashicons-admin-post' );
@@ -200,6 +203,23 @@ function commandify_register_navigation_commands() {
 
 	$registered = true;
 
+	// Register Visit Site command (always available, not dependent on menu).
+	commandify_register_command(
+		array(
+			'id'          => 'visit-site',
+			'title'       => __( 'Visit Site', 'commandify' ),
+			'description' => __( 'Open your website in a new tab', 'commandify' ),
+			'type'        => 'navigation',
+			'callback'    => home_url(),
+			'category'    => 'navigation',
+			'icon'        => 'dashicons-admin-home',
+			'keywords'    => array( 'visit', 'site', 'home', 'frontend', 'view site' ),
+			'capability'  => 'read',
+			'priority'    => 200,
+			'target'      => '_blank',
+		)
+	);
+
 	global $menu, $submenu;
 
 	// Strategy: Always ensure we have a complete menu structure.
@@ -255,7 +275,7 @@ function commandify_register_navigation_commands() {
 			continue;
 		}
 
-		// Check if has capablities for the menu item.
+		// Check if has capabilities for the menu item.
 		if ( ! empty( $menu_item[1] ) && ! current_user_can( $menu_item[1] ) ) {
 			continue;
 		}

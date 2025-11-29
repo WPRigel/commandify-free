@@ -306,13 +306,39 @@ function search_media_callback( $query ) {
 		$filename = basename( $file );
 		$filesize = file_exists( $file ) ? size_format( filesize( $file ) ) : '';
 
+		// Determine icon based on mime type
+		$mime_type = get_post_mime_type( $attachment->ID );
+		$icon      = 'dashicons-admin-media'; // Default icon
+
+		if ( $mime_type ) {
+			if ( strpos( $mime_type, 'image/' ) === 0 ) {
+				// Use the actual image thumbnail URL for images
+				$thumbnail_url = wp_get_attachment_image_url( $attachment->ID, 'thumbnail' );
+				if ( $thumbnail_url ) {
+					$icon = $thumbnail_url;
+				} else {
+					$icon = 'dashicons-format-image';
+				}
+			} elseif ( strpos( $mime_type, 'video/' ) === 0 ) {
+				$icon = 'dashicons-format-video';
+			} elseif ( strpos( $mime_type, 'audio/' ) === 0 ) {
+				$icon = 'dashicons-format-audio';
+			} elseif ( strpos( $mime_type, 'application/pdf' ) === 0 ) {
+				$icon = 'dashicons-media-document';
+			} elseif ( strpos( $mime_type, 'text/' ) === 0 ) {
+				$icon = 'dashicons-media-text';
+			} elseif ( strpos( $mime_type, 'application/zip' ) === 0 || strpos( $mime_type, 'application/x-rar' ) === 0 ) {
+				$icon = 'dashicons-media-archive';
+			}
+		}
+
 		$results[] = array(
 			'id'          => 'media-' . $attachment->ID,
 			'title'       => $attachment->post_title ?: $filename,
 			/* translators: 1: Email address or filename, 2: Role or file size */
 			'description' => sprintf( __( '%1$s • %2$s', 'commandify' ), $filename, $filesize ),
 			'type'        => 'submenu',
-			'icon'        => 'dashicons-admin-media',
+			'icon'        => $icon,
 			'category'    => 'media',
 			'actions'     => array(
 				array(
