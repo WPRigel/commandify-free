@@ -221,7 +221,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 		// Use debouncing for API calls (search mode with backend queries)
 		// Use command's custom debounce if specified, otherwise use user preference
-		const customDebounce = searchMode.debounce || debounceDelay;
+		const customDebounce = typeof searchMode.debounce === 'number' ? searchMode.debounce : debounceDelay;
+		// Apply debounce: 0 delay for initial empty query load, customDebounce for all other queries
+		const delay = query.length === 0 ? 0 : customDebounce;
+
 		const searchTimeout = setTimeout( async () => {
 			setSearchLoading( true );
 			try {
@@ -246,7 +249,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			} finally {
 				setSearchLoading( false );
 			}
-		}, query.length === 0 ? 0 : customDebounce ); // No delay for initial load, use custom or preference delay for filtering
+		}, delay );
 
 		return () => clearTimeout( searchTimeout );
 	}, [ query, searchMode, debounceDelay ] );
@@ -359,6 +362,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 	const executeAction = useCallback( async ( command ) => {
 		let instantComplete = false;
+		let keepOpen = false; // Track if palette should stay open
 		setProgressComplete( false );
 		setShowProgressBar( false );
 		const shouldDelayProgress = ! command?.instant;
@@ -471,6 +475,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 					return;
 				}
 
+				// Check if result wants to keep palette open
+				if ( result.keep_open ) {
+					keepOpen = true;
+				}
+
 				// Show toast message only if not silent
 				if ( ! result.silent ) {
 					success( result.message || __( 'Command executed successfully', 'commandify' ) );
@@ -537,7 +546,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 					const runAllJsActions = async () => {
 						let didAny = false;
-						let keepOpen = false;
+						let jsKeepOpen = keepOpen; // Use outer keepOpen as base
 
 						for ( let i = 0; i < jsActions.length; i++ ) {
 							const actionString = jsActions[ i ];
@@ -546,7 +555,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							}
 
 							if ( actionString.startsWith( 'copy:' ) ) {
-								keepOpen = true;
+								jsKeepOpen = true;
 							}
 							const success = await handleAction( actionString );
 							if ( success ) {
@@ -558,8 +567,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							}
 						}
 
-						// Only close if any action registered as successful
-						if ( didAny && ! keepOpen ) {
+						// Only close if any action registered as successful and not keeping open
+						if ( didAny && ! jsKeepOpen ) {
 							setTimeout( () => {
 								onClose();
 							}, 100 );
@@ -645,8 +654,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 						}, 100 );
 					}
 				} else {
-					// For regular commands, close the palette
-					onClose();
+					// For regular commands, close the palette unless keepOpen is set
+					if ( ! keepOpen ) {
+						onClose();
+					}
 				}
 			} else {
 				error( result.message || __( 'Command execution failed', 'commandify' ) );

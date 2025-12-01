@@ -189,7 +189,8 @@ class RestApi {
 			strpos( $command_id, 'activate-plugin-' ) === 0 ||
 			strpos( $command_id, 'deactivate-plugin-' ) === 0 ||
 			strpos( $command_id, 'install-theme-' ) === 0 ||
-			strpos( $command_id, 'activate-theme-' ) === 0;
+			strpos( $command_id, 'activate-theme-' ) === 0 ||
+			strpos( $command_id, 'change-status-' ) === 0;
 	}
 
 	private static function handle_legacy_dynamic_action(
@@ -273,6 +274,14 @@ class RestApi {
 					'message' => __( 'Media deleted permanently', 'commandify' ),
 				)
 			);
+		}
+
+		// Handle change status for any post type.
+		// Pattern: change-status-{post_type}-{id}.
+		if ( strpos( $command_id, 'change-status-' ) === 0 ) {
+			// Call the callback function from functions.php.
+			$result = \WpRigel\Commandify\change_post_status_callback( $request );
+			return rest_ensure_response( $result );
 		}
 
 		// Handle plugin installation.

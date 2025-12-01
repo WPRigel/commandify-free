@@ -81,3 +81,126 @@ function commandify_get_plugins_dir() {
 
 	return $plugins_dir;
 }
+
+/**
+ * Get available post statuses for change status command
+ * Returns statuses that can be changed to from the current status
+ *
+ * @param string $post_type Post type name.
+ * @param string $current_status Current post status.
+ * @return array Array of available statuses (key => label).
+ */
+function get_available_post_statuses_for_command( $post_type, $current_status ) {
+	$statuses = array(
+		'publish' => __( 'Published', 'commandify' ),
+		'draft'   => __( 'Draft', 'commandify' ),
+		'pending' => __( 'Pending Review', 'commandify' ),
+		'private' => __( 'Private', 'commandify' ),
+	);
+
+	// Remove current status from options (can't change to same status).
+	if ( isset( $statuses[ $current_status ] ) ) {
+		unset( $statuses[ $current_status ] );
+	}
+
+	// Don't show publish/private for trash posts.
+	if ( 'trash' === $current_status ) {
+		return array();
+	}
+
+	return $statuses;
+}
+
+/**
+ * Change post status callback
+ * Handles the form submission for changing post status
+ *
+ * @param \WP_REST_Request|array $request Request object or params array.
+ * @return array Response array with success status and message.
+ */
+function change_post_status_callback( $request = array() ) {
+	// Extract params from request object or use array directly.
+	if ( $request instanceof \WP_REST_Request ) {
+		$params = $request->get_params();
+	} else {
+		$params = is_array( $request ) ? $request : array();
+	}
+
+	// Extract post ID and new status from command_id (format: change-status-{post_type}-{id}).
+	$command_id = isset( $params['command_id'] ) ? $params['command_id'] : '';
+	preg_match( '/^change\-status\-([a-z_\-]+)\-(\d+)$/', $command_id, $matches );
+
+	if ( empty( $matches ) || count( $matches ) < 3 ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Invalid command format', 'commandify' ),
+		);
+	}
+
+	$post_type  = $matches[1];
+	$post_id    = intval( $matches[2] );
+	$new_status = isset( $params['new_status'] ) ? sanitize_text_field( $params['new_status'] ) : '';
+
+	if ( empty( $new_status ) ) {
+		return array(
+			'success' => false,
+			'message' => __( 'New status is required', 'commandify' ),
+		);
+	}
+
+	// Get the post.
+	$post = get_post( $post_id );
+	if ( ! $post || $post->post_type !== $post_type ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Post not found', 'commandify' ),
+		);
+	}
+
+	// Check permissions.
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return array(
+			'success' => false,
+			'message' => __( 'You do not have permission to edit this post', 'commandify' ),
+		);
+	}
+
+	// Validate new status.
+	$valid_statuses = array( 'publish', 'draft', 'pending', 'private' );
+	if ( ! in_array( $new_status, $valid_statuses, true ) ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Invalid status', 'commandify' ),
+		);
+	}
+
+	// Update post status.
+	$result = wp_update_post(
+		array(
+			'ID'          => $post_id,
+			'post_status' => $new_status,
+		),
+		true
+	);
+
+	if ( is_wp_error( $result ) ) {
+		return array(
+			'success' => false,
+			'message' => $result->get_error_message(),
+		);
+	}
+
+	// Get status label.
+	$status_labels = array(
+		'publish' => __( 'Published', 'commandify' ),
+		'draft'   => __( 'Draft', 'commandify' ),
+		'pending' => __( 'Pending Review', 'commandify' ),
+		'private' => __( 'Private', 'commandify' ),
+	);
+
+	return array(
+		'success' => true,
+		/* translators: %s: New status label */
+		'message' => sprintf( __( 'Status changed to %s', 'commandify' ), $status_labels[ $new_status ] ),
+	);
+}

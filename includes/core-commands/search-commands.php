@@ -20,13 +20,67 @@ add_action(
 			'objects'
 		);
 
+		/**
+		 * Filter to allow third-party plugins to add custom post types to search commands.
+		 *
+		 * This filter allows plugins to add post types that might not meet the default
+		 * criteria (show_ui, show_in_menu, public) but should still have search commands.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array $additional_post_types Array of post type names (strings) or post type objects to add.
+		 *                                     If strings, the post type objects will be fetched.
+		 * @param array $existing_post_types   Array of existing post type objects.
+		 * @return array Array of post type names or objects to add.
+		 *
+		 * @example
+		 * ```php
+		 * add_filter( 'commandify_search_post_types', function( $additional, $existing ) {
+		 *     // Add a custom post type by name
+		 *     $additional[] = 'my_custom_post_type';
+		 *
+		 *     // Or add a post type object directly
+		 *     $additional[] = get_post_type_object( 'another_post_type' );
+		 *
+		 *     return $additional;
+		 * }, 10, 2 );
+		 * ```
+		 */
+		$additional_post_types = apply_filters( 'commandify_search_post_types', array(), $post_types );
+
+		// Process additional post types from filter.
+		if ( ! empty( $additional_post_types ) && is_array( $additional_post_types ) ) {
+			foreach ( $additional_post_types as $additional_post_type ) {
+				$post_type_obj = null;
+
+				// If it's a string, get the post type object.
+				if ( is_string( $additional_post_type ) ) {
+					$post_type_obj = get_post_type_object( $additional_post_type );
+				} elseif ( is_object( $additional_post_type ) && isset( $additional_post_type->name ) ) {
+					// If it's already a post type object, use it.
+					$post_type_obj = $additional_post_type;
+				}
+
+				// Add to post types array if valid and not already included.
+				if ( $post_type_obj && ! isset( $post_types[ $post_type_obj->name ] ) ) {
+					$post_types[ $post_type_obj->name ] = $post_type_obj;
+				}
+			}
+		}
+
 		foreach ( $post_types as $post_type ) {
 			// Skip attachments as we handle them separately.
 			if ( 'attachment' === $post_type->name ) {
 				continue;
 			}
 
-			// Allow other integrations to exclude post types from auto-registration.
+			/**
+			 * Filter to exclude post types from auto-registration.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param array $excluded_post_types Array of post type names to exclude.
+			 */
 			$excluded_post_types = apply_filters( 'commandify_excluded_post_types', array() );
 			if ( in_array( $post_type->name, $excluded_post_types, true ) ) {
 				continue;
@@ -75,24 +129,27 @@ add_action(
 
 			commandify_register_command(
 				array(
-					'id'          => 'search-' . $post_type->name,
+					'id'                               => 'search-' . $post_type->name,
 					/* translators: %s: Post type label (Posts, Pages, etc.) */
-					'title'       => sprintf( __( 'Search %s', 'commandify' ), $label ),
+					'title'                            => sprintf( __( 'Search %s', 'commandify' ), $label ),
 					/* translators: %s: Post type label in lowercase */
-					'description' => sprintf( __( 'Find %s by title or content', 'commandify' ), strtolower( $label ) ),
-					'type'        => 'search',
-					'callback'    => function ( $query, $context ) use ( $post_type ) {
+					'description'                      => sprintf( __( 'Find %s by title or content', 'commandify' ), strtolower( $label ) ),
+					'type'                             => 'search',
+					'callback'                         => function ( $query, $context ) use ( $post_type ) {
 						return search_post_type_callback( $query, $context, $post_type->name );
 					},
-					'category'    => 'content',
-					'icon'        => $icon,
-					'keywords'    => $keywords,
-					'capability'  => $capability,
-					'priority'    => $priority,
+					'category'                         => 'content',
+					'icon'                             => $icon,
+					'keywords'                         => $keywords,
+					'capability'                       => $capability,
+					'priority'                         => $priority,
 					/* translators: %s: Post type label in lowercase */
-					'placeholder' => sprintf( __( 'Search %s...', 'commandify' ), strtolower( $label ) ),
-					'min_chars'   => 2,
-					'context'     => $search_context,
+					'placeholder'                      => sprintf( __( 'Search %s...', 'commandify' ), strtolower( $label ) ),
+					'min_chars'                        => 0,
+					// Allow empty query to show recent posts.
+											'debounce' => 400,
+					// Debounce delay in milliseconds.
+											'context'  => $search_context,
 				)
 			);
 		}//end foreach
@@ -100,38 +157,44 @@ add_action(
 		// Search Users.
 		commandify_register_command(
 			array(
-				'id'          => 'search-users',
-				'title'       => __( 'Search Users', 'commandify' ),
-				'description' => __( 'Find users by name or email', 'commandify' ),
-				'type'        => 'search',
-				'callback'    => 'WpRigel\Commandify\search_users_callback',
-				'category'    => 'users',
-				'icon'        => 'dashicons-admin-users',
-				'keywords'    => array( 'search', 'users', 'find', 'people' ),
-				'capability'  => 'list_users',
-				'priority'    => 60,
-				'placeholder' => __( 'Search users...', 'commandify' ),
-				'min_chars'   => 2,
-				'context'     => array( 'users', 'user-edit', 'user-new' ),
+				'id'                                       => 'search-users',
+				'title'                                    => __( 'Search Users', 'commandify' ),
+				'description'                              => __( 'Find users by name or email', 'commandify' ),
+				'type'                                     => 'search',
+				'callback'                                 => 'WpRigel\Commandify\search_users_callback',
+				'category'                                 => 'users',
+				'icon'                                     => 'dashicons-admin-users',
+				'keywords'                                 => array( 'search', 'users', 'find', 'people' ),
+				'capability'                               => 'list_users',
+				'priority'                                 => 60,
+				'placeholder'                              => __( 'Search users...', 'commandify' ),
+				'min_chars'                                => 0,
+				// Allow empty query to show recent posts.
+												'debounce' => 400,
+				// Debounce delay in milliseconds.
+												'context'  => array( 'users', 'user-edit', 'user-new' ),
 			)
 		);
 
 		// Search Media.
 		commandify_register_command(
 			array(
-				'id'          => 'search-media',
-				'title'       => __( 'Search Media', 'commandify' ),
-				'description' => __( 'Find media files by name', 'commandify' ),
-				'type'        => 'search',
-				'callback'    => 'WpRigel\Commandify\search_media_callback',
-				'category'    => 'content',
-				'icon'        => 'dashicons-admin-media',
-				'keywords'    => array( 'search', 'media', 'find', 'images', 'files' ),
-				'capability'  => 'upload_files',
-				'priority'    => 55,
-				'placeholder' => __( 'Search media...', 'commandify' ),
-				'min_chars'   => 2,
-				'context'     => array( 'upload', 'attachment' ),
+				'id'                                       => 'search-media',
+				'title'                                    => __( 'Search Media', 'commandify' ),
+				'description'                              => __( 'Find media files by name', 'commandify' ),
+				'type'                                     => 'search',
+				'callback'                                 => 'WpRigel\Commandify\search_media_callback',
+				'category'                                 => 'content',
+				'icon'                                     => 'dashicons-admin-media',
+				'keywords'                                 => array( 'search', 'media', 'find', 'images', 'files' ),
+				'capability'                               => 'upload_files',
+				'priority'                                 => 55,
+				'placeholder'                              => __( 'Search media...', 'commandify' ),
+				'min_chars'                                => 0,
+				// Allow empty query to show recent posts.
+												'debounce' => 400,
+				// Debounce delay in milliseconds.
+												'context'  => array( 'upload', 'attachment' ),
 			)
 		);
 	},
@@ -145,13 +208,25 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 		return array();
 	}
 
-	$args = array(
-		's'              => sanitize_text_field( $query ),
-		'post_type'      => $post_type_name,
-		'post_status'    => 'any',
-		'posts_per_page' => 10,
-		'orderby'        => 'relevance',
-	);
+	// If query is empty, return 10 recent published posts.
+	$query = trim( $query );
+	if ( empty( $query ) ) {
+		$args = array(
+			'post_type'      => $post_type_name,
+			'post_status'    => 'publish',
+			'posts_per_page' => 10,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		);
+	} else {
+		$args = array(
+			's'              => sanitize_text_field( $query ),
+			'post_type'      => $post_type_name,
+			'post_status'    => 'any',
+			'posts_per_page' => 10,
+			'orderby'        => 'relevance',
+		);
+	}
 
 	$posts   = get_posts( $args );
 	$results = array();
@@ -209,6 +284,43 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 			);
 		}
 
+		// Add change status action with form.
+		$available_statuses = get_available_post_statuses_for_command( $post_type_name, $post->post_status );
+		if ( ! empty( $available_statuses ) ) {
+			// Get all statuses including current one for the form dropdown
+			$all_statuses = array(
+				'publish' => __( 'Published', 'commandify' ),
+				'draft'   => __( 'Draft', 'commandify' ),
+				'pending' => __( 'Pending Review', 'commandify' ),
+				'private' => __( 'Private', 'commandify' ),
+			);
+
+			$actions[] = array(
+				'id'                   => 'change-status-' . $post_type_name . '-' . $post->ID,
+				'title'                => __( 'Change Status', 'commandify' ),
+				'type'                 => 'action',
+				'icon'                 => 'dashicons-update',
+				'has_dynamic_callback' => true,
+				'loading_message'      => __( 'Changing status...', 'commandify' ),
+				'form'                 => array(
+					'title'       => __( 'Change Post Status', 'commandify' ),
+					'description' => __( 'Select a new status for this post.', 'commandify' ),
+					'fields'      => array(
+						array(
+							'name'     => 'new_status',
+							'label'    => __( 'New Status', 'commandify' ),
+							'type'     => 'select',
+							'required' => true,
+							'options'  => $all_statuses,
+							'value'    => $post->post_status,
+			// Set current status as selected
+						),
+					),
+					'submit_text' => __( 'Change Status', 'commandify' ),
+				),
+			);
+		}//end if
+
 		// Add trash/delete action
 		$actions[] = array(
 			'id'                   => 'trash-' . $post_type_name . '-' . $post->ID,
@@ -238,11 +350,21 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 }
 
 function search_users_callback( $query ) {
-	$args = array(
-		'search'  => '*' . sanitize_text_field( $query ) . '*',
-		'number'  => 10,
-		'orderby' => 'display_name',
-	);
+	// If query is empty, return 10 recent users ordered by registration date
+	$query = trim( $query );
+	if ( empty( $query ) ) {
+		$args = array(
+			'number'  => 10,
+			'orderby' => 'registered',
+			'order'   => 'DESC',
+		);
+	} else {
+		$args = array(
+			'search'  => '*' . sanitize_text_field( $query ) . '*',
+			'number'  => 10,
+			'orderby' => 'display_name',
+		);
+	}
 
 	$users   = get_users( $args );
 	$results = array();
@@ -250,13 +372,16 @@ function search_users_callback( $query ) {
 	foreach ( $users as $user ) {
 		$roles_text = ! empty( $user->roles ) ? ucfirst( $user->roles[0] ) : __( 'No role', 'commandify' );
 
+		// Get user avatar URL
+		$user_avatar = get_avatar_url( $user->ID, array( 'size' => 32 ) );
+
 		$results[] = array(
 			'id'          => 'user-' . $user->ID,
 			'title'       => $user->display_name,
 			/* translators: 1: Email address or filename, 2: Role or file size */
 			'description' => sprintf( __( '%1$s • %2$s', 'commandify' ), $user->user_email, $roles_text ),
 			'type'        => 'submenu',
-			'icon'        => 'dashicons-admin-users',
+			'icon'        => $user_avatar ? $user_avatar : 'dashicons-admin-users',
 			'category'    => 'users',
 			'actions'     => array(
 				array(
@@ -291,12 +416,25 @@ function search_users_callback( $query ) {
 }
 
 function search_media_callback( $query ) {
-	$args = array(
-		's'              => sanitize_text_field( $query ),
-		'post_type'      => 'attachment',
-		'post_status'    => 'any',
-		'posts_per_page' => 10,
-	);
+	// If query is empty, return 10 recent media files
+	$query = trim( $query );
+	if ( empty( $query ) ) {
+		$args = array(
+			'post_type'      => 'attachment',
+			'post_status'    => 'any',
+			'posts_per_page' => 10,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		);
+	} else {
+		$args = array(
+			's'              => sanitize_text_field( $query ),
+			'post_type'      => 'attachment',
+			'post_status'    => 'any',
+			'posts_per_page' => 10,
+			'orderby'        => 'relevance',
+		);
+	}
 
 	$attachments = get_posts( $args );
 	$results     = array();
@@ -308,7 +446,8 @@ function search_media_callback( $query ) {
 
 		// Determine icon based on mime type
 		$mime_type = get_post_mime_type( $attachment->ID );
-		$icon      = 'dashicons-admin-media'; // Default icon
+		$icon      = 'dashicons-admin-media';
+		// Default icon
 
 		if ( $mime_type ) {
 			if ( strpos( $mime_type, 'image/' ) === 0 ) {
@@ -330,7 +469,7 @@ function search_media_callback( $query ) {
 			} elseif ( strpos( $mime_type, 'application/zip' ) === 0 || strpos( $mime_type, 'application/x-rar' ) === 0 ) {
 				$icon = 'dashicons-media-archive';
 			}
-		}
+		}//end if
 
 		$results[] = array(
 			'id'          => 'media-' . $attachment->ID,

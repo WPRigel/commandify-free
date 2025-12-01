@@ -113,6 +113,7 @@ $overlay: rgba(0, 0, 0, 0.5);
     border-bottom: 1px solid $border-color;
     background: #f6f7f7;
     gap: 8px;
+    flex-shrink: 0;
 }
 
 .commandify-back-button {
@@ -154,7 +155,8 @@ $overlay: rgba(0, 0, 0, 0.5);
     border-bottom: 1px solid $border-color;
     height: 60px;
     gap: 12px;
-	box-sizing: border-box;
+    box-sizing: border-box;
+    flex-shrink: 0;
 
     .dashicons {
         color: $text-secondary;
@@ -168,10 +170,12 @@ $overlay: rgba(0, 0, 0, 0.5);
         font-size: 16px;
         color: $text-primary;
         background: transparent;
-		box-shadow: none !important;
-		padding-top: 4px !important;
-		padding-bottom: 4px !important;
-		caret-color: $text-primary;
+        box-shadow: none !important;
+        padding: 4px 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        line-height: 1.5 !important;
+        caret-color: $text-primary;
 
         &::placeholder {
             color: $text-secondary;
@@ -182,10 +186,10 @@ $overlay: rgba(0, 0, 0, 0.5);
             cursor: not-allowed;
         }
 
-		&:focus {
-			border-color: none;
-    		box-shadow: none;
-		}
+        &:focus {
+            border-color: none;
+            box-shadow: none;
+        }
     }
 
     &-time {
@@ -202,8 +206,10 @@ $overlay: rgba(0, 0, 0, 0.5);
     overflow-y: auto;
     max-height: calc(60vh - 60px);
     padding: 8px;
-	box-sizing: border-box;
-	margin: 8px 0;
+    box-sizing: border-box;
+    margin: 8px 0;
+    min-height: 100px;
+    flex: 1 1 auto;
 }
 
 // Command item
@@ -317,10 +323,10 @@ $overlay: rgba(0, 0, 0, 0.5);
 
     // Show favorite button on hover or selection
     &:hover, &.is-selected {
-		.commandify-favorite-btn {
-			opacity: 1;
-		}
-	}
+        .commandify-favorite-btn {
+            opacity: 1;
+        }
+    }
 }
 
 // Favorite button
@@ -595,72 +601,72 @@ $overlay: rgba(0, 0, 0, 0.5);
 
 // Override WordPress Modal z-index for Commandify forms
 .components-modal__screen-overlay {
-	&.commandify-form-modal {
-		z-index: 100001;
-	}
+    &.commandify-form-modal {
+        z-index: 100001;
+    }
 }
 
 .components-modal__frame {
-	.commandify-form-modal & {
-		z-index: 100001;
-	}
+    .commandify-form-modal & {
+        z-index: 100001;
+    }
 }
 
 .commandify-form-modal {
-	.commandify-form-description {
-		margin-bottom: 20px;
-		color: $text-secondary;
-		font-size: 14px;
-	}
+    .commandify-form-description {
+        margin-bottom: 20px;
+        color: $text-secondary;
+        font-size: 14px;
+    }
 
-	.commandify-form-field-group {
-		margin-bottom: 20px;
+    .commandify-form-field-group {
+        margin-bottom: 20px;
 
-		&:last-child {
-			margin-bottom: 0;
-		}
-	}
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
 
-	.commandify-form-field-label {
-		display: block;
-		font-size: 13px;
-		font-weight: 500;
-		color: $text-primary;
-		margin-bottom: 8px;
-	}
+    .commandify-form-field-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: $text-primary;
+        margin-bottom: 8px;
+    }
 
-	.commandify-form-required {
-		color: $error-color;
-	}
+    .commandify-form-required {
+        color: $error-color;
+    }
 
-	.commandify-form-field-error {
-		margin-top: 6px;
-		font-size: 12px;
-		color: $error-color;
-	}
+    .commandify-form-field-error {
+        margin-top: 6px;
+        font-size: 12px;
+        color: $error-color;
+    }
 
-	.commandify-form-field-help {
-		margin-top: 6px;
-		font-size: 12px;
-		color: $text-secondary;
-		font-style: italic;
-	}
+    .commandify-form-field-help {
+        margin-top: 6px;
+        font-size: 12px;
+        color: $text-secondary;
+        font-style: italic;
+    }
 
-	.commandify-form-actions {
-		display: flex;
-		gap: 12px;
-		justify-content: flex-end;
-		margin-top: 24px;
-		padding-top: 20px;
-		border-top: 1px solid $border-color;
-	}
+    .commandify-form-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid $border-color;
+    }
 
-	.components-text-control__input,
-	.components-textarea-control__input,
-	.components-select-control__input {
-		&.has-error {
-			border-color: $error-color;
-		}
-	}
+    .components-text-control__input,
+    .components-textarea-control__input,
+    .components-select-control__input {
+        &.has-error {
+            border-color: $error-color;
+        }
+    }
 }
 

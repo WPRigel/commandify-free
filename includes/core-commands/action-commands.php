@@ -21,9 +21,10 @@ add_action(
 					wp_cache_flush();
 
 					return array(
-						'success' => true,
-						'message' => __( 'All caches cleared successfully! Object cache, transients, and opcache flushed.', 'commandify' ),
-						'data'    => array(
+						'success'   => true,
+						'message'   => __( 'All caches cleared successfully! Object cache, transients, and opcache flushed.', 'commandify' ),
+						'keep_open' => true,
+						'data'      => array(
 							'timestamp' => current_time( 'mysql' ),
 						),
 					);
@@ -79,9 +80,10 @@ add_action(
 						: __( 'Everything is up to date!', 'commandify' );
 
 					return array(
-						'success' => true,
-						'message' => $message,
-						'data'    => array(
+						'success'                => true,
+						'message'                => $message,
+						'keep_open'              => true,
+						'data'                   => array(
 							'total'          => $total,
 							'plugin_updates' => $plugin_updates,
 							'theme_updates'  => $theme_updates,
@@ -140,9 +142,10 @@ add_action(
 					flush_rewrite_rules( false );
 
 					return array(
-						'success' => true,
-						'message' => __( 'Rewrite rules flushed successfully! Permalink structure has been regenerated.', 'commandify' ),
-						'data'    => array(
+						'success'   => true,
+						'message'   => __( 'Rewrite rules flushed successfully! Permalink structure has been regenerated.', 'commandify' ),
+						'keep_open' => true,
+						'data'      => array(
 							'timestamp' => current_time( 'mysql' ),
 						),
 					);
@@ -164,11 +167,28 @@ add_action(
 				'description' => __( 'Log out from WordPress', 'commandify' ),
 				'type'        => 'action',
 				'callback'    => function () {
-					// Return a special response that tells the frontend to redirect to logout URL
+					// Get current user info before logout
+					$user_id = get_current_user_id();
+					$user_locale = get_user_locale( $user_id );
+
+					// Perform logout (destroys session and clears auth cookies)
+					wp_logout();
+
+					// Build redirect URL to login page with logged out message
+					$redirect_to = add_query_arg(
+						array(
+							'loggedout' => 'true',
+							'wp_lang'   => $user_locale,
+						),
+						wp_login_url()
+					);
+
+					// Return redirect response (frontend will handle the redirect)
+					// Note: wp_logout() has already been called, so user is logged out
 					return array(
-						'success'   => true,
-						'message'   => __( 'Logging out...', 'commandify' ),
-						'js_action' => 'open:' . wp_logout_url(),
+						'success'  => true,
+						'message'  => __( 'Logged out successfully', 'commandify' ),
+						'redirect' => $redirect_to,
 					);
 				},
 				'category'    => 'tools',
