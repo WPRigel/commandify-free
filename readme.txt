@@ -4,7 +4,7 @@ Tags: admin search, navigation tools, woocommerce action, command-palette, produ
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,13 @@ Deletes thousands of spam comments instantly — ideal for high-traffic blogs.
 
 These tools replace multiple plugins and keep your site running efficiently.
 
+### Check more plugins
+
+#### [Pollify](https://wordpress.org/plugins/poll-creator/) – Feedback Polls, Anonymous Polls, Up/down Voting, NPS Surveys, Export data
+
+Pollify lets you create a poll website in WordPress with awesome polling/online voting capabilities and unlock a series of advanced features to engage your audience like never before.
+
+
 == Installation ==
 
 1. Navigate to Plugins → Add New in your WordPress admin.
@@ -215,6 +222,16 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 8. User Preferences – customize palette behavior
 
 == Changelog ==
+
+= 1.0.1 – December 01, 2025 =
+* [New] Visit Site command lets you quickly open your site in a new tab.
+* [New] Added the ability to log out instantly using the palette.
+* [New] You can now change post status directly from post action options.
+* [Fix] Search users command now displays a user icon.
+* [Fix] Media search now shows thumbnail images for each file.
+* [Fix] By default, search commands for posts, users, and media display the latest 10 results.
+* [Fix] The palette now stays open after running cache clear, rewrite flush, or update checks.
+* [Fix] Improved the search experience with debounced (delayed) API requests in JavaScript.
 
 = 1.0.0 – November 28, 2025 =
 * Initial release
