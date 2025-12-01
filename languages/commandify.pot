@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-11-19T08:17:52+00:00\n"
+"POT-Creation-Date: 2025-12-01T18:45:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 
@@ -35,7 +35,7 @@ msgid "https://wprigel.com"
 msgstr ""
 
 #: includes/core-commands/action-commands.php:17
-#: includes/Settings.php:228
+#: includes/Settings.php:425
 msgid "Clear Cache"
 msgstr ""
 
@@ -47,118 +47,134 @@ msgstr ""
 msgid "All caches cleared successfully! Object cache, transients, and opcache flushed."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:36
+#: includes/core-commands/action-commands.php:37
 msgid "Clearing cache..."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:44
+#: includes/core-commands/action-commands.php:45
 msgid "Check for Updates"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:45
+#: includes/core-commands/action-commands.php:46
 msgid "Check for WordPress, plugin, and theme updates"
 msgstr ""
 
 #. translators: %d: Number of WordPress updates
-#: includes/core-commands/action-commands.php:65
+#: includes/core-commands/action-commands.php:66
 msgid "%d WordPress update"
 msgstr ""
 
 #. translators: %d: Number of plugin updates
-#: includes/core-commands/action-commands.php:69
+#: includes/core-commands/action-commands.php:70
 msgid "%d plugin update(s)"
 msgstr ""
 
 #. translators: %d: Number of theme updates
-#: includes/core-commands/action-commands.php:73
+#: includes/core-commands/action-commands.php:74
 msgid "%d theme update(s)"
 msgstr ""
 
 #. translators: %s: List of available updates
-#: includes/core-commands/action-commands.php:78
+#: includes/core-commands/action-commands.php:79
 msgid "Found: %s"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:79
+#: includes/core-commands/action-commands.php:80
 msgid "Everything is up to date!"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:97
+#: includes/core-commands/action-commands.php:99
 msgid "Checking for updates..."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:105
-#: includes/core-commands/action-commands.php:116
-#: includes/core-commands/action-commands.php:127
+#: includes/core-commands/action-commands.php:107
+#: includes/core-commands/action-commands.php:118
+#: includes/core-commands/action-commands.php:129
 msgid "Empty Trash"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:106
+#: includes/core-commands/action-commands.php:108
 msgid "Permanently delete all trashed items by post type"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:114
+#: includes/core-commands/action-commands.php:116
 msgid "Emptying trash..."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:117
+#: includes/core-commands/action-commands.php:119
 msgid "Select a post type to permanently delete all trashed items. This action cannot be undone."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:121
+#: includes/core-commands/action-commands.php:123
 msgid "Post Type"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:136
+#: includes/core-commands/action-commands.php:138
 msgid "Flush Rewrite Rules"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:137
+#: includes/core-commands/action-commands.php:139
 msgid "Regenerate permalink rewrite rules"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:144
+#: includes/core-commands/action-commands.php:146
 msgid "Rewrite rules flushed successfully! Permalink structure has been regenerated."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:155
+#: includes/core-commands/action-commands.php:158
 msgid "Flushing rewrite rules..."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:217
+#: includes/core-commands/action-commands.php:166
+msgid "Logout"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:167
+msgid "Log out from WordPress"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:190
+msgid "Logged out successfully"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:200
+msgid "Are you sure you want to log out?"
+msgstr ""
+
+#: includes/core-commands/action-commands.php:264
 msgid "Post type is required"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:226
+#: includes/core-commands/action-commands.php:273
 msgid "Invalid post type"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:234
+#: includes/core-commands/action-commands.php:281
 msgid "You do not have permission to delete posts of this type"
 msgstr ""
 
 #. translators: %s: Post type label
-#: includes/core-commands/action-commands.php:250
-#: includes/core-commands/action-commands.php:295
-#: includes/core-commands/action-commands.php:363
+#: includes/core-commands/action-commands.php:301
+#: includes/core-commands/action-commands.php:348
+#: includes/core-commands/action-commands.php:417
 msgid "No trashed %s found"
 msgstr ""
 
 #. translators: %1$d: Number deleted, %2$s: Post type label
-#: includes/core-commands/action-commands.php:293
+#: includes/core-commands/action-commands.php:346
 msgid "Successfully deleted %1$d trashed %2$s"
 msgstr ""
 
 #. translators: %1$d: Number deleted, %3$s: Post type label
-#: includes/core-commands/action-commands.php:357
+#: includes/core-commands/action-commands.php:411
 msgid "Deleted %1$d trashed %3$s"
 msgstr ""
 
 #. translators: %d: Number remaining
-#: includes/core-commands/action-commands.php:357
-#: pro/src/Features/ActionCommands.php:251
-#: pro/src/Features/ActionCommands.php:465
-#: pro/src/Features/ActionCommands.php:648
+#: includes/core-commands/action-commands.php:411
+#: pro/src/Features/ActionCommands.php:222
+#: pro/src/Features/ActionCommands.php:442
+#: pro/src/Features/ActionCommands.php:633
 msgid "%d remaining"
 msgstr ""
 
@@ -222,8 +238,8 @@ msgstr ""
 
 #: includes/core-commands/installation-commands.php:136
 #: includes/core-commands/installation-commands.php:261
-#: includes/RestApi.php:390
-#: includes/RestApi.php:505
+#: includes/RestApi.php:404
+#: includes/RestApi.php:528
 msgid "Activate"
 msgstr ""
 
@@ -250,9 +266,17 @@ msgstr ""
 msgid "Activating theme..."
 msgstr ""
 
+#: includes/core-commands/navigation-commands.php:210
+msgid "Visit Site"
+msgstr ""
+
+#: includes/core-commands/navigation-commands.php:211
+msgid "Open your website in a new tab"
+msgstr ""
+
 #. translators: %s: Menu item title
-#: includes/core-commands/navigation-commands.php:348
-#: includes/core-commands/navigation-commands.php:387
+#: includes/core-commands/navigation-commands.php:428
+#: includes/core-commands/navigation-commands.php:467
 msgid "Navigate to %s"
 msgstr ""
 
@@ -304,8 +328,8 @@ msgstr ""
 #. translators: %s: Theme name
 #: includes/core-commands/plugin-theme-commands.php:123
 #: includes/core-commands/plugin-theme-commands.php:239
-#: includes/RestApi.php:395
-#: includes/RestApi.php:510
+#: includes/RestApi.php:409
+#: includes/RestApi.php:533
 msgid "Activating %s..."
 msgstr ""
 
@@ -319,122 +343,169 @@ msgid "(Active)"
 msgstr ""
 
 #. translators: %s: Post type label (Posts, Pages, etc.)
-#: includes/core-commands/search-commands.php:79
+#: includes/core-commands/search-commands.php:134
 msgid "Search %s"
 msgstr ""
 
 #. translators: %s: Post type label in lowercase
-#: includes/core-commands/search-commands.php:81
+#: includes/core-commands/search-commands.php:136
 msgid "Find %s by title or content"
 msgstr ""
 
 #. translators: %s: Post type label in lowercase
-#: includes/core-commands/search-commands.php:92
+#: includes/core-commands/search-commands.php:147
 msgid "Search %s..."
 msgstr ""
 
-#: includes/core-commands/search-commands.php:103
+#: includes/core-commands/search-commands.php:161
 msgid "Search Users"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:104
+#: includes/core-commands/search-commands.php:162
 msgid "Find users by name or email"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:112
+#: includes/core-commands/search-commands.php:170
 msgid "Search users..."
 msgstr ""
 
-#: includes/core-commands/search-commands.php:122
+#: includes/core-commands/search-commands.php:183
 msgid "Search Media"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:123
+#: includes/core-commands/search-commands.php:184
 msgid "Find media files by name"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:131
+#: includes/core-commands/search-commands.php:192
 msgid "Search media..."
 msgstr ""
 
-#: includes/core-commands/search-commands.php:178
-#: includes/core-commands/search-commands.php:319
-#: PATTERN_REGISTRATION_EXAMPLE.php:251
+#: includes/core-commands/search-commands.php:254
+#: includes/core-commands/search-commands.php:485
 #: pro/src/Features/DynamicPatterns.php:395
 msgid "Edit"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:191
+#: includes/core-commands/search-commands.php:267
 msgid "Preview"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:203
-#: includes/core-commands/search-commands.php:327
+#: includes/core-commands/search-commands.php:279
+#: includes/core-commands/search-commands.php:493
 #: pro/src/Features/DynamicPatterns.php:406
 msgid "View"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:214
-#: includes/core-commands/search-commands.php:335
+#: includes/core-commands/search-commands.php:292
+#: includes/functions.php:95
+#: includes/functions.php:195
+msgid "Published"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:293
+#: includes/functions.php:96
+#: includes/functions.php:196
+msgid "Draft"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:294
+#: includes/functions.php:97
+#: includes/functions.php:197
+msgid "Pending Review"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:295
+#: includes/functions.php:98
+#: includes/functions.php:198
+msgid "Private"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:300
+#: includes/core-commands/search-commands.php:319
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:363
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:382
+msgid "Change Status"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:304
+msgid "Changing status..."
+msgstr ""
+
+#: includes/core-commands/search-commands.php:306
+msgid "Change Post Status"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:307
+msgid "Select a new status for this post."
+msgstr ""
+
+#: includes/core-commands/search-commands.php:311
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:374
+msgid "New Status"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:327
+#: includes/core-commands/search-commands.php:501
 msgid "Delete Permanently"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:214
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:422
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:430
+#: includes/core-commands/search-commands.php:327
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:448
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:456
 msgid "Move to Trash"
 msgstr ""
 
 #. translators: %s: Post type singular label in lowercase
-#: includes/core-commands/search-commands.php:220
+#: includes/core-commands/search-commands.php:333
 msgid "Permanently delete this %s?"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:227
+#: includes/core-commands/search-commands.php:340
 #: pro/src/Features/DynamicPatterns.php:420
 msgid "(No title)"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:250
+#: includes/core-commands/search-commands.php:373
 #: pro/src/Features/DynamicPatterns.php:238
 #: pro/src/Features/DynamicPatterns.php:461
 msgid "No role"
 msgstr ""
 
 #. translators: 1: Email address or filename, 2: Role or file size
-#: includes/core-commands/search-commands.php:256
-#: includes/core-commands/search-commands.php:312
+#: includes/core-commands/search-commands.php:382
+#: includes/core-commands/search-commands.php:478
 msgid "%1$s • %2$s"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:263
+#: includes/core-commands/search-commands.php:389
 #: pro/src/Features/DynamicPatterns.php:260
 #: pro/src/Features/DynamicPatterns.php:483
 msgid "Edit Profile"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:271
+#: includes/core-commands/search-commands.php:397
 #: pro/src/Features/DynamicPatterns.php:314
 #: pro/src/Features/DynamicPatterns.php:537
 msgid "View Posts"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:279
+#: includes/core-commands/search-commands.php:405
 #: pro/src/Features/DynamicPatterns.php:321
 #: pro/src/Features/DynamicPatterns.php:544
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:185
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:324
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:399
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:502
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:189
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:334
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:413
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:528
 msgid "Send Email"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:340
+#: includes/core-commands/search-commands.php:506
 msgid "Permanently delete this media file?"
 msgstr ""
 
 #: includes/core-commands/user-commands.php:16
-#: includes/Settings.php:234
+#: includes/Settings.php:431
 msgid "User Preferences"
 msgstr ""
 
@@ -526,56 +597,82 @@ msgstr ""
 msgid "Open Commandify plugin settings page"
 msgstr ""
 
+#: includes/functions.php:136
+msgid "Invalid command format"
+msgstr ""
+
+#: includes/functions.php:147
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:762
+msgid "New status is required"
+msgstr ""
+
+#: includes/functions.php:156
+msgid "Post not found"
+msgstr ""
+
+#: includes/functions.php:164
+msgid "You do not have permission to edit this post"
+msgstr ""
+
+#: includes/functions.php:173
+msgid "Invalid status"
+msgstr ""
+
+#. translators: %s: New status label
+#: includes/functions.php:204
+msgid "Status changed to %s"
+msgstr ""
+
 #. translators: %s: Post type label
-#: includes/RestApi.php:246
+#: includes/RestApi.php:249
 msgid "%s deleted permanently"
 msgstr ""
 
 #. translators: %s: Post type label
-#: includes/RestApi.php:255
+#: includes/RestApi.php:258
 msgid "%s moved to trash"
 msgstr ""
 
-#: includes/RestApi.php:271
+#: includes/RestApi.php:274
 msgid "Media deleted permanently"
 msgstr ""
 
-#: includes/RestApi.php:399
+#: includes/RestApi.php:413
 msgid "View in Plugins"
 msgstr ""
 
 #. translators: %s: Plugin name
-#: includes/RestApi.php:410
+#: includes/RestApi.php:424
 msgid "Plugin \"%s\" installed successfully!"
 msgstr ""
 
-#: includes/RestApi.php:435
+#: includes/RestApi.php:452
 msgid "Plugin activated successfully!"
 msgstr ""
 
-#: includes/RestApi.php:454
+#: includes/RestApi.php:474
 msgid "Plugin deactivated successfully!"
 msgstr ""
 
-#: includes/RestApi.php:514
+#: includes/RestApi.php:537
 msgid "Customize"
 msgstr ""
 
-#: includes/RestApi.php:521
+#: includes/RestApi.php:544
 msgid "View in Themes"
 msgstr ""
 
 #. translators: %s: Theme name
-#: includes/RestApi.php:532
+#: includes/RestApi.php:555
 msgid "Theme \"%s\" installed successfully!"
 msgstr ""
 
 #. translators: %s: Theme name
-#: includes/RestApi.php:554
+#: includes/RestApi.php:580
 msgid "Theme \"%s\" activated successfully!"
 msgstr ""
 
-#: includes/RestApi.php:609
+#: includes/RestApi.php:636
 msgid "Preferences updated successfully"
 msgstr ""
 
@@ -592,7 +689,7 @@ msgid "Enable Command Palette"
 msgstr ""
 
 #: includes/Settings.php:60
-msgid "Enable or disable the command palette for all users"
+msgid "Enable the command palette for all users"
 msgstr ""
 
 #: includes/Settings.php:67
@@ -639,186 +736,120 @@ msgstr ""
 msgid "Optimize the performance and responsiveness of the command palette."
 msgstr ""
 
-#: includes/Settings.php:174
-msgid "Use \"mod\" for Cmd/Ctrl, \"shift\", \"alt\", or specific keys like \"k\", \"p\", etc."
+#: includes/Settings.php:167
+msgid "⌘ + K"
 msgstr ""
 
-#: includes/Settings.php:206
-msgid "Cache cleared successfully!"
+#: includes/Settings.php:168
+msgid "Ctrl+K"
 msgstr ""
 
-#: includes/Settings.php:217
-msgid "Save Settings"
+#: includes/Settings.php:171
+msgid "⌘ + P"
 msgstr ""
 
-#: includes/Settings.php:223
-msgid "Cache Management"
+#: includes/Settings.php:172
+msgid "Ctrl+P"
 msgstr ""
 
-#: includes/Settings.php:224
-msgid "Clear all cached commands and search results."
+#: includes/Settings.php:175
+msgid "⌘ + E"
 msgstr ""
 
-#: includes/Settings.php:235
-msgid "Users can customize their own preferences by clicking their profile in the command palette."
+#: includes/Settings.php:176
+msgid "Ctrl+E"
 msgstr ""
 
-#: includes/Settings.php:236
-msgid "Available user preferences:"
+#: includes/Settings.php:179
+msgid "⌘ + ⇧ + K"
 msgstr ""
 
-#: includes/Settings.php:238
-msgid "Keyboard shortcut override"
+#: includes/Settings.php:180
+msgid "Ctrl+Shift+K"
 msgstr ""
 
-#: includes/Settings.php:239
-msgid "Results per page"
+#: includes/Settings.php:183
+msgid "⌥Space"
+msgstr ""
+
+#: includes/Settings.php:184
+msgid "Alt+Space"
+msgstr ""
+
+#: includes/Settings.php:187
+msgid "⌘ + ⇧ + P"
+msgstr ""
+
+#: includes/Settings.php:188
+msgid "Ctrl+Shift+P"
+msgstr ""
+
+#: includes/Settings.php:191
+msgid "⌘ + ⇧ + E"
+msgstr ""
+
+#: includes/Settings.php:192
+msgid "Ctrl+Shift+E"
+msgstr ""
+
+#: includes/Settings.php:195
+msgid "⌘ + ⌥ + K"
+msgstr ""
+
+#: includes/Settings.php:196
+msgid "Ctrl+Alt+K"
+msgstr ""
+
+#: includes/Settings.php:199
+msgid "⌘ + ⌥ + P"
+msgstr ""
+
+#: includes/Settings.php:200
+msgid "Ctrl+Alt+P"
 msgstr ""
 
 #: includes/Settings.php:240
+msgid "Click the field and press your keys, or use the preset buttons above."
+msgstr ""
+
+#: includes/Settings.php:403
+msgid "Cache cleared successfully!"
+msgstr ""
+
+#: includes/Settings.php:414
+msgid "Save Settings"
+msgstr ""
+
+#: includes/Settings.php:420
+msgid "Cache Management"
+msgstr ""
+
+#: includes/Settings.php:421
+msgid "Clear all cached commands and search results."
+msgstr ""
+
+#: includes/Settings.php:432
+msgid "Users can customize their own preferences by clicking their profile in the command palette."
+msgstr ""
+
+#: includes/Settings.php:433
+msgid "Available user preferences:"
+msgstr ""
+
+#: includes/Settings.php:435
+msgid "Keyboard shortcut override"
+msgstr ""
+
+#: includes/Settings.php:436
+msgid "Results per page"
+msgstr ""
+
+#: includes/Settings.php:437
 msgid "Search debounce delay"
 msgstr ""
 
-#: includes/Settings.php:241
+#: includes/Settings.php:438
 msgid "Hidden commands list"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:23
-msgid "Product ID Pattern"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:29
-#: PATTERN_REGISTRATION_EXAMPLE.php:48
-#: PATTERN_REGISTRATION_EXAMPLE.php:67
-msgid "PRODUCT FOUND"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:42
-msgid "Product ID Pattern (Simple)"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:61
-msgid "Product Slug Pattern"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:139
-#: PATTERN_REGISTRATION_EXAMPLE.php:195
-#: PATTERN_REGISTRATION_EXAMPLE.php:219
-#: PATTERN_REGISTRATION_EXAMPLE.php:277
-#: PATTERN_REGISTRATION_EXAMPLE.php:464
-#: PATTERN_REGISTRATION_EXAMPLE.php:510
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:678
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:733
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:785
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:820
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:880
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:921
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:971
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:1011
-msgid "Product not found"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:159
-#: PATTERN_REGISTRATION_EXAMPLE.php:298
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:440
-msgid "Edit Product"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:166
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:449
-msgid "View Product"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:245
-msgid "Custom product preview"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:306
-#: PATTERN_REGISTRATION_EXAMPLE.php:336
-msgid "Update Price"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:311
-msgid "Update Product Price"
-msgstr ""
-
-#. translators: %s: Product title
-#: PATTERN_REGISTRATION_EXAMPLE.php:313
-msgid "Update price for: %s"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:317
-msgid "Price"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:321
-msgid "Enter new price"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:327
-msgid "Sale Price (optional)"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:331
-msgid "Enter sale price"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:344
-msgid "Bulk Update"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:348
-msgid "Bulk Update Product"
-msgstr ""
-
-#. translators: %s: Product title
-#: PATTERN_REGISTRATION_EXAMPLE.php:350
-msgid "Update multiple fields for: %s"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:354
-msgid "Title"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:361
-msgid "Status"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:366
-msgid "Published"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:367
-msgid "Draft"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:368
-msgid "Pending Review"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:373
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:503
-msgid "Stock Quantity"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:377
-msgid "Enter stock quantity"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:381
-msgid "Update Product"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:472
-msgid "Price must be greater than 0"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:486
-msgid "Product price updated successfully"
-msgstr ""
-
-#: PATTERN_REGISTRATION_EXAMPLE.php:541
-msgid "Product updated successfully"
 msgstr ""
 
 #. translators: %s: Post type label
@@ -928,115 +959,75 @@ msgid "Delete Spam"
 msgstr ""
 
 #: pro/src/Features/ActionCommands.php:85
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:431
-#: assets/src/components/CommandPalette.jsx:780
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:457
+#: assets/src/components/CommandPalette.jsx:791
 #: assets/src/components/ConfirmDialog.jsx:43
 #: assets/src/components/FormModal.jsx:302
 msgid "Cancel"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:95
-msgid "Enable Maintenance Mode"
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:96
-msgid "Put the site in maintenance mode"
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:105
-msgid "Enabling maintenance mode..."
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:113
-msgid "Disable Maintenance Mode"
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:114
-msgid "Remove maintenance mode and make site live"
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:123
-msgid "Disabling maintenance mode..."
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:158
-#: pro/src/Features/ActionCommands.php:185
-#: pro/src/Features/ActionCommands.php:255
+#: pro/src/Features/ActionCommands.php:125
+#: pro/src/Features/ActionCommands.php:153
+#: pro/src/Features/ActionCommands.php:226
 msgid "No transients found to delete"
 msgstr ""
 
 #. translators: %d: Number of transients deleted
-#: pro/src/Features/ActionCommands.php:184
+#: pro/src/Features/ActionCommands.php:152
 msgid "Successfully deleted %d transients"
 msgstr ""
 
 #. translators: %1$d: Number deleted
-#: pro/src/Features/ActionCommands.php:251
+#: pro/src/Features/ActionCommands.php:222
 msgid "Deleted %1$d transients"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:321
-#: pro/src/Features/ActionCommands.php:396
+#: pro/src/Features/ActionCommands.php:297
+#: pro/src/Features/ActionCommands.php:372
 msgid "No images found to regenerate"
 msgstr ""
 
 #. translators: %d: Number of thumbnails regenerated
-#: pro/src/Features/ActionCommands.php:354
-#: pro/src/Features/ActionCommands.php:457
+#: pro/src/Features/ActionCommands.php:330
+#: pro/src/Features/ActionCommands.php:434
 msgid "%d thumbnails regenerated"
 msgstr ""
 
 #. translators: %d: Number of errors
-#: pro/src/Features/ActionCommands.php:358
-#: pro/src/Features/ActionCommands.php:461
+#: pro/src/Features/ActionCommands.php:334
+#: pro/src/Features/ActionCommands.php:438
 msgid "%d errors"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:363
-#: pro/src/Features/ActionCommands.php:406
-#: pro/src/Features/ActionCommands.php:470
+#: pro/src/Features/ActionCommands.php:339
+#: pro/src/Features/ActionCommands.php:382
+#: pro/src/Features/ActionCommands.php:447
 msgid "Thumbnail regeneration completed"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:519
-#: pro/src/Features/ActionCommands.php:546
-#: pro/src/Features/ActionCommands.php:598
+#: pro/src/Features/ActionCommands.php:502
+#: pro/src/Features/ActionCommands.php:530
+#: pro/src/Features/ActionCommands.php:582
 msgid "No spam comments found"
 msgstr ""
 
 #. translators: %d: Number of spam comments deleted
-#: pro/src/Features/ActionCommands.php:563
+#: pro/src/Features/ActionCommands.php:547
 msgid "Successfully deleted %d spam comment(s)"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:564
-#: pro/src/Features/ActionCommands.php:652
+#: pro/src/Features/ActionCommands.php:548
+#: pro/src/Features/ActionCommands.php:637
 msgid "Failed to delete spam comments"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:608
+#: pro/src/Features/ActionCommands.php:592
 msgid "All spam comments deleted successfully"
 msgstr ""
 
 #. translators: %1$d: Number deleted
-#: pro/src/Features/ActionCommands.php:648
+#: pro/src/Features/ActionCommands.php:633
 msgid "Deleted %1$d spam comment(s)"
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:698
-msgid "Failed to enable maintenance mode. Check file permissions."
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:704
-msgid "Maintenance mode enabled. Site is now offline."
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:720
-msgid "Failed to disable maintenance mode. Check file permissions."
-msgstr ""
-
-#: pro/src/Features/ActionCommands.php:727
-msgid "Maintenance mode disabled. Site is now live."
 msgstr ""
 
 #: pro/src/Features/DynamicPatterns.php:39
@@ -1045,7 +1036,7 @@ msgstr ""
 
 #: pro/src/Features/DynamicPatterns.php:45
 #: pro/src/Features/DynamicPatterns.php:81
-#: pro/assets/src/js/dynamic-patterns.js:196
+#: pro/assets/src/js/dynamic-patterns.js:188
 msgid "USER FOUND"
 msgstr ""
 
@@ -1062,10 +1053,10 @@ msgid "User ID Pattern"
 msgstr ""
 
 #: pro/src/Features/DynamicPatterns.php:137
-#: pro/assets/src/js/dynamic-patterns.js:35
-#: pro/assets/src/js/dynamic-patterns.js:171
-#: pro/assets/src/js/dynamic-patterns.js:222
-#: pro/assets/src/js/dynamic-patterns.js:236
+#: pro/assets/src/js/dynamic-patterns.js:27
+#: pro/assets/src/js/dynamic-patterns.js:163
+#: pro/assets/src/js/dynamic-patterns.js:214
+#: pro/assets/src/js/dynamic-patterns.js:228
 msgid "FOUND"
 msgstr ""
 
@@ -1217,9 +1208,9 @@ msgstr ""
 #: pro/src/Features/SettingsCommands.php:185
 #: pro/src/Features/SettingsCommands.php:210
 #: pro/src/Features/SettingsCommands.php:270
-#: pro/assets/src/js/settings-commands.js:243
-#: pro/assets/src/js/settings-commands.js:299
-#: pro/assets/src/js/settings-commands.js:359
+#: pro/assets/src/js/settings-commands.js:237
+#: pro/assets/src/js/settings-commands.js:301
+#: pro/assets/src/js/settings-commands.js:361
 msgid "Setting updated successfully"
 msgstr ""
 
@@ -1241,616 +1232,616 @@ msgstr ""
 msgid "Invalid URL"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:419
+#: pro/src/Features/SettingsCommands.php:418
 msgid "Invalid option selected"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:461
+#: pro/src/Features/SettingsCommands.php:460
 msgid "Enabled successfully"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:461
+#: pro/src/Features/SettingsCommands.php:460
 msgid "Disabled successfully"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:468
+#: pro/src/Features/SettingsCommands.php:467
 msgid "Toggle setting has no callback"
 msgstr ""
 
 #. translators: %s: Setting title
-#: pro/src/Features/SettingsCommands.php:492
+#: pro/src/Features/SettingsCommands.php:491
 msgid "%s updated successfully"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:495
-#: pro/assets/src/js/settings-commands.js:253
-#: pro/assets/src/js/settings-commands.js:258
-#: pro/assets/src/js/settings-commands.js:309
-#: pro/assets/src/js/settings-commands.js:314
-#: pro/assets/src/js/settings-commands.js:376
-#: pro/assets/src/js/settings-commands.js:381
+#: pro/src/Features/SettingsCommands.php:494
+#: pro/assets/src/js/settings-commands.js:255
+#: pro/assets/src/js/settings-commands.js:260
+#: pro/assets/src/js/settings-commands.js:311
+#: pro/assets/src/js/settings-commands.js:316
+#: pro/assets/src/js/settings-commands.js:378
+#: pro/assets/src/js/settings-commands.js:383
 msgid "Failed to update setting"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:498
+#: pro/src/Features/SettingsCommands.php:497
 msgid "No save method configured. Provide either option_name or save_callback."
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:507
+#: pro/src/Features/SettingsCommands.php:506
 msgid "5 posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:508
+#: pro/src/Features/SettingsCommands.php:507
 msgid "10 posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:509
+#: pro/src/Features/SettingsCommands.php:508
 msgid "15 posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:510
+#: pro/src/Features/SettingsCommands.php:509
 msgid "20 posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:511
+#: pro/src/Features/SettingsCommands.php:510
 msgid "25 posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:512
+#: pro/src/Features/SettingsCommands.php:511
 msgid "50 posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:513
+#: pro/src/Features/SettingsCommands.php:512
 msgid "100 posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:527
-#: pro/src/Features/SettingsCommands.php:540
+#: pro/src/Features/SettingsCommands.php:530
+#: pro/src/Features/SettingsCommands.php:544
 msgid "Posts Per Page"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:528
+#: pro/src/Features/SettingsCommands.php:531
 msgid "Number of posts to show per page"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:535
+#: pro/src/Features/SettingsCommands.php:539
 msgid "Update Posts Per Page"
 msgstr ""
 
 #. translators: %d: Number of posts
-#: pro/src/Features/SettingsCommands.php:536
+#: pro/src/Features/SettingsCommands.php:540
 msgid "Current: %d posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:547
-#: pro/src/Features/SettingsCommands.php:594
-#: pro/src/Features/SettingsCommands.php:639
-#: pro/src/Features/SettingsCommands.php:687
-#: pro/src/Features/SettingsCommands.php:729
-#: pro/src/Features/SettingsCommands.php:761
-#: pro/src/Features/SettingsCommands.php:793
-#: pro/src/Features/SettingsCommands.php:825
-#: pro/src/Features/SettingsCommands.php:857
-#: pro/src/Features/SettingsCommands.php:903
-#: pro/src/Features/SettingsCommands.php:935
-#: pro/src/Features/SettingsCommands.php:982
-#: pro/src/Features/SettingsCommands.php:1094
-#: pro/src/Features/SettingsCommands.php:1159
-#: pro/src/Features/SettingsCommands.php:1203
-#: pro/src/Features/SettingsCommands.php:1237
-#: pro/src/Features/SettingsCommands.php:1281
-#: pro/src/Features/SettingsCommands.php:1327
-#: pro/src/Features/SettingsCommands.php:1385
+#: pro/src/Features/SettingsCommands.php:551
+#: pro/src/Features/SettingsCommands.php:602
+#: pro/src/Features/SettingsCommands.php:651
+#: pro/src/Features/SettingsCommands.php:703
+#: pro/src/Features/SettingsCommands.php:749
+#: pro/src/Features/SettingsCommands.php:781
+#: pro/src/Features/SettingsCommands.php:813
+#: pro/src/Features/SettingsCommands.php:845
+#: pro/src/Features/SettingsCommands.php:877
+#: pro/src/Features/SettingsCommands.php:927
+#: pro/src/Features/SettingsCommands.php:959
+#: pro/src/Features/SettingsCommands.php:1010
+#: pro/src/Features/SettingsCommands.php:1131
+#: pro/src/Features/SettingsCommands.php:1200
+#: pro/src/Features/SettingsCommands.php:1248
+#: pro/src/Features/SettingsCommands.php:1282
+#: pro/src/Features/SettingsCommands.php:1330
+#: pro/src/Features/SettingsCommands.php:1380
+#: pro/src/Features/SettingsCommands.php:1442
 msgid "Update"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:574
-#: pro/src/Features/SettingsCommands.php:587
+#: pro/src/Features/SettingsCommands.php:582
+#: pro/src/Features/SettingsCommands.php:595
 msgid "Date Format"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:575
+#: pro/src/Features/SettingsCommands.php:583
 msgid "How dates are displayed"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:582
+#: pro/src/Features/SettingsCommands.php:590
 msgid "Update Date Format"
 msgstr ""
 
 #. translators: %s: Current value
-#: pro/src/Features/SettingsCommands.php:583
-#: pro/src/Features/SettingsCommands.php:628
-#: pro/src/Features/SettingsCommands.php:676
-#: pro/src/Features/SettingsCommands.php:718
-#: pro/src/Features/SettingsCommands.php:751
-#: pro/src/Features/SettingsCommands.php:783
-#: pro/src/Features/SettingsCommands.php:815
-#: pro/src/Features/SettingsCommands.php:847
-#: pro/src/Features/SettingsCommands.php:892
-#: pro/src/Features/SettingsCommands.php:925
-#: pro/src/Features/SettingsCommands.php:971
-#: pro/src/Features/SettingsCommands.php:1057
-#: pro/src/Features/SettingsCommands.php:1148
-#: pro/src/Features/SettingsCommands.php:1192
-#: pro/src/Features/SettingsCommands.php:1270
-#: pro/src/Features/SettingsCommands.php:1316
-#: pro/src/Features/SettingsCommands.php:1374
-#: pro/assets/src/js/settings-commands.js:70
+#: pro/src/Features/SettingsCommands.php:591
+#: pro/src/Features/SettingsCommands.php:640
+#: pro/src/Features/SettingsCommands.php:692
+#: pro/src/Features/SettingsCommands.php:738
+#: pro/src/Features/SettingsCommands.php:771
+#: pro/src/Features/SettingsCommands.php:803
+#: pro/src/Features/SettingsCommands.php:835
+#: pro/src/Features/SettingsCommands.php:867
+#: pro/src/Features/SettingsCommands.php:916
+#: pro/src/Features/SettingsCommands.php:949
+#: pro/src/Features/SettingsCommands.php:999
+#: pro/src/Features/SettingsCommands.php:1094
+#: pro/src/Features/SettingsCommands.php:1189
+#: pro/src/Features/SettingsCommands.php:1237
+#: pro/src/Features/SettingsCommands.php:1319
+#: pro/src/Features/SettingsCommands.php:1369
+#: pro/src/Features/SettingsCommands.php:1431
+#: pro/assets/src/js/settings-commands.js:62
 msgid "Current: %s"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:619
-#: pro/src/Features/SettingsCommands.php:632
+#: pro/src/Features/SettingsCommands.php:631
+#: pro/src/Features/SettingsCommands.php:644
 msgid "Time Format"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:620
+#: pro/src/Features/SettingsCommands.php:632
 msgid "How times are displayed"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:627
+#: pro/src/Features/SettingsCommands.php:639
 msgid "Update Time Format"
 msgstr ""
 
 #. translators: %s: Current value
-#: pro/src/Features/SettingsCommands.php:648
-#: pro/src/Features/SettingsCommands.php:676
+#: pro/src/Features/SettingsCommands.php:660
+#: pro/src/Features/SettingsCommands.php:692
 msgid "Sunday"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:649
+#: pro/src/Features/SettingsCommands.php:661
 msgid "Monday"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:650
+#: pro/src/Features/SettingsCommands.php:662
 msgid "Tuesday"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:651
+#: pro/src/Features/SettingsCommands.php:663
 msgid "Wednesday"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:652
+#: pro/src/Features/SettingsCommands.php:664
 msgid "Thursday"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:653
+#: pro/src/Features/SettingsCommands.php:665
 msgid "Friday"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:654
+#: pro/src/Features/SettingsCommands.php:666
 msgid "Saturday"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:668
-#: pro/src/Features/SettingsCommands.php:680
+#: pro/src/Features/SettingsCommands.php:684
+#: pro/src/Features/SettingsCommands.php:696
 msgid "Week Starts On"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:669
+#: pro/src/Features/SettingsCommands.php:685
 msgid "First day of the week"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:675
+#: pro/src/Features/SettingsCommands.php:691
 msgid "Update Week Starts On"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:705
+#: pro/src/Features/SettingsCommands.php:725
 msgid "Uncategorized"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:710
+#: pro/src/Features/SettingsCommands.php:730
 msgid "Default Post Category"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:711
+#: pro/src/Features/SettingsCommands.php:731
 msgid "Category for new posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:717
+#: pro/src/Features/SettingsCommands.php:737
 msgid "Update Default Post Category"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:722
+#: pro/src/Features/SettingsCommands.php:742
 msgid "Default Category"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:743
-#: pro/src/Features/SettingsCommands.php:755
+#: pro/src/Features/SettingsCommands.php:763
+#: pro/src/Features/SettingsCommands.php:775
 msgid "Site Tagline"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:744
+#: pro/src/Features/SettingsCommands.php:764
 msgid "Brief description of your site"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:750
+#: pro/src/Features/SettingsCommands.php:770
 msgid "Update Site Tagline"
 msgstr ""
 
 #. translators: %s: Current value
-#: pro/src/Features/SettingsCommands.php:751
-#: pro/src/Features/SettingsCommands.php:925
+#: pro/src/Features/SettingsCommands.php:771
+#: pro/src/Features/SettingsCommands.php:949
 msgid "(empty)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:775
+#: pro/src/Features/SettingsCommands.php:795
 msgid "Admin Email Address"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:776
+#: pro/src/Features/SettingsCommands.php:796
 msgid "Email address for admin notifications"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:782
+#: pro/src/Features/SettingsCommands.php:802
 msgid "Update Admin Email Address"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:787
+#: pro/src/Features/SettingsCommands.php:807
 msgid "Email Address"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:807
-#: pro/src/Features/SettingsCommands.php:819
+#: pro/src/Features/SettingsCommands.php:827
+#: pro/src/Features/SettingsCommands.php:839
 msgid "WordPress Address (URL)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:808
+#: pro/src/Features/SettingsCommands.php:828
 msgid "Where your WordPress core files live"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:814
+#: pro/src/Features/SettingsCommands.php:834
 msgid "Update WordPress Address"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:839
-#: pro/src/Features/SettingsCommands.php:851
+#: pro/src/Features/SettingsCommands.php:859
+#: pro/src/Features/SettingsCommands.php:871
 msgid "Site Address (URL)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:840
+#: pro/src/Features/SettingsCommands.php:860
 msgid "Public URL visitors use to reach your site"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:846
+#: pro/src/Features/SettingsCommands.php:866
 msgid "Update Site Address"
 msgstr ""
 
 #. translators: %s: Current value
-#: pro/src/Features/SettingsCommands.php:867
-#: pro/src/Features/SettingsCommands.php:892
+#: pro/src/Features/SettingsCommands.php:887
+#: pro/src/Features/SettingsCommands.php:916
 msgid "Subscriber"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:868
+#: pro/src/Features/SettingsCommands.php:888
 msgid "Contributor"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:869
+#: pro/src/Features/SettingsCommands.php:889
 msgid "Author"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:870
+#: pro/src/Features/SettingsCommands.php:890
 msgid "Editor"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:884
+#: pro/src/Features/SettingsCommands.php:908
 msgid "Default User Role"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:885
+#: pro/src/Features/SettingsCommands.php:909
 msgid "Role assigned to new users"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:891
+#: pro/src/Features/SettingsCommands.php:915
 msgid "Update Default User Role"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:896
+#: pro/src/Features/SettingsCommands.php:920
 msgid "Default Role"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:917
-#: pro/src/Features/SettingsCommands.php:929
+#: pro/src/Features/SettingsCommands.php:941
+#: pro/src/Features/SettingsCommands.php:953
 msgid "Site Title"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:918
+#: pro/src/Features/SettingsCommands.php:942
 msgid "The name of your site"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:924
+#: pro/src/Features/SettingsCommands.php:948
 msgid "Update Site Title"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:963
-#: pro/src/Features/SettingsCommands.php:975
+#: pro/src/Features/SettingsCommands.php:991
+#: pro/src/Features/SettingsCommands.php:1003
 msgid "Timezone"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:964
+#: pro/src/Features/SettingsCommands.php:992
 msgid "Choose a city in the same timezone as you"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:970
+#: pro/src/Features/SettingsCommands.php:998
 msgid "Update Timezone"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1004
+#: pro/src/Features/SettingsCommands.php:1032
 msgid "Timezone updated successfully"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1018
-#: pro/src/Features/SettingsCommands.php:1029
+#: pro/src/Features/SettingsCommands.php:1046
+#: pro/src/Features/SettingsCommands.php:1061
 msgid "Your latest posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1019
+#: pro/src/Features/SettingsCommands.php:1047
 msgid "A static page"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1036
+#: pro/src/Features/SettingsCommands.php:1073
 msgid "— Select —"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1049
-#: pro/src/Features/SettingsCommands.php:1061
+#: pro/src/Features/SettingsCommands.php:1086
+#: pro/src/Features/SettingsCommands.php:1098
 msgid "Front Page Display"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1050
+#: pro/src/Features/SettingsCommands.php:1087
 msgid "What to show on the front page"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1056
+#: pro/src/Features/SettingsCommands.php:1093
 msgid "Update Front Page Display"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1069
+#: pro/src/Features/SettingsCommands.php:1106
 msgid "Homepage"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1082
+#: pro/src/Features/SettingsCommands.php:1119
 msgid "Posts Page"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1115
+#: pro/src/Features/SettingsCommands.php:1152
 msgid "Front page display updated successfully"
 msgstr ""
 
 #. translators: %s: Current value
-#: pro/src/Features/SettingsCommands.php:1126
-#: pro/src/Features/SettingsCommands.php:1148
+#: pro/src/Features/SettingsCommands.php:1163
+#: pro/src/Features/SettingsCommands.php:1189
 msgid "Open"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1127
+#: pro/src/Features/SettingsCommands.php:1164
 msgid "Closed"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1140
+#: pro/src/Features/SettingsCommands.php:1181
 msgid "Default Comment Status"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1141
+#: pro/src/Features/SettingsCommands.php:1182
 msgid "Allow comments on new articles"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1147
+#: pro/src/Features/SettingsCommands.php:1188
 msgid "Update Default Comment Status"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1152
+#: pro/src/Features/SettingsCommands.php:1193
 msgid "Comment Status"
 msgstr ""
 
 #. translators: %s: Current value
-#: pro/src/Features/SettingsCommands.php:1170
-#: pro/src/Features/SettingsCommands.php:1192
+#: pro/src/Features/SettingsCommands.php:1211
+#: pro/src/Features/SettingsCommands.php:1237
 msgid "Standard"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1184
+#: pro/src/Features/SettingsCommands.php:1229
 msgid "Default Post Format"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1185
+#: pro/src/Features/SettingsCommands.php:1230
 msgid "Format assigned to new posts"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1191
+#: pro/src/Features/SettingsCommands.php:1236
 msgid "Update Default Post Format"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1196
+#: pro/src/Features/SettingsCommands.php:1241
 msgid "Post Format"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1217
+#: pro/src/Features/SettingsCommands.php:1262
 msgid "Feed Items to Display"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1218
+#: pro/src/Features/SettingsCommands.php:1263
 msgid "Number of items shown in each feed"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1224
+#: pro/src/Features/SettingsCommands.php:1269
 msgid "Update Feed Item Count"
 msgstr ""
 
 #. translators: %d: Number of items
-#: pro/src/Features/SettingsCommands.php:1225
+#: pro/src/Features/SettingsCommands.php:1270
 msgid "Current: %d items"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1229
+#: pro/src/Features/SettingsCommands.php:1274
 msgid "Number of items"
 msgstr ""
 
 #. translators: %s: Current value
-#: pro/src/Features/SettingsCommands.php:1248
-#: pro/src/Features/SettingsCommands.php:1270
+#: pro/src/Features/SettingsCommands.php:1293
+#: pro/src/Features/SettingsCommands.php:1319
 msgid "Full text"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1249
+#: pro/src/Features/SettingsCommands.php:1294
 msgid "Summary (excerpt)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1262
-#: pro/src/Features/SettingsCommands.php:1274
+#: pro/src/Features/SettingsCommands.php:1311
+#: pro/src/Features/SettingsCommands.php:1323
 msgid "Feed Content"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1263
+#: pro/src/Features/SettingsCommands.php:1312
 msgid "Choose how much of each post to show in feeds"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1269
+#: pro/src/Features/SettingsCommands.php:1318
 msgid "Update Feed Content"
 msgstr ""
 
 #. translators: %s: Current value
-#: pro/src/Features/SettingsCommands.php:1292
-#: pro/src/Features/SettingsCommands.php:1316
+#: pro/src/Features/SettingsCommands.php:1341
+#: pro/src/Features/SettingsCommands.php:1369
 msgid "G — Suitable for all audiences"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1293
+#: pro/src/Features/SettingsCommands.php:1342
 msgid "PG — Possibly offensive, but suitable for most audiences"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1294
+#: pro/src/Features/SettingsCommands.php:1343
 msgid "R — Intended for adult audiences above 17"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1295
+#: pro/src/Features/SettingsCommands.php:1344
 msgid "X — Even more mature than above"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1308
-#: pro/src/Features/SettingsCommands.php:1320
+#: pro/src/Features/SettingsCommands.php:1361
+#: pro/src/Features/SettingsCommands.php:1373
 msgid "Avatar Rating"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1309
+#: pro/src/Features/SettingsCommands.php:1362
 msgid "Maximum allowed rating for avatars"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1315
+#: pro/src/Features/SettingsCommands.php:1368
 msgid "Update Avatar Rating"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1338
+#: pro/src/Features/SettingsCommands.php:1391
 msgid "Plain"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1339
+#: pro/src/Features/SettingsCommands.php:1392
 msgid "Day and name"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1340
+#: pro/src/Features/SettingsCommands.php:1393
 msgid "Month and name"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1341
+#: pro/src/Features/SettingsCommands.php:1394
 msgid "Year and name"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1342
+#: pro/src/Features/SettingsCommands.php:1395
 msgid "Post name"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1360
+#: pro/src/Features/SettingsCommands.php:1417
 msgid "Custom"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1366
-#: pro/src/Features/SettingsCommands.php:1378
+#: pro/src/Features/SettingsCommands.php:1423
+#: pro/src/Features/SettingsCommands.php:1435
 msgid "Permalink Structure"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1367
+#: pro/src/Features/SettingsCommands.php:1424
 msgid "How permalinks are structured"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1373
+#: pro/src/Features/SettingsCommands.php:1430
 msgid "Update Permalink Structure"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1393
+#: pro/src/Features/SettingsCommands.php:1450
 msgid "Permalink structure updated successfully. Please note that changing permalinks may affect existing URLs."
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1415
+#: pro/src/Features/SettingsCommands.php:1472
 msgid "Image Sizes"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1416
+#: pro/src/Features/SettingsCommands.php:1473
 msgid "Control thumbnail, medium, and large dimensions"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1422
+#: pro/src/Features/SettingsCommands.php:1479
 msgid "Update Image Sizes"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1423
+#: pro/src/Features/SettingsCommands.php:1480
 msgid "Adjust the dimensions WordPress uses when generating images."
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1427
+#: pro/src/Features/SettingsCommands.php:1484
 msgid "Thumbnail Width (px)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1434
+#: pro/src/Features/SettingsCommands.php:1491
 msgid "Thumbnail Height (px)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1441
+#: pro/src/Features/SettingsCommands.php:1498
 msgid "Crop thumbnail to exact dimensions"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1447
+#: pro/src/Features/SettingsCommands.php:1504
 msgid "Medium Width (px)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1454
+#: pro/src/Features/SettingsCommands.php:1511
 msgid "Medium Height (px)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1461
+#: pro/src/Features/SettingsCommands.php:1518
 msgid "Medium Large Width (px)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1468
+#: pro/src/Features/SettingsCommands.php:1525
 msgid "Medium Large Height (px)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1475
+#: pro/src/Features/SettingsCommands.php:1532
 msgid "Large Width (px)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1482
+#: pro/src/Features/SettingsCommands.php:1539
 msgid "Large Height (px)"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1488
+#: pro/src/Features/SettingsCommands.php:1545
 msgid "Save Sizes"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1492
+#: pro/src/Features/SettingsCommands.php:1549
 msgid "Invalid form submission"
 msgstr ""
 
-#: pro/src/Features/SettingsCommands.php:1517
+#: pro/src/Features/SettingsCommands.php:1574
 msgid "Image sizes updated successfully"
 msgstr ""
 
-#: pro/src/Features/SmartDefaultView.php:260
+#: pro/src/Features/SmartDefaultView.php:257
 msgid "Enable Favorites"
 msgstr ""
 
-#: pro/src/Features/SmartDefaultView.php:266
+#: pro/src/Features/SmartDefaultView.php:263
 msgid "Allow users to star their favorite commands for quick access"
 msgstr ""
 
@@ -1877,18 +1868,18 @@ msgid "%1$s %2$s successfully"
 msgstr ""
 
 #: pro/src/Features/ToggleCommands.php:238
-#: pro/assets/src/js/settings-commands.js:63
-#: pro/assets/src/js/settings-commands.js:239
-#: pro/assets/src/js/smart-default-view.js:473
-#: pro/assets/src/js/toggle-commands.js:151
+#: pro/assets/src/js/settings-commands.js:55
+#: pro/assets/src/js/settings-commands.js:233
+#: pro/assets/src/js/smart-default-view.js:465
+#: pro/assets/src/js/toggle-commands.js:143
 msgid "ON"
 msgstr ""
 
 #: pro/src/Features/ToggleCommands.php:238
-#: pro/assets/src/js/settings-commands.js:63
-#: pro/assets/src/js/settings-commands.js:239
-#: pro/assets/src/js/smart-default-view.js:473
-#: pro/assets/src/js/toggle-commands.js:151
+#: pro/assets/src/js/settings-commands.js:55
+#: pro/assets/src/js/settings-commands.js:233
+#: pro/assets/src/js/smart-default-view.js:465
+#: pro/assets/src/js/toggle-commands.js:143
 msgid "OFF"
 msgstr ""
 
@@ -2041,45 +2032,45 @@ msgid "Search customers without orders..."
 msgstr ""
 
 #. translators: %d: Number of orders
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:143
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:147
 msgid "%d orders"
 msgstr ""
 
 #. translators: %s: Total amount spent
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:145
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:149
 msgid "Total: %s"
 msgstr ""
 
 #. translators: %s: Last order date
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:149
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:153
 msgid "Last order: %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:151
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:155
 msgid "No orders yet"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:168
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:310
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:407
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:172
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:320
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:421
 msgid "Edit Customer"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:169
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:173
 msgid "Edit customer profile"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:176
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:317
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:180
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:327
 msgid "View Orders"
 msgstr ""
 
 #. translators: %d: Number of orders
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:178
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:182
 msgid "View all %d orders"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:186
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:190
 msgid "Send an email to this customer"
 msgstr ""
 
@@ -2132,278 +2123,265 @@ msgid "Search failed orders..."
 msgstr ""
 
 #. translators: %d: Number of items in the order
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:303
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:329
 msgid "%d items"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:320
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:346
 msgid "View Order Details"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:337
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:356
-msgid "Change Status"
-msgstr ""
-
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:342
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:368
 msgid "Change Status for Order #%s"
 msgstr ""
 
 #. translators: %s: Current order status
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:344
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:370
 msgid "Current status: %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:348
-msgid "New Status"
-msgstr ""
-
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:352
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:378
 msgid "Select the new order status"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:364
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:382
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:390
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:408
 msgid "Add Note"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:369
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:395
 msgid "Add Note to Order #%s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:370
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:396
 msgid "Add a private note to this order. This note will be visible to administrators only."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:374
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:400
 msgid "Order Note"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:376
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:402
 msgid "Enter your note here..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:379
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:405
 msgid "This note will be added to the order activity log."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:390
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:416
 msgid "Send Order Details"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:399
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:425
 msgid "Resend New Order Notification"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:411
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:437
 msgid "View Customer"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:428
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:454
 msgid "Move Order #%s to Trash?"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:429
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:455
 msgid "This order will be moved to trash. You can restore it later from the trash."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:438
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:464
 msgid "Recalculate Totals"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:447
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:473
 msgid "Copy Order Number"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:462
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:488
 msgid "Copy Customer Email"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:477
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:503
 msgid "Send Custom Email"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:482
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:508
 msgid "Send Email to Customer"
 msgstr ""
 
 #. translators: %s: Customer email address
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:484
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:510
 msgid "Send to: %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:488
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:514
 msgid "Subject"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:490
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:516
 msgid "Email subject..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:495
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:521
 msgid "Message"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:497
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:523
 msgid "Your message..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:510
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:528
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:536
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:554
 msgid "Apply Coupon"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:516
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:542
 msgid "Apply Coupon to Order #%s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:517
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:543
 msgid "Enter a coupon code to apply discount to this order."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:521
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:547
 msgid "Coupon Code"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:523
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:549
 msgid "Enter coupon code..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:525
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:551
 msgid "The coupon must be valid and active."
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:535
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:561
 msgid "Order #%s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:553
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:581
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:616
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:643
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:729
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:769
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:806
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:857
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:914
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:579
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:607
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:642
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:669
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:755
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:795
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:832
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:883
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:940
 msgid "Order ID is required"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:561
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:596
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:624
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:652
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:744
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:777
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:814
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:865
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:929
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:587
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:622
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:650
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:678
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:770
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:803
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:840
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:891
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:955
 msgid "Order not found"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:565
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:591
 msgid "Order marked as complete via Commandify"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:570
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:596
 msgid "Order #%s marked as complete"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:588
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:614
 msgid "Note text is required"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:606
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:632
 msgid "Note added to order #%s"
 msgstr ""
 
 #. translators: %s: Customer email address
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:633
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:659
 msgid "Order details sent to %s"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:674
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:700
 msgid "New order notification sent for order #%s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:736
-msgid "New status is required"
-msgstr ""
-
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:749
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:775
 msgid "Status changed via Commandify"
 msgstr ""
 
 #. translators: %1$s: Order number, %2$s: Old status, %3$s: New status
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:755
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:781
 msgid "Order #%1$s status changed from %2$s to %3$s"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:789
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:815
 msgid "Failed to trash order #%s"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:796
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:822
 msgid "Order #%s moved to trash"
 msgstr ""
 
 #. translators: %1$s: Order number, %2$s: New total
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:825
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:851
 msgid "Order #%1$s totals recalculated. New total: %2$s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:838
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:864
 msgid "Nothing to copy"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:844
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:870
 msgid "Copied to clipboard!"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:873
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:899
 msgid "Customer email not found"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:885
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:911
 msgid "Failed to send email"
 msgstr ""
 
 #. translators: %s: Email subject
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:892
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:918
 msgid "Custom email sent: \"%s\""
 msgstr ""
 
 #. translators: %s: Customer email address
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:901
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:927
 msgid "Email sent to %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:921
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:947
 msgid "Coupon code is required"
 msgstr ""
 
 #. translators: %s: Coupon code
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:940
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:966
 msgid "Coupon \"%s\" does not exist"
 msgstr ""
 
 #. translators: %s: Coupon code
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:949
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:975
 msgid "Coupon \"%s\" has already been applied to this order"
 msgstr ""
 
 #. translators: %1$s: Coupon code, %2$s: Discount, %3$s: New total
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:974
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:1000
 msgid "Coupon \"%1$s\" applied successfully. Discount: %2$s. New total: %3$s"
 msgstr ""
 
@@ -2443,250 +2421,273 @@ msgstr ""
 msgid "Search out of stock products..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:344
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:361
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:357
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:374
 msgid "N/A"
 msgstr ""
 
 #. translators: %d: Stock quantity
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:353
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:366
 msgid "Stock: %d"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:357
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:574
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:888
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:370
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:587
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:901
 msgid "In Stock"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:358
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:578
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:889
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:371
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:591
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:902
 msgid "Out of Stock"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:359
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:582
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:890
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:372
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:595
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:903
 msgid "On Backorder"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:366
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:379
 msgid "(No SKU)"
 msgstr ""
 
 #. translators: %s: Product SKU
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:369
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:382
 msgid "SKU: %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:442
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:453
+msgid "Edit Product"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:455
 msgid "Edit this product"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:451
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:462
+msgid "View Product"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:464
 msgid "View this product on the frontend"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:459
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:472
 msgid "Trash/Delete Product"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:461
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:474
 msgid "Move product to trash or delete permanently"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:466
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:479
 msgid "Confirm Deletion"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:468
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:481
 msgid "Are you sure you want to delete this variation?"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:469
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:482
 msgid "Are you sure you want to delete this product? All variations will also be deleted."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:474
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:487
 msgid "Copy Product Link"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:476
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:489
 msgid "Copy product URL to clipboard"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:483
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:496
 msgid "Copy SKU"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:485
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:498
 msgid "Copy product SKU to clipboard"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:492
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:505
 msgid "Update Stock"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:494
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:507
 msgid "Update stock quantity"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:499
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:512
 msgid "Update Stock Quantity"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:513
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:520
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:516
+msgid "Stock Quantity"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:526
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:533
 msgid "Update Regular Price"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:515
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:528
 msgid "Update regular price"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:524
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:537
 msgid "Regular Price"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:535
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:542
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:548
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:555
 msgid "Update Sale Price"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:537
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:550
 msgid "Update sale price"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:546
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:559
 msgid "Sale Price"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:557
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:564
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:570
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:577
 msgid "Update Stock Status"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:559
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:572
 msgid "Update stock status"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:568
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:581
 msgid "Stock Status"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:592
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:599
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:605
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:612
 msgid "Update SKU"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:594
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:607
 msgid "Update product SKU"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:603
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:616
 msgid "SKU"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:670
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:718
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:762
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:812
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:865
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:913
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:963
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:1003
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:683
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:731
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:775
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:825
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:878
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:926
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:976
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:1016
 msgid "Product ID is required"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:690
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:691
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:746
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:798
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:833
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:893
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:934
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:984
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:1024
+msgid "Product not found"
+msgstr ""
+
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:703
 msgid "Failed to delete product"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:696
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:709
 msgid "Variation deleted permanently"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:697
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:710
 msgid "Variation moved to trash"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:699
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:712
 msgid "Product and all variations deleted permanently"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:700
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:713
 msgid "Product and all variations moved to trash"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:725
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:738
 msgid "Stock quantity is required"
 msgstr ""
 
 #. translators: %d: stock quantity
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:746
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:759
 msgid "Stock updated to %d"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:769
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:777
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:782
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:790
 msgid "Valid regular price is required"
 msgstr ""
 
 #. translators: %s: formatted price
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:796
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:809
 msgid "Regular price updated to %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:830
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:843
 msgid "Sale price removed"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:838
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:851
 msgid "Sale price cannot be negative"
 msgstr ""
 
 #. translators: %s: formatted price
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:849
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:862
 msgid "Sale price updated to %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:872
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:885
 msgid "Invalid stock status"
 msgstr ""
 
 #. translators: %s: stock status label
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:897
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:910
 msgid "Stock status updated to %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:932
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:945
 msgid "SKU already exists for another product"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:941
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:954
 msgid "SKU removed"
 msgstr ""
 
 #. translators: %s: SKU value
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:944
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:957
 msgid "SKU updated to %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:983
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:996
 msgid "Unable to determine product link"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:989
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:1002
 msgid "Product link copied to clipboard"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:1019
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:1032
 msgid "Product does not have a SKU to copy"
 msgstr ""
 
 #. translators: %s: SKU value
-#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:1027
+#: pro/src/Integration/WooCommerce/commands/ProductCommands.php:1040
 msgid "SKU %s copied to clipboard"
 msgstr ""
 
@@ -2722,70 +2723,70 @@ msgstr ""
 msgid "Start typing to search commands"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:332
-#: assets/src/components/CommandPalette.jsx:459
-#: assets/src/components/CommandPalette.jsx:476
+#: assets/src/components/CommandPalette.jsx:335
+#: assets/src/components/CommandPalette.jsx:463
+#: assets/src/components/CommandPalette.jsx:485
 msgid "Command executed successfully"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:336
-#: assets/src/components/CommandPalette.jsx:444
-#: assets/src/components/CommandPalette.jsx:652
+#: assets/src/components/CommandPalette.jsx:339
+#: assets/src/components/CommandPalette.jsx:448
+#: assets/src/components/CommandPalette.jsx:663
 msgid "Command execution failed"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:343
+#: assets/src/components/CommandPalette.jsx:346
 msgid "An error occurred"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:388
-#: assets/src/components/CommandPalette.jsx:753
+#: assets/src/components/CommandPalette.jsx:392
+#: assets/src/components/CommandPalette.jsx:764
 msgid "Settings handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:655
+#: assets/src/components/CommandPalette.jsx:666
 msgid "An error occurred while executing the command"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:768
+#: assets/src/components/CommandPalette.jsx:779
 msgid "Toggle handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:777
+#: assets/src/components/CommandPalette.jsx:788
 #: assets/src/components/ConfirmDialog.jsx:32
 msgid "Confirm Action"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:778
+#: assets/src/components/CommandPalette.jsx:789
 msgid "Are you sure you want to proceed?"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:779
+#: assets/src/components/CommandPalette.jsx:790
 #: assets/src/components/ConfirmDialog.jsx:51
 msgid "Confirm"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:930
+#: assets/src/components/CommandPalette.jsx:941
 msgid "Type a command or search..."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:951
+#: assets/src/components/CommandPalette.jsx:962
 msgid "Navigate"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:954
+#: assets/src/components/CommandPalette.jsx:965
 msgid "Select"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:958
+#: assets/src/components/CommandPalette.jsx:969
 msgid "Back"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:962
+#: assets/src/components/CommandPalette.jsx:973
 msgid "Close"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:967
+#: assets/src/components/CommandPalette.jsx:978
 msgid "commands"
 msgstr ""
 
@@ -2811,88 +2812,88 @@ msgstr ""
 msgid "Submit"
 msgstr ""
 
-#: pro/assets/src/js/dynamic-patterns.js:146
+#: pro/assets/src/js/dynamic-patterns.js:138
 msgid "No results found"
 msgstr ""
 
-#: pro/assets/src/js/dynamic-patterns.js:147
+#: pro/assets/src/js/dynamic-patterns.js:139
 msgid "Pattern detected but no matching data"
 msgstr ""
 
-#: pro/assets/src/js/dynamic-patterns.js:150
-#: pro/assets/src/js/dynamic-patterns.js:269
+#: pro/assets/src/js/dynamic-patterns.js:142
+#: pro/assets/src/js/dynamic-patterns.js:261
 msgid "PATTERN DETECTED"
 msgstr ""
 
-#: pro/assets/src/js/dynamic-patterns.js:161
-#: pro/assets/src/js/dynamic-patterns.js:230
+#: pro/assets/src/js/dynamic-patterns.js:153
+#: pro/assets/src/js/dynamic-patterns.js:222
 msgid "Item Found"
 msgstr ""
 
-#: pro/assets/src/js/dynamic-patterns.js:265
+#: pro/assets/src/js/dynamic-patterns.js:257
 msgid "Detecting pattern..."
 msgstr ""
 
-#: pro/assets/src/js/dynamic-patterns.js:266
+#: pro/assets/src/js/dynamic-patterns.js:258
 msgid "Searching for matches"
 msgstr ""
 
-#: pro/assets/src/js/settings-commands.js:202
+#: pro/assets/src/js/settings-commands.js:194
 msgid "Invalid setting command"
 msgstr ""
 
 #. translators: %s: Setting name
-#: pro/assets/src/js/settings-commands.js:267
+#: pro/assets/src/js/settings-commands.js:269
 msgid "Enter value for %s:"
 msgstr ""
 
-#: pro/assets/src/js/settings-commands.js:320
+#: pro/assets/src/js/settings-commands.js:322
 msgid "This setting type is not yet implemented"
 msgstr ""
 
-#: pro/assets/src/js/smart-default-view.js:56
+#: pro/assets/src/js/smart-default-view.js:49
 msgid "FAVORITES"
 msgstr ""
 
-#: pro/assets/src/js/smart-default-view.js:72
+#: pro/assets/src/js/smart-default-view.js:65
 msgid "RECENT"
 msgstr ""
 
-#: pro/assets/src/js/smart-default-view.js:90
+#: pro/assets/src/js/smart-default-view.js:83
 msgid "MOST USED"
 msgstr ""
 
-#: pro/assets/src/js/smart-default-view.js:121
+#: pro/assets/src/js/smart-default-view.js:114
 msgid "ACTIONS"
 msgstr ""
 
-#: pro/assets/src/js/smart-default-view.js:145
+#: pro/assets/src/js/smart-default-view.js:138
 msgid "ALL COMMANDS"
 msgstr ""
 
-#: pro/assets/src/js/smart-default-view.js:400
-#: pro/assets/src/js/smart-default-view.js:425
+#: pro/assets/src/js/smart-default-view.js:392
+#: pro/assets/src/js/smart-default-view.js:417
 msgid "CONTEXTUAL"
 msgstr ""
 
-#: pro/assets/src/js/smart-default-view.js:426
-#: pro/assets/src/js/smart-default-view.js:432
+#: pro/assets/src/js/smart-default-view.js:418
+#: pro/assets/src/js/smart-default-view.js:424
 msgid "GLOBAL"
 msgstr ""
 
-#: pro/assets/src/js/toggle-commands.js:89
+#: pro/assets/src/js/toggle-commands.js:81
 msgid "SETTINGS"
 msgstr ""
 
-#: pro/assets/src/js/toggle-commands.js:116
+#: pro/assets/src/js/toggle-commands.js:108
 msgid "TOGGLES"
 msgstr ""
 
-#: pro/assets/src/js/toggle-commands.js:166
+#: pro/assets/src/js/toggle-commands.js:158
 msgid "Setting toggled successfully"
 msgstr ""
 
-#: pro/assets/src/js/toggle-commands.js:168
-#: pro/assets/src/js/toggle-commands.js:173
+#: pro/assets/src/js/toggle-commands.js:160
+#: pro/assets/src/js/toggle-commands.js:165
 msgid "Failed to toggle setting"
 msgstr ""

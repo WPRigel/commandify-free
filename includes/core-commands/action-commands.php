@@ -80,10 +80,10 @@ add_action(
 						: __( 'Everything is up to date!', 'commandify' );
 
 					return array(
-						'success'                => true,
-						'message'                => $message,
-						'keep_open'              => true,
-						'data'                   => array(
+						'success'   => true,
+						'message'   => $message,
+						'keep_open' => true,
+						'data'      => array(
 							'total'          => $total,
 							'plugin_updates' => $plugin_updates,
 							'theme_updates'  => $theme_updates,
