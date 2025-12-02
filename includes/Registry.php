@@ -101,6 +101,20 @@ class Registry {
 				unset( $command['callback'] );
 			}
 
+			// For search commands with instant_results, preload static results.
+			if ( 'search' === $command['type'] && ! empty( $command['instant_results'] ) && isset( $command['callback'] ) && is_callable( $command['callback'] ) ) {
+				// Call the callback with empty query to get all results.
+				try {
+					$static_results = call_user_func( $command['callback'], '', array() );
+					if ( is_array( $static_results ) ) {
+						$command['static_results'] = $static_results;
+					}
+				} catch ( \Exception $e ) {
+					// If callback fails, just continue normally (will use API).
+					error_log( 'Commandify: Failed to preload instant_results for ' . $command['id'] . ': ' . $e->getMessage() );
+				}
+			}
+
 			$user_commands[] = $command;
 		}//end foreach
 

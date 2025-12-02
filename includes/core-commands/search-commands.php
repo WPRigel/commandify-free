@@ -228,6 +228,20 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 		);
 	}
 
+	/**
+	 * Filter search query arguments for specific post types.
+	 *
+	 * Allows modification of WP_Query arguments before searching.
+	 * Useful for changing post_status, orderby, or other query parameters.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array  $args          WP_Query arguments.
+	 * @param string $query         Search query string.
+	 * @param string $post_type_name Post type being searched.
+	 */
+	$args = apply_filters( 'commandify_search_post_type_args', $args, $query, $post_type_name );
+
 	$posts   = get_posts( $args );
 	$results = array();
 
@@ -334,6 +348,34 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 				'destructive' => true,
 			) : false,
 		);
+
+		/**
+		 * Filter the actions available for a post in search results.
+		 *
+		 * Allows third-party plugins and integrations to add custom actions
+		 * to search results for specific post types (e.g., "Edit with Elementor").
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array   $actions       Array of action items.
+		 * @param WP_Post $post          The post object.
+		 * @param string  $post_type_name The post type name.
+		 *
+		 * @example
+		 * ```php
+		 * add_filter('commandify_search_post_actions', function($actions, $post, $post_type) {
+		 *     $actions[] = [
+		 *         'id'       => 'custom-action-' . $post->ID,
+		 *         'title'    => 'Custom Action',
+		 *         'type'     => 'navigation',
+		 *         'callback' => 'https://example.com',
+		 *         'icon'     => 'dashicons-star-filled',
+		 *     ];
+		 *     return $actions;
+		 * }, 10, 3);
+		 * ```
+		 */
+		$actions = apply_filters( "commandify_search_{$post_type_name}_actions", $actions, $post, $post_type_name );
 
 		$results[] = array(
 			'id'          => $post_type_name . '-' . $post->ID,

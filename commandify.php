@@ -26,6 +26,7 @@ define( 'COMMANDIFY_VERSION', '1.0.1' );
 define( 'COMMANDIFY_FILE', __FILE__ );
 define( 'COMMANDIFY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COMMANDIFY_URL', plugin_dir_url( __FILE__ ) );
+define( 'COMMANDIFY_DEV_MODE', true ); // Enable Pro features for local development
 
 /**
  * Load Composer autoloader first
@@ -97,6 +98,42 @@ function load_command_files() {
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_command_files', 2 );
 
 /**
+ * Load integrations - after core initialization
+ * Integrations extend functionality with third-party plugins
+ */
+function load_integrations() {
+	// Elementor integration (free)
+	$elementor_integration = COMMANDIFY_PATH . 'includes/integrations/elementor.php';
+	if ( file_exists( $elementor_integration ) ) {
+		require_once $elementor_integration;
+	}
+}
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_integrations', 5 );
+
+/**
+ * Load Pro integrations - only if Pro version is active
+ */
+function load_pro_integrations() {
+	// Check if this is the Pro version (bypass for local development).
+	if ( ! commandify_fs()->can_use_premium_code() && ! defined( 'COMMANDIFY_DEV_MODE' ) ) {
+		return;
+	}
+
+	// Elementor Pro integration.
+	$elementor_pro_path = COMMANDIFY_PATH . 'pro/src/Integration/Elementor/Elementor.php';
+	if ( file_exists( $elementor_pro_path ) ) {
+		require_once $elementor_pro_path;
+		require_once COMMANDIFY_PATH . 'pro/src/Integration/Elementor/RestEndpoints.php';
+		require_once COMMANDIFY_PATH . 'pro/src/Integration/Elementor/commands/TemplateCommands.php';
+		require_once COMMANDIFY_PATH . 'pro/src/Integration/Elementor/commands/ActionCommands.php';
+
+		// Initialize Elementor Pro integration.
+		\Commandify\Pro\Integration\Elementor\Elementor::init();
+	}
+}
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_integrations', 25 );
+
+/**
  * Initialize plugin - after command files are loaded.
  */
 function early_init() {
@@ -107,7 +144,7 @@ function early_init() {
 	Cache::init_hooks();
 	Settings::get_instance();
 }
-add_action( 'plugins_loaded', __NAMESPACE__ . '\\early_init', 3 );
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\early_init', 4 );
 
 /**
  * Activation hook

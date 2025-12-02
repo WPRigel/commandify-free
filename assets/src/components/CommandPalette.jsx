@@ -226,7 +226,23 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		const delay = query.length === 0 ? 0 : customDebounce;
 
 		const searchTimeout = setTimeout( async () => {
+			// For instant_results, use preloaded results (no API call needed)
+			if ( searchMode.instant_results && searchMode.static_results ) {
+				// Filter static results by query if provided
+				const filteredResults = query.trim()
+					? searchMode.static_results.filter( ( result ) => {
+						const searchable = ( result.title + ' ' + ( result.description || '' ) ).toLowerCase();
+						return searchable.includes( query.toLowerCase() );
+					} )
+					: searchMode.static_results;
+
+				setSearchResults( filteredResults );
+				return;
+			}
+
+			// For dynamic API-based searches, show loading and fetch from backend
 			setSearchLoading( true );
+
 			try {
 				const response = await fetch( commandifyData.apiUrl + '/execute', {
 					method: 'POST',
