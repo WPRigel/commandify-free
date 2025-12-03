@@ -1,6 +1,6 @@
 === Commandify – Command Palette, Content Search, Themes Control, Product Edits, Context Actions ===
 Contributors: wprigel
-Tags: admin search, navigation tools, woocommerce action, command-palette, productivity tools
+Tags: admin search, navigation tools, instant action, productivity tools, command palette
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
