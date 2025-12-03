@@ -5,6 +5,7 @@
  * Description: Command palette for WordPress admin - keyboard-first navigation and actions
  * Version: 1.0.2
  * Requires at least: 6.2
+ * Tested up to: 6.9
  * Requires PHP: 7.4
  * Author: WP Rigel
  * Author URI: https://wprigel.com
