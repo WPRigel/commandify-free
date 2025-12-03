@@ -351,6 +351,14 @@ function commandify_register_navigation_commands() {
 					$submenu_url = admin_url( 'admin.php?page=' . $submenu_slug );
 				}
 
+				// Check if any url is broken then skip invalid or broken URLs.
+				if (
+					preg_match_all( '/https?:\/\//i', $submenu_url ) > 1 ||
+					! filter_var( $submenu_url, FILTER_VALIDATE_URL )
+				) {
+					continue;
+				}
+
 				// Hierarchical title format: "Parent → Child".
 				$hierarchical_title = $menu_title . ' → ' . $submenu_title;
 
@@ -420,28 +428,28 @@ function commandify_register_navigation_commands() {
 					}//end if
 				}//end if
 
-					// Build command array.
-					$submenu_command = array(
-						'id'          => $submenu_command_id,
-						'title'       => $hierarchical_title,
-						/* translators: %s: Menu item title */
-						'description' => sprintf( __( 'Navigate to %s', 'commandify' ), $submenu_title ),
-						'type'        => 'navigation',
-						'callback'    => $submenu_url,
-						'category'    => 'navigation',
-						'icon'        => $icon_class,
-						'keywords'    => array_unique( $submenu_keywords ),
-						'capability'  => $submenu_capability,
-						'priority'    => $priority--,
-					);
+				// Build command array.
+				$submenu_command = array(
+					'id'          => $submenu_command_id,
+					'title'       => $hierarchical_title,
+					/* translators: %s: Menu item title */
+					'description' => sprintf( __( 'Navigate to %s', 'commandify' ), $submenu_title ),
+					'type'        => 'navigation',
+					'callback'    => $submenu_url,
+					'category'    => 'navigation',
+					'icon'        => $icon_class,
+					'keywords'    => array_unique( $submenu_keywords ),
+					'capability'  => $submenu_capability,
+					'priority'    => $priority--,
+				);
 
-					// Only add context if it has values (don't add empty arrays).
-					if ( ! empty( $submenu_context ) ) {
-						$submenu_command['context'] = $submenu_context;
-					}
+				// Only add context if it has values (don't add empty arrays).
+				if ( ! empty( $submenu_context ) ) {
+					$submenu_command['context'] = $submenu_context;
+				}
 
-					// Register submenu command.
-					commandify_register_command( $submenu_command );
+				// Register submenu command.
+				commandify_register_command( $submenu_command );
 			}//end foreach
 		} else {
 			// Determine context for top-level menus.

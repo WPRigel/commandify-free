@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Commandify 1.0.0\n"
+"Project-Id-Version: Commandify 1.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commandify\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-12-01T18:45:13+00:00\n"
+"POT-Creation-Date: 2025-12-03T06:06:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 
@@ -275,8 +275,8 @@ msgid "Open your website in a new tab"
 msgstr ""
 
 #. translators: %s: Menu item title
-#: includes/core-commands/navigation-commands.php:428
-#: includes/core-commands/navigation-commands.php:467
+#: includes/core-commands/navigation-commands.php:436
+#: includes/core-commands/navigation-commands.php:475
 msgid "Navigate to %s"
 msgstr ""
 
@@ -381,126 +381,127 @@ msgstr ""
 msgid "Search media..."
 msgstr ""
 
-#: includes/core-commands/search-commands.php:254
-#: includes/core-commands/search-commands.php:485
+#: includes/core-commands/search-commands.php:268
+#: includes/core-commands/search-commands.php:543
 #: pro/src/Features/DynamicPatterns.php:395
 msgid "Edit"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:267
+#: includes/core-commands/search-commands.php:281
 msgid "Preview"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:279
-#: includes/core-commands/search-commands.php:493
+#: includes/core-commands/search-commands.php:293
+#: includes/core-commands/search-commands.php:551
 #: pro/src/Features/DynamicPatterns.php:406
 msgid "View"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:292
+#: includes/core-commands/search-commands.php:306
 #: includes/functions.php:95
 #: includes/functions.php:195
 msgid "Published"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:293
+#: includes/core-commands/search-commands.php:307
 #: includes/functions.php:96
 #: includes/functions.php:196
 msgid "Draft"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:294
+#: includes/core-commands/search-commands.php:308
 #: includes/functions.php:97
 #: includes/functions.php:197
 msgid "Pending Review"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:295
+#: includes/core-commands/search-commands.php:309
 #: includes/functions.php:98
 #: includes/functions.php:198
 msgid "Private"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:300
-#: includes/core-commands/search-commands.php:319
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:363
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:382
+#: includes/core-commands/search-commands.php:314
+#: includes/core-commands/search-commands.php:333
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:372
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:391
 msgid "Change Status"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:304
+#: includes/core-commands/search-commands.php:318
 msgid "Changing status..."
 msgstr ""
 
-#: includes/core-commands/search-commands.php:306
+#: includes/core-commands/search-commands.php:320
 msgid "Change Post Status"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:307
+#: includes/core-commands/search-commands.php:321
 msgid "Select a new status for this post."
 msgstr ""
 
-#: includes/core-commands/search-commands.php:311
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:374
+#: includes/core-commands/search-commands.php:325
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:383
 msgid "New Status"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:327
-#: includes/core-commands/search-commands.php:501
+#: includes/core-commands/search-commands.php:341
+#: includes/core-commands/search-commands.php:559
 msgid "Delete Permanently"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:327
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:448
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:456
+#: includes/core-commands/search-commands.php:341
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:457
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:465
 msgid "Move to Trash"
 msgstr ""
 
 #. translators: %s: Post type singular label in lowercase
-#: includes/core-commands/search-commands.php:333
+#: includes/core-commands/search-commands.php:347
 msgid "Permanently delete this %s?"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:340
+#: includes/core-commands/search-commands.php:382
 #: pro/src/Features/DynamicPatterns.php:420
 msgid "(No title)"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:373
+#: includes/core-commands/search-commands.php:415
 #: pro/src/Features/DynamicPatterns.php:238
 #: pro/src/Features/DynamicPatterns.php:461
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:95
 msgid "No role"
 msgstr ""
 
-#. translators: 1: Email address or filename, 2: Role or file size
-#: includes/core-commands/search-commands.php:382
-#: includes/core-commands/search-commands.php:478
-msgid "%1$s • %2$s"
-msgstr ""
-
-#: includes/core-commands/search-commands.php:389
+#: includes/core-commands/search-commands.php:423
 #: pro/src/Features/DynamicPatterns.php:260
 #: pro/src/Features/DynamicPatterns.php:483
 msgid "Edit Profile"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:397
+#: includes/core-commands/search-commands.php:431
 #: pro/src/Features/DynamicPatterns.php:314
 #: pro/src/Features/DynamicPatterns.php:537
 msgid "View Posts"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:405
+#: includes/core-commands/search-commands.php:439
 #: pro/src/Features/DynamicPatterns.php:321
 #: pro/src/Features/DynamicPatterns.php:544
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:189
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:334
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:413
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:528
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:191
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:336
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:415
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:537
 msgid "Send Email"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:506
+#. translators: 1: Email address or filename, 2: Role or file size
+#: includes/core-commands/search-commands.php:465
+#: includes/core-commands/search-commands.php:536
+msgid "%1$s • %2$s"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:564
 msgid "Permanently delete this media file?"
 msgstr ""
 
@@ -602,7 +603,7 @@ msgid "Invalid command format"
 msgstr ""
 
 #: includes/functions.php:147
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:762
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:771
 msgid "New status is required"
 msgstr ""
 
@@ -621,6 +622,11 @@ msgstr ""
 #. translators: %s: New status label
 #: includes/functions.php:204
 msgid "Status changed to %s"
+msgstr ""
+
+#: includes/integrations/elementor.php:98
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:49
+msgid "Edit with Elementor"
 msgstr ""
 
 #. translators: %s: Post type label
@@ -959,8 +965,8 @@ msgid "Delete Spam"
 msgstr ""
 
 #: pro/src/Features/ActionCommands.php:85
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:457
-#: assets/src/components/CommandPalette.jsx:791
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:466
+#: assets/src/components/CommandPalette.jsx:811
 #: assets/src/components/ConfirmDialog.jsx:43
 #: assets/src/components/FormModal.jsx:302
 msgid "Cancel"
@@ -1995,6 +2001,346 @@ msgstr ""
 msgid "Avatars disabled"
 msgstr ""
 
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:43
+msgid "Elementor Templates"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:44
+msgid "Manage Elementor template library"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:59
+msgid "Elementor Advanced Settings"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:60
+msgid "Configure advanced Elementor options"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:75
+msgid "Elementor Integrations"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:76
+msgid "Configure Elementor integrations"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:91
+msgid "Elementor Performance"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:92
+msgid "Configure Elementor performance settings"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:107
+msgid "Elementor Experiments"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:108
+msgid "Enable or disable experimental features"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:127
+msgid "Elementor: Regenerate CSS"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:128
+msgid "Clear cache and regenerate all Elementor CSS files"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:146
+msgid "Regenerating Elementor CSS files..."
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:159
+msgid "Elementor: Sync Template Library"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:160
+msgid "Re-sync with Elementor Cloud to get latest templates"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:178
+msgid "Syncing Elementor template library..."
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:191
+msgid "Elementor: Clear Cache"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:192
+msgid "Clear all Elementor transients and cached data"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:210
+msgid "Clearing Elementor cache..."
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:223
+msgid "Create Elementor Template"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:224
+msgid "Create a new Elementor template"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:229
+msgid "Search template types..."
+msgstr ""
+
+#. translators: %s: template type label
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:268
+msgid "Create %s Template"
+msgstr ""
+
+#. translators: %s: template type label
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:273
+msgid "Creates a new %s template and opens in Elementor"
+msgstr ""
+
+#. translators: 1: template type label, 2: date and time
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:295
+msgid "New %1$s Template - %2$s"
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:314
+msgid "Failed to create template: %s"
+msgstr ""
+
+#. translators: %s: template name
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:331
+msgid "Template \"%s\" created! Opening Elementor editor..."
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:379
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:392
+msgid "Page"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:80
+msgid "Export Template"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:95
+msgid "Copy Shortcode"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:112
+msgid "Duplicate Template"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:129
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:133
+msgid "Rename Template"
+msgstr ""
+
+#. translators: %s: current template name
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:136
+msgid "Current name: %s"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:142
+msgid "New Template Name"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:144
+msgid "Enter new name..."
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:149
+msgid "Rename"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:227
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:873
+msgid "Nothing to copy"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:233
+msgid "Shortcode copied to clipboard!"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:250
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:318
+msgid "Template ID is required"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:260
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:335
+msgid "Template not found"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:267
+msgid "Copy"
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:280
+msgid "Failed to duplicate template: %s"
+msgstr ""
+
+#. translators: %s: new template name
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:298
+msgid "Template duplicated! New template: %s"
+msgstr ""
+
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:325
+msgid "Template name is required"
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:354
+msgid "Failed to rename template: %s"
+msgstr ""
+
+#. translators: 1: old name, 2: new name
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:364
+msgid "Template renamed from \"%1$s\" to \"%2$s\""
+msgstr ""
+
+#: pro/src/Integration/Elementor/RestEndpoints.php:78
+#: pro/src/Integration/Elementor/RestEndpoints.php:121
+msgid "Elementor is not active."
+msgstr ""
+
+#: pro/src/Integration/Elementor/RestEndpoints.php:90
+msgid "Elementor CSS files regenerated successfully!"
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Elementor/RestEndpoints.php:100
+msgid "Error regenerating CSS: %s"
+msgstr ""
+
+#: pro/src/Integration/Elementor/RestEndpoints.php:134
+msgid "Could not access Elementor template library."
+msgstr ""
+
+#: pro/src/Integration/Elementor/RestEndpoints.php:146
+msgid "Template library synced successfully!"
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Elementor/RestEndpoints.php:156
+msgid "Error syncing library: %s"
+msgstr ""
+
+#. translators: %d: number of transients cleared
+#: pro/src/Integration/Elementor/RestEndpoints.php:195
+msgid "Elementor cache cleared! (%d transients removed)"
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Elementor/RestEndpoints.php:207
+msgid "Error clearing cache: %s"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:44
+msgid "Switch to User"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:45
+msgid "Switch to another user account"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:50
+msgid "Search users to switch to..."
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:114
+msgid "No users available to switch to"
+msgstr ""
+
+#. translators: %s: search query
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:117
+msgid "No users found for \"%s\""
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:122
+msgid "You can only switch to users with equal or lower privileges."
+msgstr ""
+
+#. translators: %s: original user display name
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:147
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:221
+msgid "Switch Back to %s"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:150
+msgid "Return to your original user account"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:167
+msgid "User Switch Status"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:168
+msgid "View your current user switching status"
+msgstr ""
+
+#. translators: %s: current user display name
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:199
+msgid "Switched to: %s"
+msgstr ""
+
+#. translators: %s: original user display name
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:204
+msgid "Original user: %s (%s)"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:212
+msgid "Currently Switched"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:234
+msgid "Not Currently Switched"
+msgstr ""
+
+#. translators: %s: current user display name and email
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:237
+msgid "Logged in as: %s (%s)"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:245
+msgid "Normal Session"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:252
+msgid "View Profile"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:294
+msgid "Switch To"
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:356
+msgid "User ID is required."
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:364
+msgid "You do not have permission to switch to this user."
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:373
+msgid "User not found."
+msgstr ""
+
+#. translators: %s: user display name
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:384
+msgid "Switching to %s..."
+msgstr ""
+
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:403
+msgid "Not currently switched to another user."
+msgstr ""
+
+#. translators: %s: original user display name
+#: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:414
+msgid "Switching back to %s..."
+msgstr ""
+
 #: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:39
 msgid "Search Customers"
 msgstr ""
@@ -2032,45 +2378,45 @@ msgid "Search customers without orders..."
 msgstr ""
 
 #. translators: %d: Number of orders
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:147
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:149
 msgid "%d orders"
 msgstr ""
 
 #. translators: %s: Total amount spent
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:149
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:151
 msgid "Total: %s"
 msgstr ""
 
 #. translators: %s: Last order date
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:153
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:155
 msgid "Last order: %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:155
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:157
 msgid "No orders yet"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:172
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:320
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:421
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:174
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:322
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:423
 msgid "Edit Customer"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:173
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:175
 msgid "Edit customer profile"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:180
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:327
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:182
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:329
 msgid "View Orders"
 msgstr ""
 
 #. translators: %d: Number of orders
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:182
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:184
 msgid "View all %d orders"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:190
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:192
 msgid "Send an email to this customer"
 msgstr ""
 
@@ -2086,302 +2432,298 @@ msgstr ""
 msgid "Search orders by number, customer name or email..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:55
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:56
 msgid "Recent Orders"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:57
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:58
 msgid "View and search recent orders"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:65
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:66
 msgid "Search recent orders..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:74
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:75
 msgid "Pending Orders"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:76
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:77
 msgid "View orders awaiting processing"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:84
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:85
 msgid "Search pending orders..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:93
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:94
 msgid "Failed Orders"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:95
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:96
 msgid "View orders that failed payment"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:103
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:104
 msgid "Search failed orders..."
 msgstr ""
 
 #. translators: %d: Number of items in the order
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:329
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:338
 msgid "%d items"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:346
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:355
 msgid "View Order Details"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:368
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:377
 msgid "Change Status for Order #%s"
 msgstr ""
 
 #. translators: %s: Current order status
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:370
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:379
 msgid "Current status: %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:378
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:387
 msgid "Select the new order status"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:390
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:408
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:399
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:417
 msgid "Add Note"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:395
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:404
 msgid "Add Note to Order #%s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:396
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:405
 msgid "Add a private note to this order. This note will be visible to administrators only."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:400
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:409
 msgid "Order Note"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:402
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:411
 msgid "Enter your note here..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:405
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:414
 msgid "This note will be added to the order activity log."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:416
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:425
 msgid "Send Order Details"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:425
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:434
 msgid "Resend New Order Notification"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:437
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:446
 msgid "View Customer"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:454
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:463
 msgid "Move Order #%s to Trash?"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:455
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:464
 msgid "This order will be moved to trash. You can restore it later from the trash."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:464
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:473
 msgid "Recalculate Totals"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:473
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:482
 msgid "Copy Order Number"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:488
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:497
 msgid "Copy Customer Email"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:503
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:512
 msgid "Send Custom Email"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:508
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:517
 msgid "Send Email to Customer"
 msgstr ""
 
 #. translators: %s: Customer email address
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:510
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:519
 msgid "Send to: %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:514
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:523
 msgid "Subject"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:516
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:525
 msgid "Email subject..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:521
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:530
 msgid "Message"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:523
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:532
 msgid "Your message..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:536
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:554
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:545
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:563
 msgid "Apply Coupon"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:542
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:551
 msgid "Apply Coupon to Order #%s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:543
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:552
 msgid "Enter a coupon code to apply discount to this order."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:547
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:556
 msgid "Coupon Code"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:549
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:558
 msgid "Enter coupon code..."
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:551
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:560
 msgid "The coupon must be valid and active."
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:561
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:570
 msgid "Order #%s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:579
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:607
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:642
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:669
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:755
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:795
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:832
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:883
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:940
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:588
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:616
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:651
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:678
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:764
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:804
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:841
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:892
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:949
 msgid "Order ID is required"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:587
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:622
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:650
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:678
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:770
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:803
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:840
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:891
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:955
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:596
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:631
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:659
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:687
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:779
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:812
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:849
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:900
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:964
 msgid "Order not found"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:591
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:600
 msgid "Order marked as complete via Commandify"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:596
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:605
 msgid "Order #%s marked as complete"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:614
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:623
 msgid "Note text is required"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:632
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:641
 msgid "Note added to order #%s"
 msgstr ""
 
 #. translators: %s: Customer email address
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:659
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:668
 msgid "Order details sent to %s"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:700
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:709
 msgid "New order notification sent for order #%s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:775
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:784
 msgid "Status changed via Commandify"
 msgstr ""
 
 #. translators: %1$s: Order number, %2$s: Old status, %3$s: New status
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:781
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:790
 msgid "Order #%1$s status changed from %2$s to %3$s"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:815
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:824
 msgid "Failed to trash order #%s"
 msgstr ""
 
 #. translators: %s: Order number
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:822
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:831
 msgid "Order #%s moved to trash"
 msgstr ""
 
 #. translators: %1$s: Order number, %2$s: New total
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:851
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:860
 msgid "Order #%1$s totals recalculated. New total: %2$s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:864
-msgid "Nothing to copy"
-msgstr ""
-
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:870
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:879
 msgid "Copied to clipboard!"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:899
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:908
 msgid "Customer email not found"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:911
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:920
 msgid "Failed to send email"
 msgstr ""
 
 #. translators: %s: Email subject
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:918
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:927
 msgid "Custom email sent: \"%s\""
 msgstr ""
 
 #. translators: %s: Customer email address
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:927
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:936
 msgid "Email sent to %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:947
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:956
 msgid "Coupon code is required"
 msgstr ""
 
 #. translators: %s: Coupon code
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:966
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:975
 msgid "Coupon \"%s\" does not exist"
 msgstr ""
 
 #. translators: %s: Coupon code
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:975
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:984
 msgid "Coupon \"%s\" has already been applied to this order"
 msgstr ""
 
 #. translators: %1$s: Coupon code, %2$s: Discount, %3$s: New total
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:1000
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:1009
 msgid "Coupon \"%1$s\" applied successfully. Discount: %2$s. New total: %3$s"
 msgstr ""
 
@@ -2723,70 +3065,70 @@ msgstr ""
 msgid "Start typing to search commands"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:335
-#: assets/src/components/CommandPalette.jsx:463
-#: assets/src/components/CommandPalette.jsx:485
+#: assets/src/components/CommandPalette.jsx:351
+#: assets/src/components/CommandPalette.jsx:479
+#: assets/src/components/CommandPalette.jsx:501
 msgid "Command executed successfully"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:339
-#: assets/src/components/CommandPalette.jsx:448
-#: assets/src/components/CommandPalette.jsx:663
+#: assets/src/components/CommandPalette.jsx:355
+#: assets/src/components/CommandPalette.jsx:464
+#: assets/src/components/CommandPalette.jsx:683
 msgid "Command execution failed"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:346
+#: assets/src/components/CommandPalette.jsx:362
 msgid "An error occurred"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:392
-#: assets/src/components/CommandPalette.jsx:764
+#: assets/src/components/CommandPalette.jsx:408
+#: assets/src/components/CommandPalette.jsx:784
 msgid "Settings handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:666
+#: assets/src/components/CommandPalette.jsx:686
 msgid "An error occurred while executing the command"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:779
+#: assets/src/components/CommandPalette.jsx:799
 msgid "Toggle handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:788
+#: assets/src/components/CommandPalette.jsx:808
 #: assets/src/components/ConfirmDialog.jsx:32
 msgid "Confirm Action"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:789
+#: assets/src/components/CommandPalette.jsx:809
 msgid "Are you sure you want to proceed?"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:790
+#: assets/src/components/CommandPalette.jsx:810
 #: assets/src/components/ConfirmDialog.jsx:51
 msgid "Confirm"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:941
+#: assets/src/components/CommandPalette.jsx:961
 msgid "Type a command or search..."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:962
+#: assets/src/components/CommandPalette.jsx:982
 msgid "Navigate"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:965
+#: assets/src/components/CommandPalette.jsx:985
 msgid "Select"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:969
+#: assets/src/components/CommandPalette.jsx:989
 msgid "Back"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:973
+#: assets/src/components/CommandPalette.jsx:993
 msgid "Close"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:978
+#: assets/src/components/CommandPalette.jsx:998
 msgid "commands"
 msgstr ""
 
