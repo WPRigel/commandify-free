@@ -417,6 +417,47 @@ function search_users_callback( $query ) {
 		// Get user avatar URL
 		$user_avatar = get_avatar_url( $user->ID, array( 'size' => 32 ) );
 
+		$actions = array(
+			array(
+				'id'       => 'edit-user-' . $user->ID,
+				'title'    => __( 'Edit Profile', 'commandify' ),
+				'type'     => 'navigation',
+				'callback' => get_edit_user_link( $user->ID ),
+				'icon'     => 'dashicons-edit',
+				'target'   => '_self',
+			),
+			array(
+				'id'       => 'view-user-posts-' . $user->ID,
+				'title'    => __( 'View Posts', 'commandify' ),
+				'type'     => 'navigation',
+				'callback' => admin_url( 'edit.php?author=' . $user->ID ),
+				'icon'     => 'dashicons-admin-post',
+				'target'   => '_self',
+			),
+			array(
+				'id'       => 'email-user-' . $user->ID,
+				'title'    => __( 'Send Email', 'commandify' ),
+				'type'     => 'navigation',
+				'callback' => 'mailto:' . $user->user_email,
+				'icon'     => 'dashicons-email',
+				'target'   => '_blank',
+			),
+		);
+
+		/**
+		 * Filter the actions available for a user in search results.
+		 *
+		 * Allows third-party plugins and integrations to add custom actions
+		 * to user search results (e.g., "Switch To" from User Switching plugin).
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array   $actions Array of action items.
+		 * @param WP_User $user    The user object.
+		 * @param string  $context Context (always 'users' for user search).
+		 */
+		$actions = apply_filters( 'commandify_search_user_actions', $actions, $user, 'users' );
+
 		$results[] = array(
 			'id'          => 'user-' . $user->ID,
 			'title'       => $user->display_name,
@@ -425,32 +466,7 @@ function search_users_callback( $query ) {
 			'type'        => 'submenu',
 			'icon'        => $user_avatar ? $user_avatar : 'dashicons-admin-users',
 			'category'    => 'users',
-			'actions'     => array(
-				array(
-					'id'       => 'edit-user-' . $user->ID,
-					'title'    => __( 'Edit Profile', 'commandify' ),
-					'type'     => 'navigation',
-					'callback' => get_edit_user_link( $user->ID ),
-					'icon'     => 'dashicons-edit',
-					'target'   => '_self',
-				),
-				array(
-					'id'       => 'view-user-posts-' . $user->ID,
-					'title'    => __( 'View Posts', 'commandify' ),
-					'type'     => 'navigation',
-					'callback' => admin_url( 'edit.php?author=' . $user->ID ),
-					'icon'     => 'dashicons-admin-post',
-					'target'   => '_self',
-				),
-				array(
-					'id'       => 'email-user-' . $user->ID,
-					'title'    => __( 'Send Email', 'commandify' ),
-					'type'     => 'navigation',
-					'callback' => 'mailto:' . $user->user_email,
-					'icon'     => 'dashicons-email',
-					'target'   => '_blank',
-				),
-			),
+			'actions'     => $actions,
 		);
 	}//end foreach
 

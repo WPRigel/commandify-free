@@ -607,7 +607,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 				// If the result contains a redirect, navigate to it
 				if ( result.redirect ) {
-					window.location.href = result.redirect;
+					// Decode HTML entities in redirect URL (WordPress REST API encodes them)
+					const textarea = document.createElement( 'textarea' );
+					textarea.innerHTML = result.redirect;
+					const decodedUrl = textarea.value;
+					window.location.href = decodedUrl;
 					return;
 				}
 

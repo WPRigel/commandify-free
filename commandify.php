@@ -26,7 +26,6 @@ define( 'COMMANDIFY_VERSION', '1.0.1' );
 define( 'COMMANDIFY_FILE', __FILE__ );
 define( 'COMMANDIFY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COMMANDIFY_URL', plugin_dir_url( __FILE__ ) );
-define( 'COMMANDIFY_DEV_MODE', true ); // Enable Pro features for local development
 
 /**
  * Load Composer autoloader first
@@ -110,28 +109,6 @@ function load_integrations() {
 }
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_integrations', 5 );
 
-/**
- * Load Pro integrations - only if Pro version is active
- */
-function load_pro_integrations() {
-	// Check if this is the Pro version (bypass for local development).
-	if ( ! commandify_fs()->can_use_premium_code() && ! defined( 'COMMANDIFY_DEV_MODE' ) ) {
-		return;
-	}
-
-	// Elementor Pro integration.
-	$elementor_pro_path = COMMANDIFY_PATH . 'pro/src/Integration/Elementor/Elementor.php';
-	if ( file_exists( $elementor_pro_path ) ) {
-		require_once $elementor_pro_path;
-		require_once COMMANDIFY_PATH . 'pro/src/Integration/Elementor/RestEndpoints.php';
-		require_once COMMANDIFY_PATH . 'pro/src/Integration/Elementor/commands/TemplateCommands.php';
-		require_once COMMANDIFY_PATH . 'pro/src/Integration/Elementor/commands/ActionCommands.php';
-
-		// Initialize Elementor Pro integration.
-		\Commandify\Pro\Integration\Elementor\Elementor::init();
-	}
-}
-add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_pro_integrations', 25 );
 
 /**
  * Initialize plugin - after command files are loaded.

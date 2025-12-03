@@ -4,7 +4,7 @@ Tags: admin search, navigation tools, woocommerce action, command-palette, produ
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -223,6 +223,29 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 
 == Changelog ==
 
+= 1.0.2 – December 02, 2025 =
+* [New] Elementor integration (Free & Pro): Search templates, add "Edit with Elementor" action to posts and pages, export/copy/duplicate/rename templates, create new templates (all types), regenerate CSS, sync library, clear cache.
+* [New] User Switching integration (Pro): "Switch to User" command (shows 20 recent users), adds "Switch To" action in user search, switch back to original account, "User Switch Status" command showing session, clean multisite-compatible URLs, direct switching/toast on all actions.
+* [New] Instant Results for search commands (loads static results instantly).
+* [New] Dynamic action handler system for extensible command execution.
+* [New] Static results preloading in Registry for zero-latency commands.
+* [New] HTML entity decoding for redirect URLs (REST API compatibility).
+* [New] Added `commandify_search_user_actions` filter (for user actions via third parties).
+* [New] Added `commandify_search_{post_type}_actions` and `commandify_search_post_type_args` filters (customize CPT actions and queries).
+* [New] COMMANDIFY_DEV_MODE constant for local Pro development.
+* [Fix] Fixed ampersand (&) issues in URLs for navigation/redirects.
+* [Fix] Fixed "Command not found" for dynamic main action commands.
+* [Fix] Fixed duplicate "Templates → Theme Builder" command (Elementor).
+* [Fix] "Switch Back" action in status command now executes correctly.
+* [Improvement] WooCommerce "Search Orders" now shows 10 recent orders by default (Processing, On-hold, Completed, Pending).
+* [Improvement] WooCommerce "Search Customers" now shows 10 recent customers by registration date by default.
+* [Improvement] Consistent search experience across WooCommerce, Posts, Users, and Media commands with instant results.
+* [Improvement] Better code organization and dedicated integration folders.
+* [Improvement] Consistent file structure for all integrations (WooCommerce, Elementor, User Switching).
+* [Improvement] Architecture: moved User Switching redirects to PHP callbacks, better integration load order, checks use WordPress core capabilities (e.g. edit_users).
+* [Improvement] Dynamic form options now evaluate callables before frontend.
+* [Improvement] Added comprehensive testing docs and implementation guides.
+
 = 1.0.1 – December 01, 2025 =
 * [New] Visit Site command lets you quickly open your site in a new tab.
 * [New] Added the ability to log out instantly using the palette.
@@ -245,6 +268,12 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Major Pro update with Elementor and User Switching integrations! Adds 15+ new commands for Elementor template management and fast user account switching. Includes performance improvements with instant results and better URL handling.
+
+= 1.0.1 =
+Enhanced search experience with user avatars, media thumbnails, and improved debouncing.
 
 = 1.0.0 =
 Initial release. Press Cmd+K or Ctrl+K to open the palette.
