@@ -224,13 +224,13 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 == Changelog ==
 
 = 1.0.3 – December 09, 2025 =
+* [New] Bricks integration: "Edit with Bricks" action now respects Bricks settings - only shows for post types enabled in Bricks settings (Settings → Post Types).
+* [New] Bricks integration: Dynamic bricks support for all Bricks-enabled post types based on settings.
 * [New] Contact Form 7 integration (Pro): Search all CF7 forms with actions (Edit Form, Copy Shortcode, Duplicate Form, Delete Form, View Submissions).
 * [New] Contact Form 7 integration (Pro): Search posts, pages, and custom post types containing CF7 shortcodes with form-specific actions.
 * [New] Contact Form 7 integration (Pro): Flamingo submissions search - Search all form submissions with actions (View Details, Copy Email, Mark as Spam/Not Spam, Move to Trash, Delete Permanently).
 * [New] Contact Form 7 integration (Pro): "View Submissions" action on forms and posts/pages - Shows 10 recent submissions per form with full action support.
 * [New] Contact Form 7 integration (Pro): Search functionality uses WordPress's `s` parameter for efficient database-level searching (matching Flamingo admin behavior).
-* [Fix] Bricks integration: "Edit with Bricks" action now respects Bricks settings - only shows for post types enabled in Bricks settings (Settings → Post Types).
-* [Fix] Bricks integration: Fixed "Command not found" error for "Edit with Bricks" action in post/page search results.
 * [Fix] Contact Form 7 integration: Fixed email display and copy - properly extracts email from "Name <email@domain.com>" format.
 * [Fix] Contact Form 7 integration: Fixed HTML entity encoding issues in email addresses and descriptions.
 * [Fix] Contact Form 7 integration: Fixed search contact form command not appearing - filter registration timing issue resolved.
@@ -239,7 +239,6 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * [Improvement] Contact Form 7 integration: Search submissions now includes spam submissions with "Mark as Not Spam" option.
 * [Improvement] Contact Form 7 integration: Post search shows post type label in description (e.g., "Post • Contains form: Contact Form 1").
 * [Improvement] Contact Form 7 integration: Optimized SQL queries for faster post/page search with CF7 shortcodes.
-* [Improvement] Bricks integration: Dynamic filter registration for all Bricks-enabled post types based on settings.
 
 = 1.0.2 – December 02, 2025 =
 * [New] Elementor integration (Free & Pro): Search templates, add "Edit with Elementor" action to posts and pages, export/copy/duplicate/rename templates, create new templates (all types), regenerate CSS, sync library, clear cache.
@@ -286,6 +285,9 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Bricks and Contact Form 7 integrations are now available in the Pro version. Update for expanded compatibility and new features.
 
 = 1.0.2 =
 Major Pro update with Elementor and User Switching integrations! Adds 15+ new commands for Elementor template management and fast user account switching. Includes performance improvements with instant results and better URL handling.
