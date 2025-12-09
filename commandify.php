@@ -77,6 +77,9 @@ if ( ! function_exists( 'commandify_fs' ) ) {
 
 	// Init Freemius.
 	commandify_fs();
+
+	commandify_fs()->add_filter( 'pricing/show_annual_in_monthly', '__return_false' );
+
 	// Signal that SDK was initiated.
 	do_action( 'commandify_fs_loaded' );
 }//end if
