@@ -67,6 +67,8 @@ class Registry {
 		$user_commands = array();
 
 		foreach ( $this->commands as $command ) {
+			// Allow filtering of individual commands before capability check.
+			$command = apply_filters( 'commandify_modify_command', $command );
 			// Skip pattern type commands - they're used internally for dynamic pattern detection.
 			// Patterns are passed separately to JavaScript via commandifyPro.patterns
 			if ( 'pattern' === $command['type'] ) {

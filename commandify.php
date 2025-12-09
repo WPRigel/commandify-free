@@ -3,10 +3,11 @@
  * Plugin Name: Commandify
  * Plugin URI: https://wprigel.com/commandify
  * Description: Command palette for WordPress admin - keyboard-first navigation and actions
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires at least: 6.2
+ * Tested up to: 6.9
  * Requires PHP: 7.4
- * Author: WP Rigel
+ * Author: wpRigel
  * Author URI: https://wprigel.com
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -22,7 +23,7 @@ namespace WpRigel\Commandify;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'COMMANDIFY_VERSION', '1.0.2' );
+define( 'COMMANDIFY_VERSION', '1.0.3' );
 define( 'COMMANDIFY_FILE', __FILE__ );
 define( 'COMMANDIFY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COMMANDIFY_URL', plugin_dir_url( __FILE__ ) );
@@ -76,6 +77,9 @@ if ( ! function_exists( 'commandify_fs' ) ) {
 
 	// Init Freemius.
 	commandify_fs();
+
+	commandify_fs()->add_filter( 'pricing/show_annual_in_monthly', '__return_false' );
+
 	// Signal that SDK was initiated.
 	do_action( 'commandify_fs_loaded' );
 }//end if
