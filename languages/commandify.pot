@@ -1,15 +1,15 @@
-# Copyright (C) 2025 WP Rigel
+# Copyright (C) 2025 wpRigel
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Commandify 1.0.2\n"
+"Project-Id-Version: Commandify 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commandify\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-12-03T06:06:17+00:00\n"
+"POT-Creation-Date: 2025-12-09T11:19:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 
@@ -27,7 +27,7 @@ msgid "Command palette for WordPress admin - keyboard-first navigation and actio
 msgstr ""
 
 #. Author of the plugin
-msgid "WP Rigel"
+msgid "wpRigel"
 msgstr ""
 
 #. Author URI of the plugin
@@ -400,6 +400,7 @@ msgstr ""
 #: includes/core-commands/search-commands.php:306
 #: includes/functions.php:95
 #: includes/functions.php:195
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:270
 msgid "Published"
 msgstr ""
 
@@ -447,10 +448,12 @@ msgstr ""
 
 #: includes/core-commands/search-commands.php:341
 #: includes/core-commands/search-commands.php:559
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:369
 msgid "Delete Permanently"
 msgstr ""
 
 #: includes/core-commands/search-commands.php:341
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:378
 #: pro/src/Integration/WooCommerce/commands/OrderCommands.php:457
 #: pro/src/Integration/WooCommerce/commands/OrderCommands.php:465
 msgid "Move to Trash"
@@ -496,8 +499,10 @@ msgid "Send Email"
 msgstr ""
 
 #. translators: 1: Email address or filename, 2: Role or file size
+#. translators: %1$s: Post type label, %2$s: Form description
 #: includes/core-commands/search-commands.php:465
 #: includes/core-commands/search-commands.php:536
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:278
 msgid "%1$s • %2$s"
 msgstr ""
 
@@ -608,6 +613,7 @@ msgid "New status is required"
 msgstr ""
 
 #: includes/functions.php:156
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:281
 msgid "Post not found"
 msgstr ""
 
@@ -860,6 +866,7 @@ msgstr ""
 
 #. translators: %s: Post type label
 #: pro/src/ContextualCommands/PostCommands.php:81
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:512
 msgid "Move %s to Trash"
 msgstr ""
 
@@ -895,6 +902,7 @@ msgstr ""
 
 #. translators: %s: Post type label
 #: pro/src/ContextualCommands/PostCommands.php:206
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:481
 msgid "View %s"
 msgstr ""
 
@@ -2001,6 +2009,587 @@ msgstr ""
 msgid "Avatars disabled"
 msgstr ""
 
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:47
+msgid "Bricks: Regenerate CSS"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:48
+msgid "Regenerate all Bricks CSS files"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:66
+msgid "Regenerating Bricks CSS files..."
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:79
+msgid "Bricks: Clear Cache"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:80
+msgid "Clear all Bricks transients and cached data"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:98
+msgid "Clearing Bricks cache..."
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:111
+msgid "Create Bricks Template"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:112
+msgid "Create a new Bricks template"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:117
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:229
+msgid "Search template types..."
+msgstr ""
+
+#. translators: %s: template type label
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:156
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:268
+msgid "Create %s Template"
+msgstr ""
+
+#. translators: %s: template type label
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:161
+msgid "Creates a new %s template and opens in Bricks"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:188
+msgid "Header"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:193
+msgid "Footer"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:198
+msgid "Single"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:203
+msgid "Section"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:208
+msgid "Popup"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:213
+msgid "Archive"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:218
+msgid "Search Results"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:223
+msgid "Error Page"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:235
+msgid "WooCommerce - Product Archive"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:240
+msgid "WooCommerce - Single Product"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:245
+msgid "WooCommerce - Cart"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:250
+msgid "WooCommerce - Empty Cart"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:255
+msgid "WooCommerce - Checkout"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:260
+msgid "WooCommerce - Pay"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:265
+msgid "WooCommerce - Thank You"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:270
+msgid "WooCommerce - Order Receipt"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:275
+msgid "WooCommerce - Account - Login"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:280
+msgid "WooCommerce - Account - Lost Password"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:285
+msgid "WooCommerce - Account - Lost Password (Confirmation)"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:290
+msgid "WooCommerce - Account - Reset Password"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:295
+msgid "WooCommerce - Account - Dashboard"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:300
+msgid "WooCommerce - Account - Orders"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:305
+msgid "WooCommerce - Account - View Order"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:310
+msgid "WooCommerce - Account - Downloads"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:315
+msgid "WooCommerce - Account - Addresses"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:320
+msgid "WooCommerce - Account - Edit Address"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:325
+msgid "WooCommerce - Account - Edit Account"
+msgstr ""
+
+#. translators: 1: template type label, 2: date and time
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:359
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:295
+msgid "New %1$s Template - %2$s"
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:378
+#: pro/src/Integration/Elementor/commands/ActionCommands.php:314
+msgid "Failed to create template: %s"
+msgstr ""
+
+#. translators: %s: template name
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:394
+msgid "Template \"%s\" created! Opening Bricks builder..."
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:69
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:236
+msgid "Edit with Bricks"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:91
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:80
+msgid "Export Template"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:106
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:124
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:95
+msgid "Copy Shortcode"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:123
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:112
+msgid "Duplicate Template"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:140
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:144
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:129
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:133
+msgid "Rename Template"
+msgstr ""
+
+#. translators: %s: current template name
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:147
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:136
+msgid "Current name: %s"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:153
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:142
+msgid "New Template Name"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:155
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:144
+msgid "Enter new name..."
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:160
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:149
+msgid "Rename"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:240
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:296
+msgid "Opening Bricks builder..."
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:271
+msgid "Post ID is required"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:388
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:227
+#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:873
+msgid "Nothing to copy"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:394
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:233
+msgid "Shortcode copied to clipboard!"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:411
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:479
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:250
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:318
+msgid "Template ID is required"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:421
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:505
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:260
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:335
+msgid "Template not found"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:428
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:267
+msgid "Copy"
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:441
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:280
+msgid "Failed to duplicate template: %s"
+msgstr ""
+
+#. translators: %s: new template name
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:459
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:298
+msgid "Template duplicated! New template: %s"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:486
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:325
+msgid "Template name is required"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:495
+msgid "Template name is too long. Maximum 200 characters allowed."
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:524
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:354
+msgid "Failed to rename template: %s"
+msgstr ""
+
+#. translators: 1: old name, 2: new name
+#: pro/src/Integration/Bricks/commands/TemplateCommands.php:534
+#: pro/src/Integration/Elementor/commands/TemplateCommands.php:364
+msgid "Template renamed from \"%1$s\" to \"%2$s\""
+msgstr ""
+
+#: pro/src/Integration/Bricks/RestEndpoints.php:67
+msgid "Bricks is not active."
+msgstr ""
+
+#: pro/src/Integration/Bricks/RestEndpoints.php:80
+msgid "Bricks CSS files will be regenerated on next page load."
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Bricks/RestEndpoints.php:90
+#: pro/src/Integration/Elementor/RestEndpoints.php:100
+msgid "Error regenerating CSS: %s"
+msgstr ""
+
+#. translators: %d: number of transients cleared
+#: pro/src/Integration/Bricks/RestEndpoints.php:127
+msgid "Bricks cache cleared! (%d transients removed)"
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Bricks/RestEndpoints.php:139
+#: pro/src/Integration/Elementor/RestEndpoints.php:207
+msgid "Error clearing cache: %s"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:114
+msgid "Edit Form"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:128
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:102
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:546
+msgid "Copying shortcode..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:134
+msgid "Duplicate Form"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:138
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:112
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:556
+msgid "Duplicating form..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:146
+msgid "Delete Form"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:157
+msgid "View Submissions"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:161
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:579
+msgid "Loading submissions..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:266
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:295
+msgid "Form not found."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:278
+msgid "Shortcode copied to clipboard"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:303
+msgid "You do not have permission to duplicate this form."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:315
+msgid "Failed to duplicate form."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/FormCommands.php:323
+msgid "Form duplicated. Opening editor..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:40
+msgid "Search Content with Contact Forms"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:41
+msgid "Find posts, pages, and other content types that contain Contact Form 7 shortcodes"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:47
+msgid "Search content with forms..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:88
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:532
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:323
+msgid "Edit Form: %s"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:98
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:542
+msgid "Copy Shortcode: %s"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:108
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:552
+msgid "Duplicate Form: %s"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:120
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:564
+msgid "Delete Form: %s"
+msgstr ""
+
+#. translators: %s: Form names
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:272
+msgid "Contains form: %s"
+msgid_plural "Contains forms: %s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:379
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:405
+msgid "Post not found."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:383
+msgid "You do not have permission to copy this post."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:391
+msgid "Post content copied to clipboard!"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:409
+msgid "You do not have permission to duplicate this post."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:424
+msgid "Failed to duplicate post: %s"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:448
+msgid "Post duplicated! Opening editor..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:471
+msgid "Edit %s"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:491
+msgid "Copy %s Content"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:495
+msgid "Copying content..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:501
+msgid "Duplicate %s"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:505
+msgid "Duplicating..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/PostSearchCommands.php:575
+msgid "View Submissions: %s"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:37
+msgid "Search Form Submissions"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:38
+msgid "Find Contact Form 7 submissions stored by Flamingo"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:44
+msgid "Search submissions by form, email, or content..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:239
+msgid "(No Subject)"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:261
+msgid "Form: %s"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:268
+msgid "Spam"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:311
+msgid "View Submission Details"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:335
+msgid "Copy Email Address"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:339
+msgid "Copying email..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:347
+msgid "Mark as Not Spam"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:351
+msgid "Marking as not spam..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:356
+msgid "Mark as Spam"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:360
+msgid "Marking as spam..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:373
+msgid "Deleting..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:382
+msgid "Moving to trash..."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:445
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:525
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:578
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:631
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:684
+msgid "Flamingo is not active."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:454
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:534
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:587
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:640
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:693
+msgid "Invalid submission ID."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:462
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:542
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:595
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:648
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:474
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:554
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:607
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:660
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:713
+msgid "Submission not found."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:484
+msgid "No email address found."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:510
+msgid "Email address copied to clipboard"
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:563
+msgid "Submission marked as spam."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:616
+msgid "Submission marked as not spam."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:669
+msgid "Submission moved to trash."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:701
+msgid "You do not have permission to delete submissions."
+msgstr ""
+
+#: pro/src/Integration/ContactForm7/commands/SubmissionCommands.php:722
+msgid "Submission deleted permanently."
+msgstr ""
+
 #: pro/src/Integration/Elementor/commands/ActionCommands.php:43
 msgid "Elementor Templates"
 msgstr ""
@@ -2085,28 +2674,9 @@ msgstr ""
 msgid "Create a new Elementor template"
 msgstr ""
 
-#: pro/src/Integration/Elementor/commands/ActionCommands.php:229
-msgid "Search template types..."
-msgstr ""
-
-#. translators: %s: template type label
-#: pro/src/Integration/Elementor/commands/ActionCommands.php:268
-msgid "Create %s Template"
-msgstr ""
-
 #. translators: %s: template type label
 #: pro/src/Integration/Elementor/commands/ActionCommands.php:273
 msgid "Creates a new %s template and opens in Elementor"
-msgstr ""
-
-#. translators: 1: template type label, 2: date and time
-#: pro/src/Integration/Elementor/commands/ActionCommands.php:295
-msgid "New %1$s Template - %2$s"
-msgstr ""
-
-#. translators: %s: error message
-#: pro/src/Integration/Elementor/commands/ActionCommands.php:314
-msgid "Failed to create template: %s"
 msgstr ""
 
 #. translators: %s: template name
@@ -2119,87 +2689,6 @@ msgstr ""
 msgid "Page"
 msgstr ""
 
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:80
-msgid "Export Template"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:95
-msgid "Copy Shortcode"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:112
-msgid "Duplicate Template"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:129
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:133
-msgid "Rename Template"
-msgstr ""
-
-#. translators: %s: current template name
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:136
-msgid "Current name: %s"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:142
-msgid "New Template Name"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:144
-msgid "Enter new name..."
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:149
-msgid "Rename"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:227
-#: pro/src/Integration/WooCommerce/commands/OrderCommands.php:873
-msgid "Nothing to copy"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:233
-msgid "Shortcode copied to clipboard!"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:250
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:318
-msgid "Template ID is required"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:260
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:335
-msgid "Template not found"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:267
-msgid "Copy"
-msgstr ""
-
-#. translators: %s: error message
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:280
-msgid "Failed to duplicate template: %s"
-msgstr ""
-
-#. translators: %s: new template name
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:298
-msgid "Template duplicated! New template: %s"
-msgstr ""
-
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:325
-msgid "Template name is required"
-msgstr ""
-
-#. translators: %s: error message
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:354
-msgid "Failed to rename template: %s"
-msgstr ""
-
-#. translators: 1: old name, 2: new name
-#: pro/src/Integration/Elementor/commands/TemplateCommands.php:364
-msgid "Template renamed from \"%1$s\" to \"%2$s\""
-msgstr ""
-
 #: pro/src/Integration/Elementor/RestEndpoints.php:78
 #: pro/src/Integration/Elementor/RestEndpoints.php:121
 msgid "Elementor is not active."
@@ -2207,11 +2696,6 @@ msgstr ""
 
 #: pro/src/Integration/Elementor/RestEndpoints.php:90
 msgid "Elementor CSS files regenerated successfully!"
-msgstr ""
-
-#. translators: %s: error message
-#: pro/src/Integration/Elementor/RestEndpoints.php:100
-msgid "Error regenerating CSS: %s"
 msgstr ""
 
 #: pro/src/Integration/Elementor/RestEndpoints.php:134
@@ -2230,11 +2714,6 @@ msgstr ""
 #. translators: %d: number of transients cleared
 #: pro/src/Integration/Elementor/RestEndpoints.php:195
 msgid "Elementor cache cleared! (%d transients removed)"
-msgstr ""
-
-#. translators: %s: error message
-#: pro/src/Integration/Elementor/RestEndpoints.php:207
-msgid "Error clearing cache: %s"
 msgstr ""
 
 #: pro/src/Integration/UserSwitching/commands/SwitchCommands.php:44
