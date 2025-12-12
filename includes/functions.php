@@ -20,15 +20,27 @@ function commandify() {
 
 /**
  * Check if commandify is enabled for current user
+ * Works on both admin and frontend for administrators only
  */
 function commandify_is_enabled() {
-	// Check if user is in admin and has read capability
-	if ( ! is_admin() || ! current_user_can( 'read' ) ) {
+	// Only allow for administrators and super admins (both admin and frontend)
+	// This ensures command palette is available on frontend for admins while browsing the site
+	if ( ! current_user_can( 'manage_options' ) ) {
 		return false;
 	}
 
-	// Check if command palette is enabled in settings
+	// Get settings
 	$settings = Settings::get_instance()->get_settings();
+
+	// Check if on frontend
+	if ( ! is_admin() ) {
+		// Frontend: Check if frontend is enabled in settings
+		if ( ! isset( $settings['enable_frontend'] ) || ! $settings['enable_frontend'] ) {
+			return false;
+		}
+	}
+
+	// Check if command palette is enabled in settings (for admin)
 	if ( ! isset( $settings['enable_palette'] ) || ! $settings['enable_palette'] ) {
 		return false;
 	}

@@ -57,8 +57,21 @@ class Settings {
 			'commandify_general_section',
 			array(
 				'label_for'   => 'enable_palette',
-				'description' => __( 'Enable the command palette for all users', 'commandify' ),
+				'description' => __( 'Enable the command palette in WordPress admin', 'commandify' ),
 				'default'     => true,
+			)
+		);
+
+		add_settings_field(
+			'enable_frontend',
+			__( 'Enable on Frontend', 'commandify' ),
+			array( $this, 'render_checkbox_field' ),
+			'commandify-settings',
+			'commandify_general_section',
+			array(
+				'label_for'   => 'enable_frontend',
+				'description' => __( 'Enable command palette on frontend for administrators only (recommended for admin convenience)', 'commandify' ),
+				'default'     => false,
 			)
 		);
 
@@ -446,6 +459,8 @@ class Settings {
 
 		$sanitized['enable_palette'] = isset( $input['enable_palette'] ) ? true : false;
 
+		$sanitized['enable_frontend'] = isset( $input['enable_frontend'] ) ? true : false;
+
 		$sanitized['keyboard_shortcut'] = isset( $input['keyboard_shortcut'] )
 			? sanitize_text_field( $input['keyboard_shortcut'] )
 			: 'mod+k';
@@ -489,6 +504,7 @@ class Settings {
 	public function get_settings() {
 		$defaults = array(
 			'enable_palette'    => true,
+			'enable_frontend'   => false,
 			'keyboard_shortcut' => 'mod+k',
 			'results_per_page'  => 50,
 			'debounce_delay'    => 150,

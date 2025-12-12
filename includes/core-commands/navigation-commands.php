@@ -203,22 +203,42 @@ function commandify_register_navigation_commands() {
 
 	$registered = true;
 
-	// Register Visit Site command (always available, not dependent on menu).
-	commandify_register_command(
-		array(
-			'id'          => 'visit-site',
-			'title'       => __( 'Visit Site', 'commandify' ),
-			'description' => __( 'Open your website in a new tab', 'commandify' ),
-			'type'        => 'navigation',
-			'callback'    => home_url(),
-			'category'    => 'navigation',
-			'icon'        => 'dashicons-admin-home',
-			'keywords'    => array( 'visit', 'site', 'home', 'frontend', 'view site' ),
-			'capability'  => 'read',
-			'priority'    => 200,
-			'target'      => '_blank',
-		)
-	);
+	// Register Visit Site / Visit Dashboard command (context-aware).
+	// Show "Visit Dashboard" on frontend, "Visit Site" in admin
+	if ( is_admin() ) {
+		// Admin context: Show "Visit Site"
+		commandify_register_command(
+			array(
+				'id'          => 'visit-site',
+				'title'       => __( 'Visit Site', 'commandify' ),
+				'description' => __( 'Open your website in a new tab', 'commandify' ),
+				'type'        => 'navigation',
+				'callback'    => home_url(),
+				'category'    => 'navigation',
+				'icon'        => 'dashicons-admin-home',
+				'keywords'    => array( 'visit', 'site', 'home', 'frontend', 'view site' ),
+				'capability'  => 'read',
+				'priority'    => 200,
+				'target'      => '_blank',
+			)
+		);
+	} else {
+		// Frontend context: Show "Visit Dashboard"
+		commandify_register_command(
+			array(
+				'id'          => 'visit-dashboard',
+				'title'       => __( 'Visit Dashboard', 'commandify' ),
+				'description' => __( 'Go to WordPress admin dashboard', 'commandify' ),
+				'type'        => 'navigation',
+				'callback'    => admin_url(),
+				'category'    => 'navigation',
+				'icon'        => 'dashicons-dashboard',
+				'keywords'    => array( 'visit', 'dashboard', 'admin', 'backend', 'wp-admin' ),
+				'capability'  => 'read',
+				'priority'    => 200,
+			)
+		);
+	}
 
 	global $menu, $submenu;
 
@@ -400,27 +420,35 @@ function commandify_register_navigation_commands() {
 					}
 				}
 
-					// "All X" submenus should appear on edit/new screens
+					// "All X" submenus should appear on edit/new screens (ADMIN ONLY)
 				if ( stripos( $submenu_title, 'All ' ) === 0 ) {
 					// Extract post type from menu slug.
 					if ( strpos( $menu_slug, 'post_type=' ) !== false ) {
 						preg_match( '/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches );
 						if ( ! empty( $matches[1] ) ) {
 							$post_type         = $matches[1];
-							$submenu_context[] = $post_type;
-							// e.g., page (edit screen)
+							$submenu_context[] = 'edit-' . $post_type;
+							// e.g., edit-page (list screen)
+							$submenu_context[] = $post_type . '-edit';
+							// e.g., page-edit (edit screen)
 							$submenu_context[] = $post_type . '-new';
-							// e.g., page-new
+							// e.g., page-new (new screen)
 						}
 					} elseif ( 'edit.php' === $menu_slug ) {
-						$submenu_context[] = 'post';
+						$submenu_context[] = 'edit-post';
+						// Post list screen
+						$submenu_context[] = 'post-edit';
 						// Post edit screen
 						$submenu_context[] = 'post-new';
 						// New post screen
 					} elseif ( 'upload.php' === $menu_slug ) {
+						$submenu_context[] = 'upload';
+						// Media library
 						$submenu_context[] = 'attachment';
 						// Media edit
 					} elseif ( 'users.php' === $menu_slug ) {
+						$submenu_context[] = 'users';
+						// User list
 						$submenu_context[] = 'user-edit';
 						// User edit
 						$submenu_context[] = 'user-new';
@@ -429,6 +457,10 @@ function commandify_register_navigation_commands() {
 				}//end if
 
 				// Build command array.
+				// Lower priority for contextual navigation commands (appears below post edit & search commands)
+				// Contextual post commands have priority ~10, search has ~8, so we use 5
+				$submenu_priority = ! empty( $submenu_context ) ? 5 : $priority--;
+
 				$submenu_command = array(
 					'id'          => $submenu_command_id,
 					'title'       => $hierarchical_title,
@@ -440,7 +472,7 @@ function commandify_register_navigation_commands() {
 					'icon'        => $icon_class,
 					'keywords'    => array_unique( $submenu_keywords ),
 					'capability'  => $submenu_capability,
-					'priority'    => $priority--,
+					'priority'    => $submenu_priority,
 				);
 
 				// Only add context if it has values (don't add empty arrays).
@@ -452,22 +484,28 @@ function commandify_register_navigation_commands() {
 				commandify_register_command( $submenu_command );
 			}//end foreach
 		} else {
-			// Determine context for top-level menus.
-			// For custom post types, the top-level menu goes to the list page,.
+			// Determine context for top-level menus (ADMIN ONLY).
+			// For custom post types, the top-level menu goes to the list page,
 			// so it should be contextual on edit/new screens
 			$menu_context = array();
 			if ( strpos( $menu_slug, 'post_type=' ) !== false ) {
 				preg_match( '/post_type=([a-z0-9_-]+)/i', $menu_slug, $matches );
 				if ( ! empty( $matches[1] ) ) {
 					$post_type      = $matches[1];
-					$menu_context[] = $post_type;
-					// Edit screen (e.g., ap_announcement)
+					$menu_context[] = 'edit-' . $post_type;
+					// List screen (e.g., edit-product)
+					$menu_context[] = $post_type . '-edit';
+					// Edit screen (e.g., product-edit)
 					$menu_context[] = $post_type . '-new';
-					// New screen (e.g., ap_announcement-new)
+					// New screen (e.g., product-new)
 				}
 			}
 
 			// Build command array.
+			// Lower priority for contextual navigation commands (appears below post edit & search commands)
+			// Contextual post commands have priority ~10, search has ~8, so we use 5
+			$menu_priority = ! empty( $menu_context ) ? 5 : $priority--;
+
 			$menu_command = array(
 				'id'          => $command_id,
 				'title'       => $menu_title,
@@ -479,7 +517,7 @@ function commandify_register_navigation_commands() {
 				'icon'        => $icon_class,
 				'keywords'    => array_unique( $keywords ),
 				'capability'  => $menu_capability,
-				'priority'    => $priority--,
+				'priority'    => $menu_priority,
 			);
 
 			// Only add context if it has values.

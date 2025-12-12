@@ -63,6 +63,9 @@ function init() {
 
 	// Register Elementor commands
 	add_action( 'commandify_register_commands', __NAMESPACE__ . '\register_elementor_commands', 15 );
+
+	// Register frontend contextual "Edit with Elementor" command
+	register_frontend_contextual_command();
 }
 
 /**
@@ -122,6 +125,53 @@ function register_elementor_commands() {
 	// Get settings base URL
 	$settings_base_url = get_elementor_settings_url();
 
+}
+
+/**
+ * Register frontend "Edit with Elementor" contextual command
+ * Appears on single posts/pages built with Elementor
+ */
+function register_frontend_contextual_command() {
+	// Hook into frontend contextual commands registration.
+	add_action(
+		'commandify_register_frontend_contextual_commands',
+		function ( $post_type, $post_id ) {
+			if ( ! $post_id ) {
+				return;
+			}
+
+			// Check if this post was built with Elementor.
+			$is_elementor = get_post_meta( $post_id, '_elementor_edit_mode', true );
+			if ( $is_elementor !== 'builder' ) {
+				return; // Not an Elementor page.
+			}
+
+			// Check edit capability.
+			if ( ! current_user_can( 'edit_post', $post_id ) ) {
+				return;
+			}
+
+			$post_type_name = $post_type->name;
+			$edit_url       = admin_url( 'post.php?post=' . $post_id . '&action=elementor' );
+
+			\WpRigel\Commandify\commandify_register_command(
+				array(
+					'id'          => 'edit-with-elementor-' . $post_id,
+					'title'       => __( 'Edit with Elementor', 'commandify' ),
+					'description' => __( 'Open this page in Elementor builder', 'commandify' ),
+					'type'        => 'navigation',
+					'category'    => 'content',
+					'icon'        => 'eicon-elementor',
+					'callback'    => $edit_url,
+					'capability'  => 'edit_posts',
+					'context'     => array( $post_type_name ),
+					'priority'    => 3, // Show near top, after "Edit Post".
+				)
+			);
+		},
+		10,
+		2
+	);
 }
 
 // Initialize the integration on WordPress init hook

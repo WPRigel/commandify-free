@@ -113,18 +113,23 @@ add_action(
 			}
 
 			// Determine priority.
-			$priority = 50;
+			// Lower priority for contextual search (appears below post edit commands)
+			// Contextual post commands have priority ~10, so we use lower values
+			$priority = 8;
 			if ( 'post' === $post_type->name ) {
-				$priority = 70;
+				$priority = 8;
 			} elseif ( 'page' === $post_type->name ) {
-				$priority = 65;
+				$priority = 8;
 			}
 
-			// Determine context screens where this search is contextually relevant.
+			// Determine context screens where this search is contextually relevant (ADMIN ONLY).
 			$search_context = array(
 				'edit-' . $post_type->name,
-				$post_type->name,
-				'post' === $post_type->name ? 'post-new' : $post_type->name . '-new',
+				// List screen (e.g., edit-post)
+				$post_type->name . '-edit',
+				// Edit screen (e.g., post-edit)
+				$post_type->name . '-new',
+				// New screen (e.g., post-new)
 			);
 
 			commandify_register_command(
