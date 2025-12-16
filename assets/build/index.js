@@ -1,5 +1,2466 @@
-(()=>{"use strict";const e=window.React,t=window.wp.element,a=window.ReactDOM,n=window.wp.i18n,o=window.wp.hooks,s=function({value:a,onChange:n,placeholder:o,disabled:s,searchTime:c}){const i=(0,t.useRef)(null);return(0,t.useEffect)(()=>{i.current&&(s?i.current.blur():i.current.focus())},[s]),(0,e.createElement)("div",{className:"commandify-search"},(0,e.createElement)("span",{className:"dashicons dashicons-search"}),(0,e.createElement)("input",{ref:i,type:"text",value:a,onChange:e=>n(e.target.value),placeholder:o,className:"commandify-search-input",role:"combobox","aria-autocomplete":"list","aria-expanded":!0,disabled:s,name:"commandify-input-name"}),(0,e.createElement)("span",{className:"commandify-search-time","aria-live":"polite"},function(e){if("number"!=typeof e||!isFinite(e)||e<0)return"";const t=e<10?2:e<100?1:0;return`${e.toFixed(t)}ms`}(c)))};function c(e){if(!e)return"";const t=document.createElement("div");return t.innerHTML=e,t.querySelectorAll("script").forEach(e=>e.remove()),t.querySelectorAll("*").forEach(e=>{Array.from(e.attributes).forEach(t=>{t.name.startsWith("on")&&e.removeAttribute(t.name)})}),t.innerHTML}const i=function({command:t,isSelected:a,onClick:n,onMouseEnter:o,isExecuting:s,disabled:i,onFavoriteToggle:r,isFavorite:m,showFavoriteButton:l}){const d=t.disabled||i,u=`commandify-command ${a?"is-selected":""} ${d?"is-disabled":""} ${s?"is-executing":""}`,f=t.icon&&(t.icon.startsWith("http://")||t.icon.startsWith("https://")||t.icon.startsWith("//")||t.icon.startsWith("data:")),y=t.metadata&&"object"==typeof t.metadata,p=y&&"user"===t.metadata.type,v=y&&"post"===t.metadata.type,w=y&&t.metadata.html,h="toggle"===t.type,g=t.toggle_state,E=t.state_label||(g?"ON":"OFF");return(0,e.createElement)("div",{className:`${u} ${y?"has-preview":""}`,onClick:d?void 0:n,onMouseEnter:d?void 0:o,role:"option","aria-selected":a},(0,e.createElement)("div",{className:"commandify-command-icon"},p&&t.metadata.avatar?(0,e.createElement)("img",{src:t.metadata.avatar,alt:"",className:"commandify-command-avatar"}):f?(0,e.createElement)("img",{src:t.icon,alt:"",className:"commandify-command-icon-img"}):(0,e.createElement)("span",{className:`dashicons ${t.icon}`})),(0,e.createElement)("div",{className:"commandify-command-content"},w?(0,e.createElement)("div",{className:`commandify-preview-custom ${t.metadata.css_class||""}`,dangerouslySetInnerHTML:{__html:c(t.metadata.html)}}):v?(0,e.createElement)("div",{className:"commandify-preview-post"},(0,e.createElement)("div",{className:"commandify-preview-header"},(0,e.createElement)("div",{className:"commandify-preview-title"},t.metadata.title),(0,e.createElement)("div",{className:"commandify-preview-id"},"ID: ",t.metadata.post_id)),(0,e.createElement)("div",{className:"commandify-preview-meta"},(0,e.createElement)("span",{className:"commandify-preview-meta-item"},(0,e.createElement)("span",{className:"dashicons dashicons-admin-post"}),t.metadata.post_type),(0,e.createElement)("span",{className:"commandify-preview-meta-item"},(0,e.createElement)("span",{className:"dashicons dashicons-calendar"}),t.metadata.date),(0,e.createElement)("span",{className:"commandify-preview-meta-item"},(0,e.createElement)("span",{className:"dashicons dashicons-admin-users"}),t.metadata.author),(0,e.createElement)("span",{className:"commandify-preview-meta-item"},(0,e.createElement)("span",{className:"dashicons dashicons-flag"}),t.metadata.status)),t.metadata.categories&&t.metadata.categories.length>0&&(0,e.createElement)("div",{className:"commandify-preview-taxonomy"},(0,e.createElement)("span",{className:"commandify-preview-taxonomy-label"},"Categories:"),t.metadata.categories.map((t,a)=>(0,e.createElement)("span",{key:a,className:"commandify-preview-tag"},t))),t.metadata.tags&&t.metadata.tags.length>0&&(0,e.createElement)("div",{className:"commandify-preview-taxonomy"},(0,e.createElement)("span",{className:"commandify-preview-taxonomy-label"},"Tags:"),t.metadata.tags.map((t,a)=>(0,e.createElement)("span",{key:a,className:"commandify-preview-tag"},t))),t.metadata.excerpt&&(0,e.createElement)("div",{className:"commandify-preview-excerpt"},t.metadata.excerpt)):p?(0,e.createElement)("div",{className:"commandify-preview-user"},(0,e.createElement)("div",{className:"commandify-preview-header"},(0,e.createElement)("div",{className:"commandify-preview-title"},t.metadata.display_name),(0,e.createElement)("div",{className:"commandify-preview-id"},"ID: ",t.metadata.user_id)),(0,e.createElement)("div",{className:"commandify-preview-user-email"},t.metadata.email),(0,e.createElement)("div",{className:"commandify-preview-meta"},(0,e.createElement)("span",{className:"commandify-preview-meta-item"},(0,e.createElement)("span",{className:"dashicons dashicons-admin-users"}),t.metadata.role),(0,e.createElement)("span",{className:"commandify-preview-meta-item"},(0,e.createElement)("span",{className:"dashicons dashicons-calendar"}),"Registered ",t.metadata.registered),(0,e.createElement)("span",{className:"commandify-preview-meta-item"},(0,e.createElement)("span",{className:"dashicons dashicons-admin-post"}),t.metadata.post_count," posts"))):(0,e.createElement)(e.Fragment,null,(0,e.createElement)("div",{className:"commandify-command-title"},t.title,h&&(0,e.createElement)("span",{className:"commandify-toggle-indicator "+(g?"is-on":"is-off")},g?"🟢":"🔘"," ",E)),t.description&&(0,e.createElement)("div",{className:"commandify-command-description"},t.description))),t.category&&!h&&(0,e.createElement)("div",{className:"commandify-command-badge"},t.category),l&&(0,e.createElement)("button",{className:"commandify-favorite-btn "+(m?"is-favorite":""),onClick:e=>{e.stopPropagation(),r&&r(t.id)},"aria-label":m?"Remove from favorites":"Add to favorites",title:m?"Remove from favorites":"Add to favorites"},m?"★":"☆"))},r=function({commands:a,selectedIndex:o,onSelect:s,onHover:c,loading:r,isExecuting:m,executingCommandId:l,onFavoriteToggle:d,favoriteIds:u,showFavoriteButton:f,query:y}){const p=(0,t.useRef)(null),v=a.length>0&&a[0].hasOwnProperty("group");if((0,t.useEffect)(()=>{if(p.current&&o>=0){const e=p.current;if(0===o)return void(e.scrollTop=0);const t=e.querySelectorAll(".commandify-command")[o];if(t){const a=e.getBoundingClientRect(),n=t.getBoundingClientRect();(n.top<a.top||n.bottom>a.bottom)&&t.scrollIntoView({behavior:"instant",block:"nearest"})}}},[o]),r)return(0,e.createElement)("div",{className:"commandify-loading"},(0,e.createElement)("span",{className:"dashicons dashicons-update spin"}),(0,e.createElement)("span",null,(0,n.__)("Loading commands...","commandify")));if(0===a.length)return(0,e.createElement)("div",{className:"commandify-empty"},(0,e.createElement)("span",{className:"dashicons dashicons-search"}),(0,e.createElement)("p",{className:"commandify-empty-title"},(0,n.__)("No commands found","commandify")),y&&y.length>0&&(0,e.createElement)("div",{className:"commandify-empty-suggestions"},(0,e.createElement)("p",{className:"commandify-empty-suggestions-title"},(0,n.__)("Suggestions:","commandify")),(0,e.createElement)("ul",{className:"commandify-empty-suggestions-list"},(0,e.createElement)("li",null,(0,n.__)("Try using fewer characters","commandify")),(0,e.createElement)("li",null,(0,n.__)('Search for "posts", "pages", or "media"',"commandify")),(0,e.createElement)("li",null,(0,n.__)('Type "install" to add plugins',"commandify")),(0,e.createElement)("li",null,(0,n.__)('Type "activate" to enable plugins',"commandify")))),!y&&(0,e.createElement)("p",{className:"commandify-empty-hint"},(0,n.__)("Start typing to search commands","commandify")));if(v){const t={};let n=0;return a.forEach(e=>{t[e.group]||(t[e.group]=[]),t[e.group].push({...e,flatIndex:n++})}),(0,e.createElement)("div",{className:"commandify-results",role:"listbox",ref:p},Object.entries(t).map(([t,a])=>(0,e.createElement)("div",{key:t,className:"commandify-group"},(0,e.createElement)("div",{className:"commandify-group-header"},(0,e.createElement)("span",{className:"commandify-group-icon"},a[0].groupIcon||"📁"),(0,e.createElement)("span",{className:"commandify-group-title"},t)),(0,e.createElement)("div",{className:"commandify-group-items"},a.map(t=>(0,e.createElement)(i,{key:t.id,command:t,isSelected:t.flatIndex===o,onClick:()=>!m&&s(t),onMouseEnter:()=>!m&&c(t.flatIndex),isExecuting:m&&l===t.id,disabled:m,onFavoriteToggle:d,isFavorite:u&&u.includes(t.id),showFavoriteButton:f}))))))}return(0,e.createElement)("div",{className:"commandify-results",role:"listbox",ref:p},a.map((t,a)=>(0,e.createElement)(i,{key:t.id,command:t,isSelected:a===o,onClick:()=>!m&&s(t),onMouseEnter:()=>!m&&c(a),isExecuting:m&&l===t.id,disabled:m,onFavoriteToggle:d,isFavorite:u&&u.includes(t.id),showFavoriteButton:f})))};function m({toast:a,onClose:n}){const{id:o,message:s,type:c}=a;return(0,t.useEffect)(()=>{const e=setTimeout(()=>{n(o)},4e3);return()=>clearTimeout(e)},[o,n]),(0,e.createElement)("div",{className:`commandify-toast commandify-toast-${c}`},(0,e.createElement)("div",{className:"commandify-toast-icon"},"success"===c&&(0,e.createElement)("span",{className:"dashicons dashicons-yes-alt"}),"error"===c&&(0,e.createElement)("span",{className:"dashicons dashicons-dismiss"}),"info"===c&&(0,e.createElement)("span",{className:"dashicons dashicons-info"})),(0,e.createElement)("div",{className:"commandify-toast-message"},s),(0,e.createElement)("button",{className:"commandify-toast-close",onClick:()=>n(o),"aria-label":"Close notification"},(0,e.createElement)("span",{className:"dashicons dashicons-no-alt"})))}const l=function({toasts:t,onClose:a}){return 0===t.length?null:(0,e.createElement)("div",{className:"commandify-toast-container"},t.map(t=>(0,e.createElement)(m,{key:t.id,toast:t,onClose:a})))},d=function({isOpen:a,onConfirm:o,onCancel:s,title:c,message:i,confirmText:r,cancelText:m,destructive:l}){return(0,t.useEffect)(()=>{if(!a)return;const e=e=>{"Escape"===e.key?(e.preventDefault(),s()):"Enter"===e.key&&(e.preventDefault(),o())};return document.addEventListener("keydown",e),()=>document.removeEventListener("keydown",e)},[a,o,s]),a?(0,e.createElement)("div",{className:"commandify-confirm-overlay"},(0,e.createElement)("div",{className:"commandify-confirm-dialog",role:"dialog","aria-modal":"true","aria-labelledby":"confirm-title"},(0,e.createElement)("div",{className:"commandify-confirm-header"},(0,e.createElement)("h3",{id:"confirm-title"},c||(0,n.__)("Confirm Action","commandify"))),(0,e.createElement)("div",{className:"commandify-confirm-body"},(0,e.createElement)("p",null,i)),(0,e.createElement)("div",{className:"commandify-confirm-footer"},(0,e.createElement)("button",{type:"button",className:"commandify-confirm-cancel",onClick:s},m||(0,n.__)("Cancel","commandify")),(0,e.createElement)("button",{type:"button",className:"commandify-confirm-button "+(l?"is-destructive":""),onClick:o,autoFocus:!0},r||(0,n.__)("Confirm","commandify"))))):null},u=window.wp.components,f=function({form:a,command:o,onSubmit:s,onClose:c,isExecuting:i,updatedFieldValues:r}){const m=a?.fields||[],[l,d]=(0,t.useState)({}),[f,y]=(0,t.useState)({});(0,t.useEffect)(()=>{const e={};m.forEach(t=>{let a=r&&void 0!==r[t.name]?r[t.name]:t.value;void 0===a&&void 0!==t.default&&(a=t.default),"checkbox"===t.type?a=Boolean(a):(null==a&&(a=""),"number"===t.type&&""!==a&&(a=String(a))),e[t.name]=a}),d(e),y({})},[o,m,r]),(0,t.useEffect)(()=>{const e=setTimeout(()=>{const e=document.querySelector(".commandify-form-modal input, .commandify-form-modal textarea, .commandify-form-modal select");e&&"function"==typeof e.focus&&(e.focus(),"function"==typeof e.select&&"SELECT"!==e.tagName&&e.select())},50);return()=>clearTimeout(e)},[o?.id]);const p=(e,t)=>{d(a=>({...a,[e]:t})),f[e]&&y(t=>{const a={...t};return delete a[e],a})},v=e=>{if(!e.show_if)return!0;const{field:t,value:a,operator:n="equals"}=e.show_if,o=l[t];return"equals"===n?o===a||String(o)===String(a):"not_equals"!==n||o!==a&&String(o)!==String(a)};return(0,e.createElement)(u.Modal,{title:a.title||o.title,onRequestClose:i?void 0:c,isDismissible:!i,className:"commandify-form-modal"},a.description&&(0,e.createElement)("p",{className:"commandify-form-description"},a.description),(0,e.createElement)("form",{onSubmit:e=>{e.preventDefault(),(()=>{const e={};return m.forEach(t=>{if(!v(t))return;const a=l[t.name];if(t.required){const o="string"==typeof a&&""===a.trim();if(null==a||o)return void(e[t.name]=(0,n.__)("This field is required","commandify"))}if("email"===t.type&&a&&(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)||(e[t.name]=(0,n.__)("Invalid email address","commandify"))),"number"===t.type&&null!=a&&""!==a){const o=parseFloat(a);if(isNaN(o))return void(e[t.name]=(0,n.__)("Must be a valid number","commandify"));void 0!==t.min&&o<t.min&&(
-/* translators: %s: Minimum value */
-e[t.name]=(0,n.sprintf)((0,n.__)("Minimum value is %s","commandify"),t.min)),void 0!==t.max&&o>t.max&&(
-/* translators: %s: Maximum value */
-e[t.name]=(0,n.sprintf)((0,n.__)("Maximum value is %s","commandify"),t.max))}}),y(e),0===Object.keys(e).length})()&&s(l)}},m.map(t=>v(t)?(0,e.createElement)("div",{key:t.name,className:"commandify-form-field-group"},(0,e.createElement)("label",{className:"commandify-form-field-label"},t.label,t.required&&(0,e.createElement)("span",{className:"commandify-form-required"}," *")),(t=>{var a,n,o;const s=null!==(a=null!==(n=t.value)&&void 0!==n?n:t.default)&&void 0!==a?a:"",c=null!==(o=l[t.name])&&void 0!==o?o:s,r=!!f[t.name];switch(t.type){case"textarea":case"checkbox":return(0,e.createElement)(u.CheckboxControl,{checked:!!c,onChange:e=>p(t.name,e),disabled:i});case"number":return(0,e.createElement)(u.TextControl,{type:"number",value:c,onChange:e=>p(t.name,e),placeholder:t.placeholder||"",min:t.min,max:t.max,step:t.step,disabled:i,className:r?"has-error":""});case"email":return(0,e.createElement)(u.TextControl,{type:"email",value:c,onChange:e=>p(t.name,e),placeholder:t.placeholder||"",disabled:i,className:r?"has-error":""});case"select":{let a=[];Array.isArray(t.options)?a=t.options.map(e=>{var t,a,n,o;return"object"==typeof e&&null!==e?{label:null!==(t=null!==(a=e.label)&&void 0!==a?a:e.value)&&void 0!==t?t:"",value:null!==(n=null!==(o=e.value)&&void 0!==o?o:e.label)&&void 0!==n?n:""}:{label:e,value:e}}):t.options&&"object"==typeof t.options&&(a=Object.entries(t.options).map(([e,t])=>({label:t,value:e})));const n=t.placeholder?[{label:t.placeholder,value:""}]:[];return(0,e.createElement)(u.SelectControl,{value:c,options:[...n,...a],onChange:e=>p(t.name,e),disabled:i,className:r?"has-error":""})}default:return(0,e.createElement)(u.TextControl,{type:"url"===t.type?"url":"text",value:c,onChange:e=>p(t.name,e),placeholder:t.placeholder||"",disabled:i,className:r?"has-error":""})}})(t),f[t.name]&&(0,e.createElement)("div",{className:"commandify-form-field-error"},f[t.name]),t.help&&(0,e.createElement)("div",{className:"commandify-form-field-help"},t.help)):null),(0,e.createElement)("div",{className:"commandify-form-actions"},(0,e.createElement)(u.Button,{variant:"secondary",onClick:c,disabled:i},(0,n.__)("Cancel","commandify")),(0,e.createElement)(u.Button,{variant:"primary",type:"submit",disabled:i,isBusy:i},a.submit_text||(0,n.__)("Submit","commandify")))))},y=function(e,a,n=150){const[o,s]=(0,t.useState)(a),[c,i]=(0,t.useState)(0),r=function(e,a=150){const[n,o]=(0,t.useState)(e);return(0,t.useEffect)(()=>{const t=setTimeout(()=>{o(e)},a);return()=>clearTimeout(t)},[e,a]),n}(e,n),m=(0,t.useMemo)(()=>Array.isArray(a)?[...a].sort((e,t)=>{const a="number"==typeof e.priority?e.priority:0,n="number"==typeof t.priority?t.priority:0;return a===n?(e.title||"").localeCompare(t.title||""):n-a}):[],[a]);return(0,t.useEffect)(()=>{if(!r)return s(m),void i(0);if([r.trim().startsWith(">"),r.trim().toLowerCase().startsWith("toggle")].some(Boolean))return s(m),void i(0);const e=performance.now(),t=function(e,t){const a=t.toLowerCase().trim(),n=a.split(/\s+/).filter(e=>e.length>0),o="go to"===a||"navigate"===a;return e.map(e=>{let t=0;const s=(e.title||"").toLowerCase(),c=Array.isArray(e.keywords)?e.keywords.map(e=>e.toLowerCase()):[],i=(e.category||"").toLowerCase();if(o){if("navigation"!==i)return{cmd:e,score:0};t+=2e3}const r=s.split(/[\s\-→]+/).filter(e=>e.length>0);if(s===a&&(t+=1e3),s.startsWith(a)&&(t+=800),!n.every(e=>{const t=r.some(t=>t===e||t.startsWith(e)||s.includes(e)),a=c.some(t=>t===e||t.startsWith(e)||t.includes(e));return t||a})&&!o)return{cmd:e,score:0};let m=0;n.forEach(e=>{r.some(t=>t.startsWith(e))&&(m++,t+=300)}),n.forEach(e=>{r.some(t=>t===e)&&(t+=250)}),s.includes(a)&&(t+=150),c.some(e=>e===a)&&(t+=120),c.some(e=>e.startsWith(a))&&(t+=80),n.forEach(e=>{c.some(t=>t.includes(e))&&(t+=30)}),i===a&&(t+=60),m===n.length&&(t+=100);const l="number"==typeof e.priority?5*e.priority:0;return t+=l,{cmd:e,score:t}}).filter(e=>e.score>0).sort((e,t)=>t.score-e.score).map(e=>e.cmd)}(m,r),a=performance.now()-e;s(t),i(a)},[r,m]),{results:o,searching:!1,searchTime:c}};let p=0;const v=function({isOpen:a,onClose:c,preferences:i,setPreferences:m}){const[u,v]=(0,t.useState)(""),[w,h]=(0,t.useState)(0),[g,E]=(0,t.useState)(null),[b,_]=(0,t.useState)(!1),[N,C]=(0,t.useState)(null),[x,S]=(0,t.useState)(!1),[k,T]=(0,t.useState)(!1),[D,P]=(0,t.useState)(null),[L,O]=(0,t.useState)([]),[F,j]=(0,t.useState)(!1),[I,A]=(0,t.useState)([]),[M,q]=(0,t.useState)(!0),[W,R]=(0,t.useState)(!1),[B,U]=(0,t.useState)([]),[$,X]=(0,t.useState)(0),[H,K]=(0,t.useState)([]),[J,V]=(0,t.useState)(null),[G,z]=(0,t.useState)({}),{commands:Q,loading:Y}=function(){const[e,a]=(0,t.useState)([]),[n,o]=(0,t.useState)(!1),[s,c]=(0,t.useState)(null),i=(0,t.useCallback)(()=>{window.commandifyData&&window.commandifyData.commands?(a([...window.commandifyData.commands]),o(!1)):(c("Commands not available"),o(!1))},[]);return(0,t.useEffect)(()=>{i();const e=e=>{if(e.detail&&e.detail.command_id&&window.commandifyData?.commands){const t=window.commandifyData.commands.findIndex(t=>t.id===e.detail.command_id);-1!==t&&(window.commandifyData.commands[t].toggle_state=e.detail.new_state,window.commandifyData.commands[t].state_label=e.detail.new_state?"ON":"OFF")}i()};window.addEventListener("commandify-toggle-updated",e);const t=e=>{if(e.detail&&e.detail.setting_id&&window.commandifyData?.commands){const t=window.commandifyData.commands.findIndex(t=>t.id===e.detail.setting_id);-1!==t&&window.commandifyData.commands[t].setting&&(window.commandifyData.commands[t].setting.current_value=e.detail.new_value,"toggle"===window.commandifyData.commands[t].setting.field_type&&(window.commandifyData.commands[t].toggle_state=e.detail.new_value,window.commandifyData.commands[t].state_label=e.detail.new_value?"ON":"OFF"))}i()};return window.addEventListener("commandify-setting-updated",t),()=>{window.removeEventListener("commandify-toggle-updated",e),window.removeEventListener("commandify-setting-updated",t)}},[i]),{commands:e,loading:n,error:s}}(),Z=(0,t.useRef)(null),ee=(0,t.useCallback)(async()=>{if(window.commandifyPro&&window.commandifyPro.features&&window.commandifyPro.features.favorites)try{const e=await fetch(commandifyData.apiUrl+"/default-view",{headers:{"X-WP-Nonce":commandifyData.nonce}}),t=await e.json();if(t.favorites){const e=t.favorites.map(e=>e.id);U(e)}}catch(e){console.error("Failed to load favorites:",e)}},[]);(0,t.useEffect)(()=>{const e=()=>{R(!0),ee()};return window.addEventListener("commandify-pro-loaded",e),window.commandifyPro&&window.commandifyPro.features&&window.commandifyPro.features.favorites&&ee(),()=>{window.removeEventListener("commandify-pro-loaded",e),Z.current&&(clearTimeout(Z.current),Z.current=null)}},[ee]),(0,t.useEffect)(()=>{const e=()=>{X(e=>e+1)};return window.addEventListener("commandify-pattern-updated",e),()=>window.removeEventListener("commandify-pattern-updated",e)},[]);const te=i?.debounce_delay||150,ae=i?.results_per_page||50,ne=i?.hidden_commands||[],{results:oe,searching:se,searchTime:ce}=y(u,Q,0),ie=commandifyData.currentScreen||"",re=(0,t.useMemo)(()=>{let e=oe.filter(e=>!ne.includes(e.id));if(ie){const t=[],a=[];e.forEach(e=>{e.context&&0!==e.context.length?"navigation"!==e.type&&"search"!==e.type?e.context.includes(ie)&&t.push(e):e.context.includes(ie)?t.push(e):a.push(e):a.push(e)}),e=[...t,...a]}e=e.slice(0,ae);const t=(0,o.applyFilters)("commandify.commands",e,{query:u,searchMode:D,isOpen:a,proReady:W,currentScreen:ie,patternUpdate:$});return Array.isArray(t)?t:e},[oe,ne,ie,ae,u,D,a,W,$]),me="undefined"!=typeof window&&!!window.commandifyPro&&!W&&a&&!D&&!u,{toasts:le,success:de,error:ue,removeToast:fe}=function(){const[e,a]=(0,t.useState)([]),n=(0,t.useCallback)((e,t="success",n=4e3)=>{const s=++p,c={id:s,message:e,type:t};return a(e=>[...e,c]),n>0&&setTimeout(()=>{o(s)},n),s},[]),o=(0,t.useCallback)(e=>{a(t=>t.filter(t=>t.id!==e))},[]),s=(0,t.useCallback)((e,t)=>n(e,"success",t),[n]),c=(0,t.useCallback)((e,t)=>n(e,"error",t),[n]),i=(0,t.useCallback)((e,t)=>n(e,"info",t),[n]);return{toasts:e,addToast:n,removeToast:o,success:s,error:c,info:i}}(),ye=(0,t.useRef)(null);(0,t.useEffect)(()=>{a&&(v(""),h(0),P(null),O([]),A([]),K([]))},[a]),(0,t.useEffect)(()=>{h(0)},[u]);const pe=(0,t.useCallback)(()=>{if(I.length>0){const e=I[I.length-1];A(e=>e.slice(0,-1)),P(e.searchMode),O(e.searchResults),v(e.query),h(e.selectedIndex)}else P(null),v(""),O([]),h(0)},[I]);(0,t.useEffect)(()=>{if(!D||D.isSubmenu)return;const e=D.min_chars||0;if(u.length<e&&e>0)return void O([]);const t="number"==typeof D.debounce?D.debounce:te,a=0===u.length?0:t,n=setTimeout(async()=>{if(D.instant_results&&D.static_results){const e=u.trim()?D.static_results.filter(e=>(e.title+" "+(e.description||"")).toLowerCase().includes(u.toLowerCase())):D.static_results;return void O(e)}j(!0);try{const e=await fetch(commandifyData.apiUrl+"/execute",{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":commandifyData.nonce},body:JSON.stringify({command_id:D.id,search_query:u})}),t=await e.json();t.success&&t.results&&O(t.results)}catch(e){console.error("Search error:",e)}finally{j(!1)}},a);return()=>clearTimeout(n)},[u,D,te]),(0,t.useEffect)(()=>{if(!D||!D.isSubmenu)return;if(!u||""===u.trim())return void O(H);const e=u.toLowerCase().trim(),t=H.filter(t=>{const a=(t.title||"").toLowerCase(),n=(t.description||"").toLowerCase();return a.includes(e)||n.includes(e)});O(t)},[u,D,H]);const ve=(0,t.useCallback)(async e=>{const t=J;_(!0),C(t.id),S(!1),T(!1);const a=!t?.instant;Z.current&&clearTimeout(Z.current),a&&(Z.current=setTimeout(()=>{T(!0)},120));try{const a=new URLSearchParams(window.location.search).get("post")||window.wp&&window.wp.data&&window.wp.data.select("core/editor")?.getCurrentPostId(),o={command_id:t.id,context:{},post_id:a||null,...e};t.params&&Object.assign(o,t.params);const s=await fetch(commandifyData.apiUrl+"/execute",{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":commandifyData.nonce},body:JSON.stringify(o)}),c=await s.json();_(!1),C(null),V(null),q(!0),c.success?(z(a=>({...a,[t.id]:e})),de(c.message||(0,n.__)("Command executed successfully","commandify")),S(!0),setTimeout(()=>S(!1),300)):ue(c.message||(0,n.__)("Command execution failed","commandify"))}catch(e){_(!1),C(null),V(null),q(!0),ue(e.message||(0,n.__)("An error occurred","commandify"))}finally{Z.current&&(clearTimeout(Z.current),Z.current=null),T(!1)}},[J,de,ue]),we=(0,t.useCallback)(()=>{b||(V(null),q(!0))},[b]),he=(0,t.useCallback)(async e=>{let t=!1,a=!1;S(!1),T(!1);const o=!e?.instant;if(Z.current&&clearTimeout(Z.current),o&&(Z.current=setTimeout(()=>{T(!0)},120)),e.setting_id&&void 0!==e.value)window.commandifyExecuteSettingOption?window.commandifyExecuteSettingOption(e.setting_id,e.value,{setIsExecuting:_,setExecutingCommandId:C,success:de,error:ue,onClose:c,handleBack:pe}):ue((0,n.__)("Settings handler not loaded","commandify"));else{_(!0),C(e.id);try{const o=new URLSearchParams(window.location.search).get("post")||window.wp&&window.wp.data&&window.wp.data.select("core/editor")?.getCurrentPostId(),s={command_id:e.id,context:{},post_id:o||null};e.params&&Object.assign(s,e.params);const i=await fetch(commandifyData.apiUrl+"/execute",{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":commandifyData.nonce},body:JSON.stringify(s)}),r=await i.json();if(r.success){if(r.data&&!0===r.data.continue&&void 0!==r.data.offset){const e=async t=>{const a={...s,offset:t},o=await fetch(commandifyData.apiUrl+"/execute",{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":commandifyData.nonce},body:JSON.stringify(a)}),i=await o.json();if(!i.success)return ue(i.message||(0,n.__)("Command execution failed","commandify")),_(!1),void C(null);i.data&&!0===i.data.continue&&void 0!==i.data.offset?(await new Promise(e=>setTimeout(e,100)),await e(i.data.offset)):(i.silent||de(i.message||(0,n.__)("Command executed successfully","commandify")),_(!1),C(null),setTimeout(()=>{c()},500))};return void await e(r.data.offset)}if(r.keep_open&&(a=!0),r.silent||de(r.message||(0,n.__)("Command executed successfully","commandify")),r.js_action){t=!0,S(!0);const e=async e=>{if("string"!=typeof e)return;const t=e.split(":"),a=t[0],n=t.slice(1).join(":");if("click"===a){const e=document.querySelector(n);if(e)return e.click(),!0}else if("doubleclick"===a||"dblclick"===a){const e=document.querySelector(n);if(e){const t=new MouseEvent("dblclick",{bubbles:!0,cancelable:!0});return e.dispatchEvent(t),!0}}else if("focus"===a){const e=document.querySelector(n);if(e)return setTimeout(()=>{e.focus(),e.scrollIntoView({behavior:"smooth",block:"center"})},100),!0}else{if("open"===a)return window.open(n,"_blank"),!0;if("copy"===a){if(navigator.clipboard&&navigator.clipboard.writeText)try{return await navigator.clipboard.writeText(n),!0}catch(e){return console.error("Failed to copy:",e),!1}return!1}}return!1},n=Array.isArray(r.js_action)?r.js_action.filter(Boolean):"string"==typeof r.js_action&&r.js_action?[r.js_action]:[],o=async()=>{let t=!1,o=a;for(let a=0;a<n.length;a++){const s=n[a];s&&"string"==typeof s&&(s.startsWith("copy:")&&(o=!0),await e(s)&&(t=!0,a<n.length-1&&await new Promise(e=>setTimeout(e,350))))}t&&!o&&setTimeout(()=>{c()},100)};return void(n.length>0&&o())}if(r.reload)return void setTimeout(()=>{window.location.reload()},1e3);if(r.redirect){const e=document.createElement("textarea");e.innerHTML=r.redirect;const t=e.value;return void(window.location.href=t)}if(r.data&&e.id&&e.id.startsWith("set-"))try{const e=await fetch(commandifyData.apiUrl+"/preferences",{method:"GET",headers:{"X-WP-Nonce":commandifyData.nonce}}),t=await e.json();t.success&&m(t.data)}catch(e){console.error("Failed to reload preferences:",e)}r.updated_actions&&r.updated_actions.length>0?(O(r.updated_actions),h(0)):"navigation"===e.type?c():e.has_dynamic_callback?D&&D.isSubmenu?pe():D&&!D.isSubmenu&&"install-plugin"!==D.id&&"install-theme"!==D.id&&setTimeout(async()=>{try{const e=await fetch(commandifyData.apiUrl+"/execute",{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":commandifyData.nonce},body:JSON.stringify({command_id:D.id,search_query:u})}),t=await e.json();t.success&&t.results&&O(t.results)}catch(e){console.error("Search refresh error:",e)}},100):a||c()}else ue(r.message||(0,n.__)("Command execution failed","commandify"))}catch(e){ue((0,n.__)("An error occurred while executing the command","commandify"))}finally{Z.current&&(clearTimeout(Z.current),Z.current=null),t?(_(!1),C(null),S(!1),T(!1)):(S(!0),setTimeout(()=>{_(!1),C(null),S(!1),T(!1)},400))}}},[D,u,de,ue,c,pe]),ge=(0,t.useCallback)(e=>{if((0,o.doAction)("commandify.beforeExecute",e),e.form&&e.form.fields)return q(!1),void V(e);if("navigation"!==e.type){if("search"===e.type)return A(e=>[...e,{searchMode:D,searchResults:L,query:u,selectedIndex:w}]),P(e),v(""),void h(0);if("submenu"===e.type&&e.actions)return A(e=>[...e,{searchMode:D,searchResults:L,query:u,selectedIndex:w}]),P({...e,isSubmenu:!0}),K(e.actions),O(e.actions),v(""),void h(0);if("setting"===e.type)return e.form&&e.form.fields?(q(!1),void V(e)):void(e.actions&&e.actions.length>0?(A(e=>[...e,{searchMode:D,searchResults:L,query:u,selectedIndex:w}]),P({...e,isSubmenu:!0}),K(e.actions),O(e.actions),v(""),h(0)):window.commandifyExecuteSetting?window.commandifyExecuteSetting(e,{setIsExecuting:_,setExecutingCommandId:C,success:de,error:ue,onClose:c}):ue((0,n.__)("Settings handler not loaded","commandify")));if("toggle"!==e.type)if("action"!==e.type)he(e);else if(e.confirm){const t="object"==typeof e.confirm?e.confirm:{};E({title:t.title||(0,n.__)("Confirm Action","commandify"),message:t.message||(0,n.__)("Are you sure you want to proceed?","commandify"),confirmText:t.confirm_text||(0,n.__)("Confirm","commandify"),cancelText:t.cancel_text||(0,n.__)("Cancel","commandify"),destructive:t.destructive||!1,command:e})}else he(e);else window.commandifyExecuteToggle?window.commandifyExecuteToggle(e,{setIsExecuting:_,setExecutingCommandId:C,success:de,error:ue,onClose:c}):ue((0,n.__)("Toggle handler not loaded","commandify"))}else"_blank"===e.target?window.open(e.callback,"_blank"):window.location.href=e.callback},[D,L,u,w,I,H,de,ue,c,he]),Ee=(0,t.useMemo)(()=>D?L:re,[D,L,re]);(0,t.useEffect)(()=>{if(!a||J)return;const e=e=>{const t=Ee.length;"Escape"===e.key?(e.preventDefault(),D?pe():c()):"ArrowDown"===e.key?(e.preventDefault(),q(!1),h(e=>{const a=e+1;return a>=t?0:a})):"ArrowUp"===e.key?(e.preventDefault(),q(!1),h(e=>{const a=e-1;return a<0?t-1:a})):"Enter"===e.key?(e.preventDefault(),Ee&&Ee[w]&&ge(Ee[w])):"Backspace"===e.key&&""===u&&D&&(e.preventDefault(),pe())};return document.addEventListener("keydown",e),()=>document.removeEventListener("keydown",e)},[a,J,D,Ee,w,u,c,ge,pe]);const be=!!window.commandifyPro?.features?.favorites;return(0,e.createElement)(e.Fragment,null,J&&(0,e.createElement)(f,{form:J.form,command:J,onSubmit:ve,onClose:we,isExecuting:b,updatedFieldValues:G[J.id]}),a&&(0,e.createElement)("div",{className:"commandify-overlay",ref:ye,onClick:e=>{e.target===ye.current&&c()}},(0,e.createElement)("div",{className:"commandify-palette",onMouseMove:()=>{M||q(!0)}},b&&k&&(0,e.createElement)("div",{className:"commandify-progress-bar"},(0,e.createElement)("div",{className:`commandify-progress-bar-fill ${b?"is-loading":""} ${x?"is-complete":""}`})),D&&(0,e.createElement)("div",{className:"commandify-breadcrumb"},(0,e.createElement)("button",{onClick:pe,className:"commandify-back-button"},(0,e.createElement)("span",{className:"dashicons dashicons-arrow-left-alt2"})),(0,e.createElement)("span",{className:"commandify-breadcrumb-text"},D.title)),(0,e.createElement)(s,{value:u,onChange:v,placeholder:D?D.placeholder:(0,n.__)("Type a command or search...","commandify"),disabled:b||!!J,searchTime:D?0:ce}),(0,e.createElement)(r,{commands:D?L:re,selectedIndex:w,onSelect:ge,onHover:e=>{M&&h(e)},loading:me||(D?F:Y||se),isExecuting:b,executingCommandId:N,onFavoriteToggle:async e=>{if(window.commandifyPro&&window.commandifyPro.features&&window.commandifyPro.features.favorites)try{const t=await fetch(commandifyData.apiUrl+"/favorites/"+e,{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":commandifyData.nonce}}),a=await t.json();a.success&&(a.is_favorite?U(t=>[...t,e]):U(t=>t.filter(t=>t!==e)),window.dispatchEvent(new CustomEvent("commandify-reload-pro")))}catch(e){console.error("Failed to toggle favorite:",e)}},favoriteIds:B,showFavoriteButton:be,query:u}),(0,e.createElement)("div",{className:"commandify-footer"},(0,e.createElement)("div",{className:"commandify-footer-hints"},(0,e.createElement)("span",{className:"commandify-footer-hint"},(0,e.createElement)("kbd",null,"↑"),(0,e.createElement)("kbd",null,"↓")," ",(0,n.__)("Navigate","commandify")),(0,e.createElement)("span",{className:"commandify-footer-hint"},(0,e.createElement)("kbd",null,"↵")," ",(0,n.__)("Select","commandify")),(D||H.length>0)&&(0,e.createElement)("span",{className:"commandify-footer-hint"},(0,e.createElement)("kbd",null,"←")," ",(0,n.__)("Back","commandify")),(0,e.createElement)("span",{className:"commandify-footer-hint"},(0,e.createElement)("kbd",null,"Esc")," ",(0,n.__)("Close","commandify"))),!Y&&!se&&(0,e.createElement)("div",{className:"commandify-footer-count"},(D?L:re).length," ",(0,n.__)("commands","commandify"))))),(0,e.createElement)(d,{isOpen:null!==g,onConfirm:()=>{g&&g.command&&he(g.command),E(null)},onCancel:()=>{E(null)},title:g?.title,message:g?.message,confirmText:g?.confirmText,cancelText:g?.cancelText,destructive:g?.destructive}),(0,e.createElement)(l,{toasts:le,onClose:fe}))},w=document.getElementById("commandify-root");w&&(0,t.render)((0,e.createElement)(function(){const[n,o]=(0,t.useState)(!1),[s,c]=(0,t.useState)(window.commandifyData?.preferences||{}),i=s.keyboard_shortcut||"mod+k";return function(e,a=!0){(0,t.useEffect)(()=>{if(!a)return;const t=t=>{const a=navigator.platform.toUpperCase().indexOf("MAC")>=0;for(const[n,o]of Object.entries(e)){const e=n.toLowerCase().split("+").map(e=>e.trim()),s=e.filter(e=>"mod"===e||"ctrl"===e||"alt"===e||"shift"===e),c=e.find(e=>"mod"!==e&&"ctrl"!==e&&"alt"!==e&&"shift"!==e);let i=!0;if(s.includes("mod")&&(i=i&&(a?t.metaKey:t.ctrlKey)),s.includes("ctrl")&&(i=i&&t.ctrlKey),s.includes("alt")){const e=t.getModifierState&&t.getModifierState("Alt")||t.altKey;i=i&&e}s.includes("shift")&&(i=i&&t.shiftKey);let r=!0;if(c){let e="";t.code&&(e=t.code.toLowerCase().replace(/^key/,"").replace(/^digit/,"").replace(/^numpad/,""));const n=t.key?t.key.toLowerCase():"";r="space"===c?"space"===e||" "===n||"space"===n:a&&t.altKey?e===c:e===c||n===c}if(i&&r){o(t);break}}};return document.addEventListener("keydown",t),()=>document.removeEventListener("keydown",t)},[e,a])}({[i]:e=>{e.preventDefault(),o(e=>!e)}},!0),(0,a.createPortal)((0,e.createElement)(v,{isOpen:n,onClose:()=>o(!1),preferences:s,setPreferences:c}),document.body)},null),w)})();
+/******/ (() => { // webpackBootstrap
+/******/ 	"use strict";
+/******/ 	var __webpack_modules__ = ({
+
+/***/ "./assets/src/App.jsx":
+/*!****************************!*\
+  !*** ./assets/src/App.jsx ***!
+  \****************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react-dom */ "react-dom");
+/* harmony import */ var react_dom__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_dom__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _components_CommandPalette__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/CommandPalette */ "./assets/src/components/CommandPalette.jsx");
+/* harmony import */ var _hooks_useKeyboard__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./hooks/useKeyboard */ "./assets/src/hooks/useKeyboard.js");
+
+
+
+
+
+function App() {
+  const [isOpen, setIsOpen] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [preferences, setPreferences] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(window.commandifyData?.preferences || {});
+
+  // Get keyboard shortcut from preferences
+  const keyboardShortcut = preferences.keyboard_shortcut || 'mod+k';
+  (0,_hooks_useKeyboard__WEBPACK_IMPORTED_MODULE_4__["default"])({
+    [keyboardShortcut]: e => {
+      e.preventDefault();
+      setIsOpen(prev => !prev);
+    }
+  }, true);
+  return (0,react_dom__WEBPACK_IMPORTED_MODULE_2__.createPortal)((0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_components_CommandPalette__WEBPACK_IMPORTED_MODULE_3__["default"], {
+    isOpen: isOpen,
+    onClose: () => setIsOpen(false),
+    preferences: preferences,
+    setPreferences: setPreferences
+  }), document.body);
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (App);
+
+/***/ }),
+
+/***/ "./assets/src/components/CommandItem.jsx":
+/*!***********************************************!*\
+  !*** ./assets/src/components/CommandItem.jsx ***!
+  \***********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+
+// CommandItem component - no hooks needed.
+
+/**
+ * Sanitize HTML to prevent XSS attacks
+ * Allows safe HTML tags and attributes
+ * @param html
+ */
+function sanitizeHtml(html) {
+  if (!html) {
+    return '';
+  }
+  const div = document.createElement('div');
+  div.innerHTML = html;
+
+  // Remove script tags and event handlers
+  const scripts = div.querySelectorAll('script');
+  scripts.forEach(script => script.remove());
+
+  // Remove on* event attributes
+  const allElements = div.querySelectorAll('*');
+  allElements.forEach(el => {
+    Array.from(el.attributes).forEach(attr => {
+      if (attr.name.startsWith('on')) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+  return div.innerHTML;
+}
+function CommandItem({
+  command,
+  isSelected,
+  onClick,
+  onMouseEnter,
+  isExecuting,
+  disabled,
+  onFavoriteToggle,
+  isFavorite,
+  showFavoriteButton
+}) {
+  const isCommandDisabled = command.disabled || disabled;
+  const className = `commandify-command ${isSelected ? 'is-selected' : ''} ${isCommandDisabled ? 'is-disabled' : ''} ${isExecuting ? 'is-executing' : ''}`;
+
+  // Check if icon is a URL, data URI, or dashicon class
+  const isImageIcon = command.icon && (command.icon.startsWith('http://') || command.icon.startsWith('https://') || command.icon.startsWith('//') || command.icon.startsWith('data:'));
+
+  // Check if this is a rich preview command with metadata
+  const hasMetadata = command.metadata && typeof command.metadata === 'object';
+  const isUserPreview = hasMetadata && command.metadata.type === 'user';
+  const isPostPreview = hasMetadata && command.metadata.type === 'post';
+  const hasCustomHtml = hasMetadata && command.metadata.html;
+
+  // Check if this is a toggle command
+  const isToggle = command.type === 'toggle';
+  const toggleState = command.toggle_state;
+  const stateLabel = command.state_label || (toggleState ? 'ON' : 'OFF');
+  const handleFavoriteClick = e => {
+    e.stopPropagation(); // Prevent command execution
+    if (onFavoriteToggle) {
+      onFavoriteToggle(command.id);
+    }
+  };
+  return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: `${className} ${hasMetadata ? 'has-preview' : ''}`,
+    onClick: isCommandDisabled ? undefined : onClick,
+    onMouseEnter: isCommandDisabled ? undefined : onMouseEnter,
+    role: "option",
+    "aria-selected": isSelected
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-command-icon"
+  }, isUserPreview && command.metadata.avatar ? (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("img", {
+    src: command.metadata.avatar,
+    alt: "",
+    className: "commandify-command-avatar"
+  }) : isImageIcon ? (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("img", {
+    src: command.icon,
+    alt: "",
+    className: "commandify-command-icon-img"
+  }) : (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: `dashicons ${command.icon}`
+  })), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-command-content"
+  }, hasCustomHtml ? (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: `commandify-preview-custom ${command.metadata.css_class || ''}`,
+    dangerouslySetInnerHTML: {
+      __html: sanitizeHtml(command.metadata.html)
+    }
+  }) : isPostPreview ? (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-post"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-header"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-title"
+  }, command.metadata.title), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-id"
+  }, "ID: ", command.metadata.post_id)), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-meta"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-preview-meta-item"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-admin-post"
+  }), command.metadata.post_type), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-preview-meta-item"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-calendar"
+  }), command.metadata.date), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-preview-meta-item"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-admin-users"
+  }), command.metadata.author), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-preview-meta-item"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-flag"
+  }), command.metadata.status)), command.metadata.categories && command.metadata.categories.length > 0 && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-taxonomy"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-preview-taxonomy-label"
+  }, "Categories:"), command.metadata.categories.map((cat, index) => (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    key: index,
+    className: "commandify-preview-tag"
+  }, cat))), command.metadata.tags && command.metadata.tags.length > 0 && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-taxonomy"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-preview-taxonomy-label"
+  }, "Tags:"), command.metadata.tags.map((tag, index) => (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    key: index,
+    className: "commandify-preview-tag"
+  }, tag))), command.metadata.excerpt && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-excerpt"
+  }, command.metadata.excerpt)) : isUserPreview ? (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-user"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-header"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-title"
+  }, command.metadata.display_name), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-id"
+  }, "ID: ", command.metadata.user_id)), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-user-email"
+  }, command.metadata.email), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-preview-meta"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-preview-meta-item"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-admin-users"
+  }), command.metadata.role), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-preview-meta-item"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-calendar"
+  }), "Registered ", command.metadata.registered), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-preview-meta-item"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-admin-post"
+  }), command.metadata.post_count, " posts"))) : (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-command-title"
+  }, command.title, isToggle && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: `commandify-toggle-indicator ${toggleState ? 'is-on' : 'is-off'}`
+  }, toggleState ? '🟢' : '🔘', " ", stateLabel)), command.description && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-command-description"
+  }, command.description))), command.category && !isToggle && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-command-badge"
+  }, command.category), showFavoriteButton && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("button", {
+    className: `commandify-favorite-btn ${isFavorite ? 'is-favorite' : ''}`,
+    onClick: handleFavoriteClick,
+    "aria-label": isFavorite ? 'Remove from favorites' : 'Add to favorites',
+    title: isFavorite ? 'Remove from favorites' : 'Add to favorites'
+  }, isFavorite ? '★' : '☆'));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (CommandItem);
+
+/***/ }),
+
+/***/ "./assets/src/components/CommandList.jsx":
+/*!***********************************************!*\
+  !*** ./assets/src/components/CommandList.jsx ***!
+  \***********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _CommandItem__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./CommandItem */ "./assets/src/components/CommandItem.jsx");
+
+
+
+
+function CommandList({
+  commands,
+  selectedIndex,
+  onSelect,
+  onHover,
+  loading,
+  isExecuting,
+  executingCommandId,
+  onFavoriteToggle,
+  favoriteIds,
+  showFavoriteButton,
+  query
+}) {
+  const containerRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useRef)(null);
+  const isGrouped = commands.length > 0 && commands[0].hasOwnProperty('group');
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
+    if (containerRef.current && selectedIndex >= 0) {
+      const container = containerRef.current;
+      if (selectedIndex === 0) {
+        container.scrollTop = 0;
+        return;
+      }
+      const allCommandElements = container.querySelectorAll('.commandify-command');
+      const selectedElement = allCommandElements[selectedIndex];
+      if (selectedElement) {
+        const containerRect = container.getBoundingClientRect();
+        const itemRect = selectedElement.getBoundingClientRect();
+        if (itemRect.top < containerRect.top) {
+          selectedElement.scrollIntoView({
+            behavior: 'instant',
+            block: 'nearest'
+          });
+        } else if (itemRect.bottom > containerRect.bottom) {
+          selectedElement.scrollIntoView({
+            behavior: 'instant',
+            block: 'nearest'
+          });
+        }
+      }
+    }
+  }, [selectedIndex]);
+  if (loading) {
+    return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-loading"
+    }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+      className: "dashicons dashicons-update spin"
+    }), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Loading commands...', 'commandify')));
+  }
+  if (commands.length === 0) {
+    return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-empty"
+    }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+      className: "dashicons dashicons-search"
+    }), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("p", {
+      className: "commandify-empty-title"
+    }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('No commands found', 'commandify')), query && query.length > 0 && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-empty-suggestions"
+    }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("p", {
+      className: "commandify-empty-suggestions-title"
+    }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Suggestions:', 'commandify')), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("ul", {
+      className: "commandify-empty-suggestions-list"
+    }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("li", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Try using fewer characters', 'commandify')), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("li", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Search for "posts", "pages", or "media"', 'commandify')), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("li", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Type "install" to add plugins', 'commandify')), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("li", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Type "activate" to enable plugins', 'commandify')))), !query && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("p", {
+      className: "commandify-empty-hint"
+    }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Start typing to search commands', 'commandify')));
+  }
+  if (isGrouped) {
+    const groups = {};
+    let flatIndex = 0;
+    commands.forEach(command => {
+      if (!groups[command.group]) {
+        groups[command.group] = [];
+      }
+      groups[command.group].push({
+        ...command,
+        flatIndex: flatIndex++
+      });
+    });
+    return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-results",
+      role: "listbox",
+      ref: containerRef
+    }, Object.entries(groups).map(([groupName, groupCommands]) => (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      key: groupName,
+      className: "commandify-group"
+    }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-group-header"
+    }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+      className: "commandify-group-icon"
+    }, groupCommands[0].groupIcon || '📁'), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+      className: "commandify-group-title"
+    }, groupName)), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-group-items"
+    }, groupCommands.map(command => (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_CommandItem__WEBPACK_IMPORTED_MODULE_3__["default"], {
+      key: command.id,
+      command: command,
+      isSelected: command.flatIndex === selectedIndex,
+      onClick: () => !isExecuting && onSelect(command),
+      onMouseEnter: () => !isExecuting && onHover(command.flatIndex),
+      isExecuting: isExecuting && executingCommandId === command.id,
+      disabled: isExecuting,
+      onFavoriteToggle: onFavoriteToggle,
+      isFavorite: favoriteIds && favoriteIds.includes(command.id),
+      showFavoriteButton: showFavoriteButton
+    }))))));
+  }
+  return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-results",
+    role: "listbox",
+    ref: containerRef
+  }, commands.map((command, index) => (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_CommandItem__WEBPACK_IMPORTED_MODULE_3__["default"], {
+    key: command.id,
+    command: command,
+    isSelected: index === selectedIndex,
+    onClick: () => !isExecuting && onSelect(command),
+    onMouseEnter: () => !isExecuting && onHover(index),
+    isExecuting: isExecuting && executingCommandId === command.id,
+    disabled: isExecuting,
+    onFavoriteToggle: onFavoriteToggle,
+    isFavorite: favoriteIds && favoriteIds.includes(command.id),
+    showFavoriteButton: showFavoriteButton
+  })));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (CommandList);
+
+/***/ }),
+
+/***/ "./assets/src/components/CommandPalette.jsx":
+/*!**************************************************!*\
+  !*** ./assets/src/components/CommandPalette.jsx ***!
+  \**************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @wordpress/hooks */ "@wordpress/hooks");
+/* harmony import */ var _wordpress_hooks__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _SearchInput__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./SearchInput */ "./assets/src/components/SearchInput.jsx");
+/* harmony import */ var _CommandList__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./CommandList */ "./assets/src/components/CommandList.jsx");
+/* harmony import */ var _Toast__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Toast */ "./assets/src/components/Toast.jsx");
+/* harmony import */ var _ConfirmDialog__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./ConfirmDialog */ "./assets/src/components/ConfirmDialog.jsx");
+/* harmony import */ var _FormModal__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./FormModal */ "./assets/src/components/FormModal.jsx");
+/* harmony import */ var _hooks_useCommands__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../hooks/useCommands */ "./assets/src/hooks/useCommands.js");
+/* harmony import */ var _hooks_useSearch__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../hooks/useSearch */ "./assets/src/hooks/useSearch.js");
+/* harmony import */ var _hooks_useToast__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../hooks/useToast */ "./assets/src/hooks/useToast.js");
+
+
+
+
+
+
+
+
+
+
+
+
+function CommandPalette({
+  isOpen,
+  onClose,
+  preferences,
+  setPreferences
+}) {
+  const [query, setQuery] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)('');
+  const [selectedIndex, setSelectedIndex] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(0);
+  const [confirmDialog, setConfirmDialog] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
+  const [isExecuting, setIsExecuting] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [executingCommandId, setExecutingCommandId] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
+  const [progressComplete, setProgressComplete] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [showProgressBar, setShowProgressBar] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [searchMode, setSearchMode] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
+  const [searchResults, setSearchResults] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)([]);
+  const [searchLoading, setSearchLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [navigationStack, setNavigationStack] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)([]);
+  const [mouseHoverEnabled, setMouseHoverEnabled] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(true);
+  const [proReady, setProReady] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [favoriteIds, setFavoriteIds] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)([]);
+  const [patternUpdate, setPatternUpdate] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(0);
+  const [submenuItems, setSubmenuItems] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)([]);
+  const [formModal, setFormModal] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
+  const [updatedFieldValues, setUpdatedFieldValues] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)({});
+  const {
+    commands,
+    loading
+  } = (0,_hooks_useCommands__WEBPACK_IMPORTED_MODULE_9__["default"])();
+  const progressTimerRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
+  const loadFavoriteIds = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(async () => {
+    if (!window.commandifyPro || !window.commandifyPro.features || !window.commandifyPro.features.favorites) {
+      return;
+    }
+    try {
+      const response = await fetch(commandifyData.apiUrl + '/default-view', {
+        headers: {
+          'X-WP-Nonce': commandifyData.nonce
+        }
+      });
+      const data = await response.json();
+      if (data.favorites) {
+        const ids = data.favorites.map(cmd => cmd.id);
+        setFavoriteIds(ids);
+      }
+    } catch (err) {
+      console.error('Failed to load favorites:', err);
+    }
+  }, []);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const handleProLoaded = () => {
+      setProReady(true);
+      // Load favorite IDs when Pro loads
+      loadFavoriteIds();
+    };
+    window.addEventListener('commandify-pro-loaded', handleProLoaded);
+
+    // Also load on mount if Pro is already available
+    if (window.commandifyPro && window.commandifyPro.features && window.commandifyPro.features.favorites) {
+      loadFavoriteIds();
+    }
+    return () => {
+      window.removeEventListener('commandify-pro-loaded', handleProLoaded);
+      if (progressTimerRef.current) {
+        clearTimeout(progressTimerRef.current);
+        progressTimerRef.current = null;
+      }
+    };
+  }, [loadFavoriteIds]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const handlePatternUpdated = () => {
+      // Force re-render when pattern data arrives
+      setPatternUpdate(prev => prev + 1);
+    };
+    window.addEventListener('commandify-pattern-updated', handlePatternUpdated);
+    return () => window.removeEventListener('commandify-pattern-updated', handlePatternUpdated);
+  }, []);
+
+  // Use preferences for debounce delay and results limit
+  const debounceDelay = preferences?.debounce_delay || 150;
+  const resultsPerPage = preferences?.results_per_page || 50;
+  const hiddenCommands = preferences?.hidden_commands || [];
+
+  // No debouncing for pre-loaded commands (instant filtering)
+  const {
+    results: filteredResults,
+    searching,
+    searchTime
+  } = (0,_hooks_useSearch__WEBPACK_IMPORTED_MODULE_10__["default"])(query, commands, 0);
+  const currentScreen = commandifyData.currentScreen || '';
+
+  // Memoize filtered results to avoid recalculating on every render
+  const results = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useMemo)(() => {
+    // Filter out hidden commands
+    let filtered = filteredResults.filter(cmd => !hiddenCommands.includes(cmd.id));
+
+    // Filter by screen context BEFORE smart-default-view runs
+    // Post status filtering happens inside smart-default-view
+    if (currentScreen) {
+      const contextual = [];
+      const nonContextual = [];
+      filtered.forEach(cmd => {
+        // Keep global commands (no context)
+        if (!cmd.context || cmd.context.length === 0) {
+          nonContextual.push(cmd);
+          return;
+        }
+
+        // Keep navigation and search commands regardless
+        if (cmd.type === 'navigation' || cmd.type === 'search') {
+          if (cmd.context.includes(currentScreen)) {
+            contextual.push(cmd);
+          } else {
+            nonContextual.push(cmd);
+          }
+          return;
+        }
+
+        // Check if current screen matches command's context
+        if (cmd.context.includes(currentScreen)) {
+          contextual.push(cmd);
+        } else {
+          // Context mismatch commands are removed entirely
+        }
+      });
+      filtered = [...contextual, ...nonContextual];
+    }
+
+    // Limit results
+    filtered = filtered.slice(0, resultsPerPage);
+
+    // Apply filters (smart-default-view will handle post status filtering and grouping)
+    const filteredCommands = (0,_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__.applyFilters)('commandify.commands', filtered, {
+      query,
+      searchMode,
+      isOpen,
+      proReady,
+      currentScreen,
+      patternUpdate
+    });
+
+    // Ensure result is always an array
+    return Array.isArray(filteredCommands) ? filteredCommands : filtered;
+  }, [filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate]);
+
+  // When Pro is available but not yet ready, and we're on the initial default view,
+  // keep showing a loading state instead of flashing the ungrouped free list.
+  const isInitialProLoading = typeof window !== 'undefined' && !!window.commandifyPro && !proReady && isOpen && !searchMode && !query;
+  const {
+    toasts,
+    success,
+    error,
+    removeToast
+  } = (0,_hooks_useToast__WEBPACK_IMPORTED_MODULE_11__["default"])();
+  const overlayRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    if (isOpen) {
+      setQuery('');
+      setSelectedIndex(0);
+      setSearchMode(null);
+      setSearchResults([]);
+      setNavigationStack([]);
+      setSubmenuItems([]);
+    }
+  }, [isOpen]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    setSelectedIndex(0);
+  }, [query]);
+
+  // NOTE: The blocks below handle search-mode API calls and submenu filtering.
+  // Similar logic existed twice; duplicate effects were removed to avoid double requests.
+
+  const handleConfirm = () => {
+    if (confirmDialog && confirmDialog.command) {
+      executeAction(confirmDialog.command);
+    }
+    setConfirmDialog(null);
+  };
+  const handleCancelConfirm = () => {
+    setConfirmDialog(null);
+  };
+  const handleBackFromSearch = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(() => {
+    if (navigationStack.length > 0) {
+      // Pop the last state from navigation stack
+      const previousState = navigationStack[navigationStack.length - 1];
+      setNavigationStack(prev => prev.slice(0, -1));
+
+      // Restore previous state
+      setSearchMode(previousState.searchMode);
+      setSearchResults(previousState.searchResults);
+      setQuery(previousState.query);
+      setSelectedIndex(previousState.selectedIndex);
+    } else {
+      // No previous state, go back to main command list
+      setSearchMode(null);
+      setQuery('');
+      setSearchResults([]);
+      setSelectedIndex(0);
+    }
+  }, [navigationStack]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    if (!searchMode || searchMode.isSubmenu) {
+      return;
+    }
+
+    // Check if min_chars is required and query is too short
+    const minChars = searchMode.min_chars || 0;
+    if (query.length < minChars && minChars > 0) {
+      setSearchResults([]);
+      return;
+    }
+
+    // Use debouncing for API calls (search mode with backend queries)
+    // Use command's custom debounce if specified, otherwise use user preference
+    const customDebounce = typeof searchMode.debounce === 'number' ? searchMode.debounce : debounceDelay;
+    // Apply debounce: 0 delay for initial empty query load, customDebounce for all other queries
+    const delay = query.length === 0 ? 0 : customDebounce;
+    const searchTimeout = setTimeout(async () => {
+      // For instant_results, use preloaded results (no API call needed)
+      if (searchMode.instant_results && searchMode.static_results) {
+        // Filter static results by query if provided
+        const filteredResults = query.trim() ? searchMode.static_results.filter(result => {
+          const searchable = (result.title + ' ' + (result.description || '')).toLowerCase();
+          return searchable.includes(query.toLowerCase());
+        }) : searchMode.static_results;
+        setSearchResults(filteredResults);
+        return;
+      }
+
+      // For dynamic API-based searches, show loading and fetch from backend
+      setSearchLoading(true);
+      try {
+        const response = await fetch(commandifyData.apiUrl + '/execute', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-WP-Nonce': commandifyData.nonce
+          },
+          body: JSON.stringify({
+            command_id: searchMode.id,
+            search_query: query
+          })
+        });
+        const result = await response.json();
+        if (result.success && result.results) {
+          setSearchResults(result.results);
+        }
+      } catch (err) {
+        console.error('Search error:', err);
+      } finally {
+        setSearchLoading(false);
+      }
+    }, delay);
+    return () => clearTimeout(searchTimeout);
+  }, [query, searchMode, debounceDelay]);
+
+  // Filter submenu items when query changes in submenu mode
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    if (!searchMode || !searchMode.isSubmenu) {
+      return;
+    }
+    if (!query || query.trim() === '') {
+      // No query, show all submenu items
+      setSearchResults(submenuItems);
+      return;
+    }
+
+    // Filter submenu items based on query
+    const searchQuery = query.toLowerCase().trim();
+    const filtered = submenuItems.filter(item => {
+      const title = (item.title || '').toLowerCase();
+      const description = (item.description || '').toLowerCase();
+      return title.includes(searchQuery) || description.includes(searchQuery);
+    });
+    setSearchResults(filtered);
+  }, [query, searchMode, submenuItems]);
+  const handleFormSubmit = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(async formData => {
+    const command = formModal;
+    setIsExecuting(true);
+    setExecutingCommandId(command.id);
+    setProgressComplete(false);
+    setShowProgressBar(false);
+    const shouldDelayProgress = !command?.instant;
+    if (progressTimerRef.current) {
+      clearTimeout(progressTimerRef.current);
+    }
+    if (shouldDelayProgress) {
+      progressTimerRef.current = setTimeout(() => {
+        setShowProgressBar(true);
+      }, 120);
+    }
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const postId = urlParams.get('post') || window.wp && window.wp.data && window.wp.data.select('core/editor')?.getCurrentPostId();
+      const requestData = {
+        command_id: command.id,
+        context: {},
+        post_id: postId || null,
+        ...formData
+      };
+      if (command.params) {
+        Object.assign(requestData, command.params);
+      }
+      const response = await fetch(commandifyData.apiUrl + '/execute', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-WP-Nonce': commandifyData.nonce
+        },
+        body: JSON.stringify(requestData)
+      });
+      const result = await response.json();
+      setIsExecuting(false);
+      setExecutingCommandId(null);
+      setFormModal(null);
+      setMouseHoverEnabled(true);
+      if (result.success) {
+        // Store updated field values for this command so modal shows latest values when reopened
+        setUpdatedFieldValues(prev => ({
+          ...prev,
+          [command.id]: formData
+        }));
+        success(result.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command executed successfully', 'commandify'));
+        setProgressComplete(true);
+        setTimeout(() => setProgressComplete(false), 300);
+      } else {
+        error(result.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command execution failed', 'commandify'));
+      }
+    } catch (err) {
+      setIsExecuting(false);
+      setExecutingCommandId(null);
+      setFormModal(null);
+      setMouseHoverEnabled(true);
+      error(err.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('An error occurred', 'commandify'));
+    } finally {
+      if (progressTimerRef.current) {
+        clearTimeout(progressTimerRef.current);
+        progressTimerRef.current = null;
+      }
+      setShowProgressBar(false);
+    }
+  }, [formModal, success, error]);
+  const handleFormClose = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(() => {
+    if (!isExecuting) {
+      setFormModal(null);
+      setMouseHoverEnabled(true);
+    }
+  }, [isExecuting]);
+  const executeAction = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(async command => {
+    let instantComplete = false;
+    let keepOpen = false; // Track if palette should stay open
+    setProgressComplete(false);
+    setShowProgressBar(false);
+    const shouldDelayProgress = !command?.instant;
+    if (progressTimerRef.current) {
+      clearTimeout(progressTimerRef.current);
+    }
+    if (shouldDelayProgress) {
+      progressTimerRef.current = setTimeout(() => {
+        setShowProgressBar(true);
+      }, 120);
+    }
+
+    // Check if this is a setting option action
+    if (command.setting_id && command.value !== undefined) {
+      // Use the custom setting handler
+      if (window.commandifyExecuteSettingOption) {
+        window.commandifyExecuteSettingOption(command.setting_id, command.value, {
+          setIsExecuting,
+          setExecutingCommandId,
+          success,
+          error,
+          onClose,
+          handleBack: handleBackFromSearch
+        });
+      } else {
+        error((0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Settings handler not loaded', 'commandify'));
+      }
+      return;
+    }
+    setIsExecuting(true);
+    setExecutingCommandId(command.id);
+    try {
+      // Get current post ID from URL or WordPress globals
+      const urlParams = new URLSearchParams(window.location.search);
+      const postId = urlParams.get('post') || window.wp && window.wp.data && window.wp.data.select('core/editor')?.getCurrentPostId();
+      const requestData = {
+        command_id: command.id,
+        context: {},
+        post_id: postId || null
+      };
+      if (command.params) {
+        Object.assign(requestData, command.params);
+      }
+      const response = await fetch(commandifyData.apiUrl + '/execute', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-WP-Nonce': commandifyData.nonce
+        },
+        body: JSON.stringify(requestData)
+      });
+      const result = await response.json();
+      if (result.success) {
+        // Handle batch processing continuation
+        if (result.data && result.data.continue === true && typeof result.data.offset !== 'undefined') {
+          // Helper function to process batches recursively
+          const processBatch = async currentOffset => {
+            const batchRequestData = {
+              ...requestData,
+              offset: currentOffset
+            };
+            const batchResponse = await fetch(commandifyData.apiUrl + '/execute', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-WP-Nonce': commandifyData.nonce
+              },
+              body: JSON.stringify(batchRequestData)
+            });
+            const batchResult = await batchResponse.json();
+            if (!batchResult.success) {
+              error(batchResult.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command execution failed', 'commandify'));
+              setIsExecuting(false);
+              setExecutingCommandId(null);
+              return;
+            }
+
+            // Check if more batches need processing
+            if (batchResult.data && batchResult.data.continue === true && typeof batchResult.data.offset !== 'undefined') {
+              // Small delay to prevent overwhelming the server
+              await new Promise(resolve => setTimeout(resolve, 100));
+              // Continue with next batch
+              await processBatch(batchResult.data.offset);
+            } else {
+              // All batches complete
+              if (!batchResult.silent) {
+                success(batchResult.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command executed successfully', 'commandify'));
+              }
+              setIsExecuting(false);
+              setExecutingCommandId(null);
+              setTimeout(() => {
+                onClose();
+              }, 500);
+            }
+          };
+
+          // Start processing next batch
+          await processBatch(result.data.offset);
+          return;
+        }
+
+        // Check if result wants to keep palette open
+        if (result.keep_open) {
+          keepOpen = true;
+        }
+
+        // Show toast message only if not silent
+        if (!result.silent) {
+          success(result.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command executed successfully', 'commandify'));
+        }
+
+        // If the result contains a JavaScript action, execute it
+        if (result.js_action) {
+          instantComplete = true;
+          setProgressComplete(true);
+          const handleAction = async singleAction => {
+            if (typeof singleAction !== 'string') {
+              return;
+            }
+            const actionParts = singleAction.split(':');
+            const action = actionParts[0];
+            const target = actionParts.slice(1).join(':'); // Handle URLs with colons
+
+            if (action === 'click') {
+              const element = document.querySelector(target);
+              if (element) {
+                element.click();
+                return true;
+              }
+            } else if (action === 'doubleclick' || action === 'dblclick') {
+              const element = document.querySelector(target);
+              if (element) {
+                const dblClickEvent = new MouseEvent('dblclick', {
+                  bubbles: true,
+                  cancelable: true
+                });
+                element.dispatchEvent(dblClickEvent);
+                return true;
+              }
+            } else if (action === 'focus') {
+              const element = document.querySelector(target);
+              if (element) {
+                setTimeout(() => {
+                  element.focus();
+                  element.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                  });
+                }, 100);
+                return true;
+              }
+            } else if (action === 'open') {
+              window.open(target, '_blank');
+              return true;
+            } else if (action === 'copy') {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                  await navigator.clipboard.writeText(target);
+                  return true;
+                } catch (err) {
+                  console.error('Failed to copy:', err);
+                  return false;
+                }
+              }
+              return false;
+            }
+            return false;
+          };
+
+          // Implement support for array of actions (PHP can return array for js_action)
+          const jsActions = Array.isArray(result.js_action) ? result.js_action.filter(Boolean) : typeof result.js_action === 'string' && result.js_action ? [result.js_action] : [];
+          const runAllJsActions = async () => {
+            let didAny = false;
+            let jsKeepOpen = keepOpen; // Use outer keepOpen as base
+
+            for (let i = 0; i < jsActions.length; i++) {
+              const actionString = jsActions[i];
+              if (!actionString || typeof actionString !== 'string') {
+                continue;
+              }
+              if (actionString.startsWith('copy:')) {
+                jsKeepOpen = true;
+              }
+              const success = await handleAction(actionString);
+              if (success) {
+                didAny = true;
+                // Wait only between actions, not after the last one
+                if (i < jsActions.length - 1) {
+                  await new Promise(resolve => setTimeout(resolve, 350));
+                }
+              }
+            }
+
+            // Only close if any action registered as successful and not keeping open
+            if (didAny && !jsKeepOpen) {
+              setTimeout(() => {
+                onClose();
+              }, 100);
+            }
+          };
+          if (jsActions.length > 0) {
+            runAllJsActions();
+          }
+          return;
+        }
+
+        // If the result contains a reload flag, reload the page
+        if (result.reload) {
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000); // Wait 1 second to show the toast message
+          return;
+        }
+
+        // If the result contains a redirect, navigate to it
+        if (result.redirect) {
+          // Decode HTML entities in redirect URL (WordPress REST API encodes them)
+          const textarea = document.createElement('textarea');
+          textarea.innerHTML = result.redirect;
+          const decodedUrl = textarea.value;
+          window.location.href = decodedUrl;
+          return;
+        }
+
+        // If the result contains updated preferences, reload them
+        if (result.data && command.id && command.id.startsWith('set-')) {
+          // Reload preferences from the server
+          try {
+            const prefResponse = await fetch(commandifyData.apiUrl + '/preferences', {
+              method: 'GET',
+              headers: {
+                'X-WP-Nonce': commandifyData.nonce
+              }
+            });
+            const prefResult = await prefResponse.json();
+            if (prefResult.success) {
+              setPreferences(prefResult.data);
+            }
+          } catch (error) {
+            console.error('Failed to reload preferences:', error);
+          }
+        }
+
+        // If the action returned updated_actions (e.g., after plugin install), show them
+        if (result.updated_actions && result.updated_actions.length > 0) {
+          // Update the search results to show the new actions
+          setSearchResults(result.updated_actions);
+          setSelectedIndex(0);
+        } else if (command.type === 'navigation') {
+          // For navigation commands, close the palette (they redirect)
+          onClose();
+        } else if (command.has_dynamic_callback) {
+          // For dynamic callbacks (like activate/deactivate), go back to parent list
+          if (searchMode && searchMode.isSubmenu) {
+            // If we're in a submenu (plugin actions), go back to the parent list
+            // This will return us to the "Activate Plugins" list
+            handleBackFromSearch();
+          } else if (searchMode && !searchMode.isSubmenu && searchMode.id !== 'install-plugin' && searchMode.id !== 'install-theme') {
+            // If we're in a search mode, refresh the current list
+            setTimeout(async () => {
+              try {
+                const response = await fetch(commandifyData.apiUrl + '/execute', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'X-WP-Nonce': commandifyData.nonce
+                  },
+                  body: JSON.stringify({
+                    command_id: searchMode.id,
+                    search_query: query
+                  })
+                });
+                const result = await response.json();
+                if (result.success && result.results) {
+                  setSearchResults(result.results);
+                }
+              } catch (err) {
+                console.error('Search refresh error:', err);
+              }
+            }, 100);
+          }
+        } else {
+          // For regular commands, close the palette unless keepOpen is set
+          if (!keepOpen) {
+            onClose();
+          }
+        }
+      } else {
+        error(result.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Command execution failed', 'commandify'));
+      }
+    } catch (err) {
+      error((0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('An error occurred while executing the command', 'commandify'));
+    } finally {
+      if (progressTimerRef.current) {
+        clearTimeout(progressTimerRef.current);
+        progressTimerRef.current = null;
+      }
+      if (instantComplete) {
+        setIsExecuting(false);
+        setExecutingCommandId(null);
+        setProgressComplete(false);
+        setShowProgressBar(false);
+      } else {
+        setProgressComplete(true);
+        setTimeout(() => {
+          setIsExecuting(false);
+          setExecutingCommandId(null);
+          setProgressComplete(false);
+          setShowProgressBar(false);
+        }, 400);
+      }
+    }
+  }, [searchMode, query, success, error, onClose, handleBackFromSearch]);
+  const handleExecute = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useCallback)(command => {
+    (0,_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__.doAction)('commandify.beforeExecute', command);
+    if (command.form && command.form.fields) {
+      setMouseHoverEnabled(false);
+      setFormModal(command);
+      return;
+    }
+    if (command.type === 'navigation') {
+      if (command.target === '_blank') {
+        window.open(command.callback, '_blank');
+      } else {
+        window.location.href = command.callback;
+      }
+      return;
+    }
+    if (command.type === 'search') {
+      setNavigationStack(prev => [...prev, {
+        searchMode,
+        searchResults,
+        query,
+        selectedIndex
+      }]);
+      setSearchMode(command);
+      setQuery('');
+      setSelectedIndex(0);
+      return;
+    }
+    if (command.type === 'submenu' && command.actions) {
+      setNavigationStack(prev => [...prev, {
+        searchMode,
+        searchResults,
+        query,
+        selectedIndex
+      }]);
+      setSearchMode({
+        ...command,
+        isSubmenu: true
+      });
+      setSubmenuItems(command.actions);
+      setSearchResults(command.actions);
+      setQuery('');
+      setSelectedIndex(0);
+      return;
+    }
+    if (command.type === 'setting') {
+      // Check for form first (new FormModal approach)
+      if (command.form && command.form.fields) {
+        setMouseHoverEnabled(false);
+        setFormModal(command);
+        return;
+      }
+      // Fallback to old actions-based approach
+      if (command.actions && command.actions.length > 0) {
+        setNavigationStack(prev => [...prev, {
+          searchMode,
+          searchResults,
+          query,
+          selectedIndex
+        }]);
+        setSearchMode({
+          ...command,
+          isSubmenu: true
+        });
+        setSubmenuItems(command.actions);
+        setSearchResults(command.actions);
+        setQuery('');
+        setSelectedIndex(0);
+      } else if (window.commandifyExecuteSetting) {
+        window.commandifyExecuteSetting(command, {
+          setIsExecuting,
+          setExecutingCommandId,
+          success,
+          error,
+          onClose
+        });
+      } else {
+        error((0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Settings handler not loaded', 'commandify'));
+      }
+      return;
+    }
+    if (command.type === 'toggle') {
+      if (window.commandifyExecuteToggle) {
+        window.commandifyExecuteToggle(command, {
+          setIsExecuting,
+          setExecutingCommandId,
+          success,
+          error,
+          onClose
+        });
+      } else {
+        error((0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Toggle handler not loaded', 'commandify'));
+      }
+      return;
+    }
+    if (command.type === 'action') {
+      if (command.confirm) {
+        const confirmConfig = typeof command.confirm === 'object' ? command.confirm : {};
+        setConfirmDialog({
+          title: confirmConfig.title || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Confirm Action', 'commandify'),
+          message: confirmConfig.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Are you sure you want to proceed?', 'commandify'),
+          confirmText: confirmConfig.confirm_text || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Confirm', 'commandify'),
+          cancelText: confirmConfig.cancel_text || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Cancel', 'commandify'),
+          destructive: confirmConfig.destructive || false,
+          command: command
+        });
+      } else {
+        executeAction(command);
+      }
+      return;
+    }
+    executeAction(command);
+  }, [searchMode, searchResults, query, selectedIndex, navigationStack, submenuItems, success, error, onClose, executeAction]);
+
+  // Memoize current results to avoid recalculating in useEffect
+  const currentResults = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useMemo)(() => {
+    return searchMode ? searchResults : results;
+  }, [searchMode, searchResults, results]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    if (!isOpen || formModal) {
+      return undefined;
+    }
+    const handleKeyDown = e => {
+      const totalCount = currentResults.length;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (searchMode) {
+          handleBackFromSearch();
+        } else {
+          onClose();
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setMouseHoverEnabled(false);
+        setSelectedIndex(prev => {
+          const nextIndex = prev + 1;
+          return nextIndex >= totalCount ? 0 : nextIndex;
+        });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setMouseHoverEnabled(false);
+        setSelectedIndex(prev => {
+          const prevIndex = prev - 1;
+          return prevIndex < 0 ? totalCount - 1 : prevIndex;
+        });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (currentResults && currentResults[selectedIndex]) {
+          handleExecute(currentResults[selectedIndex]);
+        }
+      } else if (e.key === 'Backspace' && query === '' && searchMode) {
+        e.preventDefault();
+        handleBackFromSearch();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, formModal, searchMode, currentResults, selectedIndex, query, onClose, handleExecute, handleBackFromSearch]);
+  const handleOverlayClick = e => {
+    if (e.target === overlayRef.current) {
+      onClose();
+    }
+  };
+  const handleHover = index => {
+    if (mouseHoverEnabled) {
+      setSelectedIndex(index);
+    }
+  };
+  const handleMouseMove = () => {
+    if (!mouseHoverEnabled) {
+      setMouseHoverEnabled(true);
+    }
+  };
+  const handleFavoriteToggle = async commandId => {
+    if (!window.commandifyPro || !window.commandifyPro.features || !window.commandifyPro.features.favorites) {
+      return;
+    }
+    try {
+      const response = await fetch(commandifyData.apiUrl + '/favorites/' + commandId, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-WP-Nonce': commandifyData.nonce
+        }
+      });
+      const data = await response.json();
+      if (data.success) {
+        // Update local state
+        if (data.is_favorite) {
+          setFavoriteIds(prev => [...prev, commandId]);
+        } else {
+          setFavoriteIds(prev => prev.filter(id => id !== commandId));
+        }
+
+        // Reload Pro data to update default view
+        window.dispatchEvent(new CustomEvent('commandify-reload-pro'));
+      }
+    } catch (err) {
+      console.error('Failed to toggle favorite:', err);
+    }
+  };
+  const showFavoriteButton = !!window.commandifyPro?.features?.favorites;
+  return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, formModal && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_FormModal__WEBPACK_IMPORTED_MODULE_8__["default"], {
+    form: formModal.form,
+    command: formModal,
+    onSubmit: handleFormSubmit,
+    onClose: handleFormClose,
+    isExecuting: isExecuting,
+    updatedFieldValues: updatedFieldValues[formModal.id]
+  }), isOpen && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-overlay",
+    ref: overlayRef,
+    onClick: handleOverlayClick
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-palette",
+    onMouseMove: handleMouseMove
+  }, isExecuting && showProgressBar && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-progress-bar"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: `commandify-progress-bar-fill ${isExecuting ? 'is-loading' : ''} ${progressComplete ? 'is-complete' : ''}`
+  })), searchMode && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-breadcrumb"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("button", {
+    onClick: handleBackFromSearch,
+    className: "commandify-back-button"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-arrow-left-alt2"
+  })), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-breadcrumb-text"
+  }, searchMode.title)), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_SearchInput__WEBPACK_IMPORTED_MODULE_4__["default"], {
+    value: query,
+    onChange: setQuery,
+    placeholder: searchMode ? searchMode.placeholder : (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Type a command or search...', 'commandify'),
+    disabled: isExecuting || !!formModal,
+    searchTime: !searchMode ? searchTime : 0
+  }), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_CommandList__WEBPACK_IMPORTED_MODULE_5__["default"], {
+    commands: searchMode ? searchResults : results,
+    selectedIndex: selectedIndex,
+    onSelect: handleExecute,
+    onHover: handleHover,
+    loading: isInitialProLoading || (searchMode ? searchLoading : loading || searching),
+    isExecuting: isExecuting,
+    executingCommandId: executingCommandId,
+    onFavoriteToggle: handleFavoriteToggle,
+    favoriteIds: favoriteIds,
+    showFavoriteButton: showFavoriteButton,
+    query: query
+  }), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-footer"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-footer-hints"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-footer-hint"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("kbd", null, "\u2191"), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("kbd", null, "\u2193"), " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Navigate', 'commandify')), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-footer-hint"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("kbd", null, "\u21B5"), " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Select', 'commandify')), (searchMode || submenuItems.length > 0) && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-footer-hint"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("kbd", null, "\u2190"), " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Back', 'commandify')), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-footer-hint"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("kbd", null, "Esc"), " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Close', 'commandify'))), !loading && !searching && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-footer-count"
+  }, (searchMode ? searchResults : results).length, " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('commands', 'commandify'))))), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_ConfirmDialog__WEBPACK_IMPORTED_MODULE_7__["default"], {
+    isOpen: confirmDialog !== null,
+    onConfirm: handleConfirm,
+    onCancel: handleCancelConfirm,
+    title: confirmDialog?.title,
+    message: confirmDialog?.message,
+    confirmText: confirmDialog?.confirmText,
+    cancelText: confirmDialog?.cancelText,
+    destructive: confirmDialog?.destructive
+  }), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_Toast__WEBPACK_IMPORTED_MODULE_6__["default"], {
+    toasts: toasts,
+    onClose: removeToast
+  }));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (CommandPalette);
+
+/***/ }),
+
+/***/ "./assets/src/components/ConfirmDialog.jsx":
+/*!*************************************************!*\
+  !*** ./assets/src/components/ConfirmDialog.jsx ***!
+  \*************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__);
+
+
+
+function ConfirmDialog({
+  isOpen,
+  onConfirm,
+  onCancel,
+  title,
+  message,
+  confirmText,
+  cancelText,
+  destructive
+}) {
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    if (!isOpen) {
+      return;
+    }
+    const handleKeyDown = e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCancel();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        onConfirm();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onConfirm, onCancel]);
+  if (!isOpen) {
+    return null;
+  }
+  return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-confirm-overlay"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-confirm-dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "confirm-title"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-confirm-header"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("h3", {
+    id: "confirm-title"
+  }, title || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Confirm Action', 'commandify'))), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-confirm-body"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("p", null, message)), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-confirm-footer"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("button", {
+    type: "button",
+    className: "commandify-confirm-cancel",
+    onClick: onCancel
+  }, cancelText || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Cancel', 'commandify')), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("button", {
+    type: "button",
+    className: `commandify-confirm-button ${destructive ? 'is-destructive' : ''}`,
+    onClick: onConfirm,
+    autoFocus: true
+  }, confirmText || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Confirm', 'commandify')))));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ConfirmDialog);
+
+/***/ }),
+
+/***/ "./assets/src/components/FormModal.jsx":
+/*!*********************************************!*\
+  !*** ./assets/src/components/FormModal.jsx ***!
+  \*********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__);
+
+
+
+
+function FormModal({
+  form,
+  command,
+  onSubmit,
+  onClose,
+  isExecuting,
+  updatedFieldValues
+}) {
+  const fields = form?.fields || [];
+  const [formData, setFormData] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)({});
+  const [errors, setErrors] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)({});
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const initialValues = {};
+    fields.forEach(field => {
+      // Use updated field values if available (from previous successful submission)
+      let initialValue = updatedFieldValues && updatedFieldValues[field.name] !== undefined ? updatedFieldValues[field.name] : field.value;
+      if (initialValue === undefined && field.default !== undefined) {
+        initialValue = field.default;
+      }
+      if (field.type === 'checkbox') {
+        initialValue = Boolean(initialValue);
+      } else {
+        if (initialValue === null || initialValue === undefined) {
+          initialValue = '';
+        }
+        if (field.type === 'number' && initialValue !== '') {
+          initialValue = String(initialValue);
+        }
+      }
+      initialValues[field.name] = initialValue;
+    });
+    setFormData(initialValues);
+    setErrors({});
+  }, [command, fields, updatedFieldValues]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const timer = setTimeout(() => {
+      const firstInput = document.querySelector('.commandify-form-modal input, .commandify-form-modal textarea, .commandify-form-modal select');
+      if (firstInput && typeof firstInput.focus === 'function') {
+        firstInput.focus();
+        if (typeof firstInput.select === 'function' && firstInput.tagName !== 'SELECT') {
+          firstInput.select();
+        }
+      }
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [command?.id]);
+  const handleFieldChange = (fieldName, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [fieldName]: value
+    }));
+    if (errors[fieldName]) {
+      setErrors(prev => {
+        const newErrors = {
+          ...prev
+        };
+        delete newErrors[fieldName];
+        return newErrors;
+      });
+    }
+  };
+  const shouldShowField = field => {
+    if (!field.show_if) {
+      return true;
+    }
+    const {
+      field: watchField,
+      value: watchValue,
+      operator = 'equals'
+    } = field.show_if;
+    const watchFieldValue = formData[watchField];
+    if (operator === 'equals') {
+      return watchFieldValue === watchValue || String(watchFieldValue) === String(watchValue);
+    }
+    if (operator === 'not_equals') {
+      return watchFieldValue !== watchValue && String(watchFieldValue) !== String(watchValue);
+    }
+    return true;
+  };
+  const validateForm = () => {
+    const newErrors = {};
+    fields.forEach(field => {
+      if (!shouldShowField(field)) {
+        return;
+      }
+      const fieldValue = formData[field.name];
+      if (field.required) {
+        const isEmptyString = typeof fieldValue === 'string' && fieldValue.trim() === '';
+        const isEmpty = fieldValue === undefined || fieldValue === null || isEmptyString;
+        if (isEmpty) {
+          newErrors[field.name] = (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('This field is required', 'commandify');
+          return;
+        }
+      }
+      if (field.type === 'email' && fieldValue) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(fieldValue)) {
+          newErrors[field.name] = (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Invalid email address', 'commandify');
+        }
+      }
+      if (field.type === 'number' && fieldValue !== undefined && fieldValue !== null && fieldValue !== '') {
+        const numValue = parseFloat(fieldValue);
+        if (isNaN(numValue)) {
+          newErrors[field.name] = (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Must be a valid number', 'commandify');
+          return;
+        }
+        if (field.min !== undefined && numValue < field.min) {
+          /* translators: %s: Minimum value */
+          newErrors[field.name] = (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.sprintf)((0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Minimum value is %s', 'commandify'), field.min);
+        }
+        if (field.max !== undefined && numValue > field.max) {
+          /* translators: %s: Maximum value */
+          newErrors[field.name] = (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.sprintf)((0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Maximum value is %s', 'commandify'), field.max);
+        }
+      }
+    });
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+  const handleSubmit = e => {
+    e.preventDefault();
+    if (!validateForm()) {
+      return;
+    }
+    onSubmit(formData);
+  };
+  const renderField = field => {
+    var _ref, _field$value, _formData$field$name;
+    const fallbackValue = (_ref = (_field$value = field.value) !== null && _field$value !== void 0 ? _field$value : field.default) !== null && _ref !== void 0 ? _ref : '';
+    const value = (_formData$field$name = formData[field.name]) !== null && _formData$field$name !== void 0 ? _formData$field$name : fallbackValue;
+    const hasError = !!errors[field.name];
+    switch (field.type) {
+      case 'textarea':
+      case 'checkbox':
+        return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.CheckboxControl, {
+          checked: !!value,
+          onChange: val => handleFieldChange(field.name, val),
+          disabled: isExecuting
+        });
+        // removed by dead control flow
+
+      case 'number':
+        return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.TextControl, {
+          type: "number",
+          value: value,
+          onChange: val => handleFieldChange(field.name, val),
+          placeholder: field.placeholder || '',
+          min: field.min,
+          max: field.max,
+          step: field.step,
+          disabled: isExecuting,
+          className: hasError ? 'has-error' : ''
+        });
+      case 'email':
+        return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.TextControl, {
+          type: "email",
+          value: value,
+          onChange: val => handleFieldChange(field.name, val),
+          placeholder: field.placeholder || '',
+          disabled: isExecuting,
+          className: hasError ? 'has-error' : ''
+        });
+      case 'select':
+        {
+          let options = [];
+          if (Array.isArray(field.options)) {
+            options = field.options.map(option => {
+              if (typeof option === 'object' && option !== null) {
+                var _ref2, _option$label, _ref3, _option$value;
+                return {
+                  label: (_ref2 = (_option$label = option.label) !== null && _option$label !== void 0 ? _option$label : option.value) !== null && _ref2 !== void 0 ? _ref2 : '',
+                  value: (_ref3 = (_option$value = option.value) !== null && _option$value !== void 0 ? _option$value : option.label) !== null && _ref3 !== void 0 ? _ref3 : ''
+                };
+              }
+              return {
+                label: option,
+                value: option
+              };
+            });
+          } else if (field.options && typeof field.options === 'object') {
+            options = Object.entries(field.options).map(([optionValue, optionLabel]) => ({
+              label: optionLabel,
+              value: optionValue
+            }));
+          }
+          const placeholderOption = field.placeholder ? [{
+            label: field.placeholder,
+            value: ''
+          }] : [];
+          return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.SelectControl, {
+            value: value,
+            options: [...placeholderOption, ...options],
+            onChange: val => handleFieldChange(field.name, val),
+            disabled: isExecuting,
+            className: hasError ? 'has-error' : ''
+          });
+        }
+      case 'url':
+      case 'text':
+      default:
+        return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.TextControl, {
+          type: field.type === 'url' ? 'url' : 'text',
+          value: value,
+          onChange: val => handleFieldChange(field.name, val),
+          placeholder: field.placeholder || '',
+          disabled: isExecuting,
+          className: hasError ? 'has-error' : ''
+        });
+    }
+  };
+  return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.Modal, {
+    title: form.title || command.title,
+    onRequestClose: isExecuting ? undefined : onClose,
+    isDismissible: !isExecuting,
+    className: "commandify-form-modal"
+  }, form.description && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("p", {
+    className: "commandify-form-description"
+  }, form.description), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("form", {
+    onSubmit: handleSubmit
+  }, fields.map(field => {
+    if (!shouldShowField(field)) {
+      return null;
+    }
+    return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      key: field.name,
+      className: "commandify-form-field-group"
+    }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("label", {
+      className: "commandify-form-field-label"
+    }, field.label, field.required && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+      className: "commandify-form-required"
+    }, " *")), renderField(field), errors[field.name] && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-form-field-error"
+    }, errors[field.name]), field.help && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+      className: "commandify-form-field-help"
+    }, field.help));
+  }), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-form-actions"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.Button, {
+    variant: "secondary",
+    onClick: onClose,
+    disabled: isExecuting
+  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Cancel', 'commandify')), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_wordpress_components__WEBPACK_IMPORTED_MODULE_3__.Button, {
+    variant: "primary",
+    type: "submit",
+    disabled: isExecuting,
+    isBusy: isExecuting
+  }, form.submit_text || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Submit', 'commandify')))));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (FormModal);
+
+/***/ }),
+
+/***/ "./assets/src/components/SearchInput.jsx":
+/*!***********************************************!*\
+  !*** ./assets/src/components/SearchInput.jsx ***!
+  \***********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+
+
+function formatTime(ms) {
+  if (typeof ms !== 'number' || !isFinite(ms) || ms < 0) {
+    return '';
+  }
+
+  // Always show milliseconds
+  const decimals = ms < 10 ? 2 : ms < 100 ? 1 : 0;
+  return `${ms.toFixed(decimals)}ms`;
+}
+function SearchInput({
+  value,
+  onChange,
+  placeholder,
+  disabled,
+  searchTime
+}) {
+  const inputRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    if (!inputRef.current) {
+      return;
+    }
+    if (disabled) {
+      inputRef.current.blur();
+      return;
+    }
+    inputRef.current.focus();
+  }, [disabled]);
+  return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-search"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-search"
+  }), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("input", {
+    ref: inputRef,
+    type: "text",
+    value: value,
+    onChange: e => onChange(e.target.value),
+    placeholder: placeholder,
+    className: "commandify-search-input",
+    role: "combobox",
+    "aria-autocomplete": "list",
+    "aria-expanded": true,
+    disabled: disabled,
+    name: "commandify-input-name"
+  }), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "commandify-search-time",
+    "aria-live": "polite"
+  }, formatTime(searchTime)));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (SearchInput);
+
+/***/ }),
+
+/***/ "./assets/src/components/Toast.jsx":
+/*!*****************************************!*\
+  !*** ./assets/src/components/Toast.jsx ***!
+  \*****************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Toast: () => (/* binding */ Toast),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+
+
+function Toast({
+  toast,
+  onClose
+}) {
+  const {
+    id,
+    message,
+    type
+  } = toast;
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const timer = setTimeout(() => {
+      onClose(id);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [id, onClose]);
+  return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: `commandify-toast commandify-toast-${type}`
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-toast-icon"
+  }, type === 'success' && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-yes-alt"
+  }), type === 'error' && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-dismiss"
+  }), type === 'info' && (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-info"
+  })), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-toast-message"
+  }, message), (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("button", {
+    className: "commandify-toast-close",
+    onClick: () => onClose(id),
+    "aria-label": "Close notification"
+  }, (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("span", {
+    className: "dashicons dashicons-no-alt"
+  })));
+}
+function ToastContainer({
+  toasts,
+  onClose
+}) {
+  if (toasts.length === 0) {
+    return null;
+  }
+  return (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)("div", {
+    className: "commandify-toast-container"
+  }, toasts.map(toast => (0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(Toast, {
+    key: toast.id,
+    toast: toast,
+    onClose: onClose
+  })));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ToastContainer);
+
+
+/***/ }),
+
+/***/ "./assets/src/hooks/useCommands.js":
+/*!*****************************************!*\
+  !*** ./assets/src/hooks/useCommands.js ***!
+  \*****************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+
+function useCommands() {
+  const [commands, setCommands] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [loading, setLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [error, setError] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+
+  // Get commands from global object (passed via wp_localize_script)
+  const loadCommands = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useCallback)(() => {
+    if (window.commandifyData && window.commandifyData.commands) {
+      setCommands([...window.commandifyData.commands]); // Create new array reference to trigger re-render
+      setLoading(false);
+    } else {
+      setError('Commands not available');
+      setLoading(false);
+    }
+  }, []);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    // Load commands initially
+    loadCommands();
+
+    // Listen for toggle updates to refresh commands
+    const handleToggleUpdate = event => {
+      // Update the specific command in window.commandifyData.commands if event detail is provided
+      if (event.detail && event.detail.command_id && window.commandifyData?.commands) {
+        const cmdIndex = window.commandifyData.commands.findIndex(c => c.id === event.detail.command_id);
+        if (cmdIndex !== -1) {
+          // Update the command state
+          window.commandifyData.commands[cmdIndex].toggle_state = event.detail.new_state;
+          window.commandifyData.commands[cmdIndex].state_label = event.detail.new_state ? 'ON' : 'OFF';
+        }
+      }
+      // Reload commands to trigger re-render
+      loadCommands();
+    };
+    window.addEventListener('commandify-toggle-updated', handleToggleUpdate);
+
+    // Also listen for setting updates
+    const handleSettingUpdate = event => {
+      if (event.detail && event.detail.setting_id && window.commandifyData?.commands) {
+        const cmdIndex = window.commandifyData.commands.findIndex(c => c.id === event.detail.setting_id);
+        if (cmdIndex !== -1 && window.commandifyData.commands[cmdIndex].setting) {
+          window.commandifyData.commands[cmdIndex].setting.current_value = event.detail.new_value;
+          if (window.commandifyData.commands[cmdIndex].setting.field_type === 'toggle') {
+            window.commandifyData.commands[cmdIndex].toggle_state = event.detail.new_value;
+            window.commandifyData.commands[cmdIndex].state_label = event.detail.new_value ? 'ON' : 'OFF';
+          }
+        }
+      }
+      loadCommands();
+    };
+    window.addEventListener('commandify-setting-updated', handleSettingUpdate);
+    return () => {
+      window.removeEventListener('commandify-toggle-updated', handleToggleUpdate);
+      window.removeEventListener('commandify-setting-updated', handleSettingUpdate);
+    };
+  }, [loadCommands]);
+  return {
+    commands,
+    loading,
+    error
+  };
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (useCommands);
+
+/***/ }),
+
+/***/ "./assets/src/hooks/useDebounce.js":
+/*!*****************************************!*\
+  !*** ./assets/src/hooks/useDebounce.js ***!
+  \*****************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+
+function useDebounce(value, delay = 150) {
+  const [debouncedValue, setDebouncedValue] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(value);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debouncedValue;
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (useDebounce);
+
+/***/ }),
+
+/***/ "./assets/src/hooks/useKeyboard.js":
+/*!*****************************************!*\
+  !*** ./assets/src/hooks/useKeyboard.js ***!
+  \*****************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+
+function useKeyboard(bindings, enabled = true) {
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (!enabled) {
+      return;
+    }
+    const handleKeyDown = event => {
+      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+      for (const [combo, handler] of Object.entries(bindings)) {
+        const keys = combo.toLowerCase().split('+').map(k => k.trim());
+
+        // Separate modifiers from the main key
+        const modifiers = keys.filter(key => key === 'mod' || key === 'ctrl' || key === 'alt' || key === 'shift');
+        const mainKey = keys.find(key => key !== 'mod' && key !== 'ctrl' && key !== 'alt' && key !== 'shift');
+
+        // Check required modifiers are pressed
+        let modifiersMatch = true;
+
+        // Check mod (Cmd on Mac, Ctrl on Windows/Linux)
+        if (modifiers.includes('mod')) {
+          modifiersMatch = modifiersMatch && (isMac ? event.metaKey : event.ctrlKey);
+        }
+
+        // Check ctrl (explicit Ctrl key)
+        if (modifiers.includes('ctrl')) {
+          modifiersMatch = modifiersMatch && event.ctrlKey;
+        }
+
+        // Check alt (Option on Mac, Alt on Windows/Linux)
+        // On Mac, Option key should trigger event.altKey, but use getModifierState as fallback
+        if (modifiers.includes('alt')) {
+          // Use getModifierState which is more reliable, especially on Mac
+          const altPressed = event.getModifierState && event.getModifierState('Alt') || event.altKey;
+          modifiersMatch = modifiersMatch && altPressed;
+        }
+
+        // Check shift
+        if (modifiers.includes('shift')) {
+          modifiersMatch = modifiersMatch && event.shiftKey;
+        }
+
+        // Check main key - use event.code for reliable matching, especially on Mac with Option
+        let mainKeyMatches = true;
+        if (mainKey) {
+          // Convert event.code to match our key format
+          // event.code is like "KeyP", "KeyK", "Space", "Digit1", etc.
+          let codeKey = '';
+          if (event.code) {
+            codeKey = event.code.toLowerCase().replace(/^key/, '').replace(/^digit/, '').replace(/^numpad/, '');
+          }
+
+          // Also check event.key as fallback (but be careful on Mac with Option)
+          const keyValue = event.key ? event.key.toLowerCase() : '';
+
+          // Handle special keys
+          if (mainKey === 'space') {
+            mainKeyMatches = codeKey === 'space' || keyValue === ' ' || keyValue === 'space';
+          } else {
+            // On Mac with Option, event.key might be a special character
+            // So prioritize event.code which is more reliable
+            if (isMac && event.altKey) {
+              // Use code primarily, but also check key as fallback
+              mainKeyMatches = codeKey === mainKey;
+            } else {
+              // Match either by code or by key value
+              mainKeyMatches = codeKey === mainKey || keyValue === mainKey;
+            }
+          }
+        }
+
+        // All conditions must match
+        if (modifiersMatch && mainKeyMatches) {
+          handler(event);
+          break;
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [bindings, enabled]);
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (useKeyboard);
+
+/***/ }),
+
+/***/ "./assets/src/hooks/useSearch.js":
+/*!***************************************!*\
+  !*** ./assets/src/hooks/useSearch.js ***!
+  \***************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _useDebounce__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./useDebounce */ "./assets/src/hooks/useDebounce.js");
+
+
+
+/**
+ * Custom lightweight search algorithm
+ * Only matches in title and keywords for accurate results
+ * @param commands
+ * @param query
+ */
+function searchCommands(commands, query) {
+  const searchQuery = query.toLowerCase().trim();
+  const searchWords = searchQuery.split(/\s+/).filter(w => w.length > 0);
+
+  // Special handling: if query is exactly "go to" or "navigate", only show navigation commands
+  const isNavigateQuery = searchQuery === 'go to' || searchQuery === 'navigate';
+  const scored = commands.map(cmd => {
+    let score = 0;
+    const title = (cmd.title || '').toLowerCase();
+    const keywords = Array.isArray(cmd.keywords) ? cmd.keywords.map(k => k.toLowerCase()) : [];
+    const category = (cmd.category || '').toLowerCase();
+
+    // Filter for navigate-only queries
+    if (isNavigateQuery) {
+      if (category !== 'navigation') {
+        return {
+          cmd,
+          score: 0
+        };
+      }
+      score += 2000; // Very high priority for navigation category
+    }
+
+    // Split title into words (by space, dash, arrow)
+    const titleWords = title.split(/[\s\-→]+/).filter(w => w.length > 0);
+
+    // 1. Exact match in title (highest priority)
+    if (title === searchQuery) {
+      score += 1000;
+    }
+
+    // 2. Title starts with query (very high priority)
+    if (title.startsWith(searchQuery)) {
+      score += 800;
+    }
+
+    // 3. All search words must match in title or keywords
+    // This is the key change - check if ALL words in the query exist
+    const allWordsMatch = searchWords.every(searchWord => {
+      // Check if word exists in title words (starts with or exact match)
+      const inTitle = titleWords.some(tw => tw === searchWord || tw.startsWith(searchWord) || title.includes(searchWord));
+
+      // Check if word exists in keywords
+      const inKeywords = keywords.some(k => k === searchWord || k.startsWith(searchWord) || k.includes(searchWord));
+      return inTitle || inKeywords;
+    });
+
+    // If not all words match, return 0 score (exclude this result)
+    if (!allWordsMatch && !isNavigateQuery) {
+      return {
+        cmd,
+        score: 0
+      };
+    }
+
+    // 4. Word boundary matches in title (high priority)
+    // Count how many search words are found at word boundaries
+    let wordBoundaryMatches = 0;
+    searchWords.forEach(searchWord => {
+      if (titleWords.some(tw => tw.startsWith(searchWord))) {
+        wordBoundaryMatches++;
+        score += 300;
+      }
+    });
+
+    // 5. Exact word match in title (high priority)
+    searchWords.forEach(searchWord => {
+      if (titleWords.some(tw => tw === searchWord)) {
+        score += 250;
+      }
+    });
+
+    // 6. Title contains full query phrase (medium-high priority)
+    if (title.includes(searchQuery)) {
+      score += 150;
+    }
+
+    // 7. Keyword exact match (medium priority)
+    if (keywords.some(k => k === searchQuery)) {
+      score += 120;
+    }
+
+    // 8. Keyword starts with query (medium priority)
+    if (keywords.some(k => k.startsWith(searchQuery))) {
+      score += 80;
+    }
+
+    // 9. Keyword contains query words (lower medium priority)
+    searchWords.forEach(searchWord => {
+      if (keywords.some(k => k.includes(searchWord))) {
+        score += 30;
+      }
+    });
+
+    // 10. Category match (medium priority)
+    if (category === searchQuery) {
+      score += 60;
+    }
+
+    // 11. Bonus for matching more words
+    if (wordBoundaryMatches === searchWords.length) {
+      score += 100; // All words matched at boundaries
+    }
+
+    // Boost score by priority if set
+    const priorityBoost = typeof cmd.priority === 'number' ? cmd.priority * 5 : 0;
+    score += priorityBoost;
+    return {
+      cmd,
+      score
+    };
+  });
+
+  // Filter out zero scores and sort by score descending
+  return scored.filter(item => item.score > 0).sort((a, b) => b.score - a.score).map(item => item.cmd);
+}
+function useSearch(query, commands, debounceDelay = 150) {
+  const [results, setResults] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(commands);
+  const [searchTime, setSearchTime] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
+  const debouncedQuery = (0,_useDebounce__WEBPACK_IMPORTED_MODULE_1__["default"])(query, debounceDelay);
+  const sortedCommands = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => {
+    if (!Array.isArray(commands)) {
+      return [];
+    }
+    return [...commands].sort((a, b) => {
+      const priorityA = typeof a.priority === 'number' ? a.priority : 0;
+      const priorityB = typeof b.priority === 'number' ? b.priority : 0;
+      if (priorityA === priorityB) {
+        return (a.title || '').localeCompare(b.title || '');
+      }
+      return priorityB - priorityA;
+    });
+  }, [commands]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (!debouncedQuery) {
+      setResults(sortedCommands);
+      setSearchTime(0);
+      return;
+    }
+
+    // Special queries that should bypass search and let filters handle them
+    const specialQueries = [debouncedQuery.trim().startsWith('>'),
+    // Namespace mode
+    debouncedQuery.trim().toLowerCase().startsWith('toggle') // Toggle prefix
+    ];
+    if (specialQueries.some(Boolean)) {
+      // Don't filter - return all commands so filters can process them
+      setResults(sortedCommands);
+      setSearchTime(0);
+      return;
+    }
+    const start = performance.now();
+    const filtered = searchCommands(sortedCommands, debouncedQuery);
+    const duration = performance.now() - start;
+    setResults(filtered);
+    setSearchTime(duration);
+  }, [debouncedQuery, sortedCommands]);
+  return {
+    results,
+    searching: false,
+    searchTime
+  };
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (useSearch);
+
+/***/ }),
+
+/***/ "./assets/src/hooks/useToast.js":
+/*!**************************************!*\
+  !*** ./assets/src/hooks/useToast.js ***!
+  \**************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+
+let toastId = 0;
+function useToast() {
+  const [toasts, setToasts] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const addToast = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useCallback)((message, type = 'success', duration = 4000) => {
+    const id = ++toastId;
+    const toast = {
+      id,
+      message,
+      type
+    };
+    setToasts(prev => [...prev, toast]);
+    if (duration > 0) {
+      setTimeout(() => {
+        removeToast(id);
+      }, duration);
+    }
+    return id;
+  }, []);
+  const removeToast = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useCallback)(id => {
+    setToasts(prev => prev.filter(toast => toast.id !== id));
+  }, []);
+  const success = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useCallback)((message, duration) => {
+    return addToast(message, 'success', duration);
+  }, [addToast]);
+  const error = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useCallback)((message, duration) => {
+    return addToast(message, 'error', duration);
+  }, [addToast]);
+  const info = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useCallback)((message, duration) => {
+    return addToast(message, 'info', duration);
+  }, [addToast]);
+  return {
+    toasts,
+    addToast,
+    removeToast,
+    success,
+    error,
+    info
+  };
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (useToast);
+
+/***/ }),
+
+/***/ "./assets/src/styles/main.scss":
+/*!*************************************!*\
+  !*** ./assets/src/styles/main.scss ***!
+  \*************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+// extracted by mini-css-extract-plugin
+
+
+/***/ }),
+
+/***/ "@wordpress/components":
+/*!************************************!*\
+  !*** external ["wp","components"] ***!
+  \************************************/
+/***/ ((module) => {
+
+module.exports = window["wp"]["components"];
+
+/***/ }),
+
+/***/ "@wordpress/element":
+/*!*********************************!*\
+  !*** external ["wp","element"] ***!
+  \*********************************/
+/***/ ((module) => {
+
+module.exports = window["wp"]["element"];
+
+/***/ }),
+
+/***/ "@wordpress/hooks":
+/*!*******************************!*\
+  !*** external ["wp","hooks"] ***!
+  \*******************************/
+/***/ ((module) => {
+
+module.exports = window["wp"]["hooks"];
+
+/***/ }),
+
+/***/ "@wordpress/i18n":
+/*!******************************!*\
+  !*** external ["wp","i18n"] ***!
+  \******************************/
+/***/ ((module) => {
+
+module.exports = window["wp"]["i18n"];
+
+/***/ }),
+
+/***/ "react":
+/*!************************!*\
+  !*** external "React" ***!
+  \************************/
+/***/ ((module) => {
+
+module.exports = window["React"];
+
+/***/ }),
+
+/***/ "react-dom":
+/*!***************************!*\
+  !*** external "ReactDOM" ***!
+  \***************************/
+/***/ ((module) => {
+
+module.exports = window["ReactDOM"];
+
+/***/ })
+
+/******/ 	});
+/************************************************************************/
+/******/ 	// The module cache
+/******/ 	var __webpack_module_cache__ = {};
+/******/ 	
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/ 		// Check if module is in cache
+/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		if (cachedModule !== undefined) {
+/******/ 			return cachedModule.exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 			// no module.id needed
+/******/ 			// no module.loaded needed
+/******/ 			exports: {}
+/******/ 		};
+/******/ 	
+/******/ 		// Execute the module function
+/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
+/******/ 	
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/ 	
+/************************************************************************/
+/******/ 	/* webpack/runtime/compat get default export */
+/******/ 	(() => {
+/******/ 		// getDefaultExport function for compatibility with non-harmony modules
+/******/ 		__webpack_require__.n = (module) => {
+/******/ 			var getter = module && module.__esModule ?
+/******/ 				() => (module['default']) :
+/******/ 				() => (module);
+/******/ 			__webpack_require__.d(getter, { a: getter });
+/******/ 			return getter;
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/define property getters */
+/******/ 	(() => {
+/******/ 		// define getter functions for harmony exports
+/******/ 		__webpack_require__.d = (exports, definition) => {
+/******/ 			for(var key in definition) {
+/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 				}
+/******/ 			}
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
+/******/ 	(() => {
+/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/make namespace object */
+/******/ 	(() => {
+/******/ 		// define __esModule on exports
+/******/ 		__webpack_require__.r = (exports) => {
+/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
+/******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
+/******/ 			}
+/******/ 			Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/************************************************************************/
+var __webpack_exports__ = {};
+// This entry needs to be wrapped in an IIFE because it needs to be isolated against other modules in the chunk.
+(() => {
+/*!*****************************!*\
+  !*** ./assets/src/index.js ***!
+  \*****************************/
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _App__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./App */ "./assets/src/App.jsx");
+/* harmony import */ var _styles_main_scss__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./styles/main.scss */ "./assets/src/styles/main.scss");
+
+
+
+
+const rootElement = document.getElementById('commandify-root');
+if (rootElement) {
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.render)((0,react__WEBPACK_IMPORTED_MODULE_0__.createElement)(_App__WEBPACK_IMPORTED_MODULE_2__["default"], null), rootElement);
+}
+})();
+
+/******/ })()
+;
+//# sourceMappingURL=index.js.map
