@@ -429,3 +429,312 @@ function empty_trash_callback( $request = array() ) {
 		),
 	);
 }
+
+/**
+ * Handle post actions (restore, delete permanently, duplicate)
+ * Hooks into commandify_execute_dynamic_action filter
+ */
+add_filter( 'commandify_execute_dynamic_action', __NAMESPACE__ . '\\handle_post_actions', 10, 3 );
+
+/**
+ * Handle post actions from PostActions class
+ *
+ * @param mixed            $result     Previous result (null if not handled).
+ * @param string           $command_id Command ID.
+ * @param \WP_REST_Request $request    REST request object.
+ * @return mixed Response array or null if not handled.
+ */
+function handle_post_actions( $result, $command_id, $request ) {
+	// If already handled, return.
+	if ( null !== $result ) {
+		return $result;
+	}
+
+	// Handle restore-post-{id}
+	if ( strpos( $command_id, 'restore-post-' ) === 0 ) {
+		$post_id = (int) str_replace( 'restore-post-', '', $command_id );
+		return restore_post_callback( $post_id );
+	}
+
+	// Handle delete-post-{id} (permanent delete)
+	if ( strpos( $command_id, 'delete-post-' ) === 0 ) {
+		$post_id = (int) str_replace( 'delete-post-', '', $command_id );
+		return delete_post_permanently_callback( $post_id );
+	}
+
+	// Handle duplicate-post-{id}
+	if ( strpos( $command_id, 'duplicate-post-' ) === 0 ) {
+		$post_id = (int) str_replace( 'duplicate-post-', '', $command_id );
+		return duplicate_post_callback( $post_id );
+	}
+
+	// Handle trash-post-{id} (moved from legacy handler for consistency)
+	if ( strpos( $command_id, 'trash-post-' ) === 0 ) {
+		$post_id = (int) str_replace( 'trash-post-', '', $command_id );
+		return trash_post_callback( $post_id );
+	}
+
+	// Handle change-status-{post_type}-{id}
+	if ( strpos( $command_id, 'change-status-' ) === 0 ) {
+		return change_post_status_callback( $request );
+	}
+
+	return null;
+}
+
+/**
+ * Restore a post from trash
+ *
+ * @param int $post_id Post ID.
+ * @return array Response array.
+ */
+function restore_post_callback( $post_id ) {
+	if ( ! $post_id ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Invalid post ID', 'commandify' ),
+		);
+	}
+
+	$post = get_post( $post_id );
+	if ( ! $post ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Post not found', 'commandify' ),
+		);
+	}
+
+	// Check permissions.
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return array(
+			'success' => false,
+			'message' => __( 'You do not have permission to restore this post', 'commandify' ),
+		);
+	}
+
+	// Check if post is in trash.
+	if ( 'trash' !== $post->post_status ) {
+		return array(
+			'success' => false,
+			'message' => __( 'This post is not in trash', 'commandify' ),
+		);
+	}
+
+	// Restore the post.
+	$result = wp_untrash_post( $post_id );
+
+	if ( ! $result ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Failed to restore post', 'commandify' ),
+		);
+	}
+
+	$post_type_obj   = get_post_type_object( $post->post_type );
+	$post_type_label = $post_type_obj ? $post_type_obj->labels->singular_name : __( 'Post', 'commandify' );
+
+	return array(
+		'success' => true,
+		/* translators: %s: Post type label */
+		'message' => sprintf( __( '%s restored successfully', 'commandify' ), $post_type_label ),
+	);
+}
+
+/**
+ * Permanently delete a post
+ *
+ * @param int $post_id Post ID.
+ * @return array Response array.
+ */
+function delete_post_permanently_callback( $post_id ) {
+	if ( ! $post_id ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Invalid post ID', 'commandify' ),
+		);
+	}
+
+	$post = get_post( $post_id );
+	if ( ! $post ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Post not found', 'commandify' ),
+		);
+	}
+
+	// Check permissions.
+	if ( ! current_user_can( 'delete_post', $post_id ) ) {
+		return array(
+			'success' => false,
+			'message' => __( 'You do not have permission to delete this post', 'commandify' ),
+		);
+	}
+
+	$post_type_obj   = get_post_type_object( $post->post_type );
+	$post_type_label = $post_type_obj ? $post_type_obj->labels->singular_name : __( 'Post', 'commandify' );
+
+	// Permanently delete the post.
+	$result = wp_delete_post( $post_id, true );
+
+	if ( ! $result ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Failed to delete post', 'commandify' ),
+		);
+	}
+
+	return array(
+		'success' => true,
+		/* translators: %s: Post type label */
+		'message' => sprintf( __( '%s deleted permanently', 'commandify' ), $post_type_label ),
+	);
+}
+
+/**
+ * Duplicate a post
+ *
+ * @param int $post_id Post ID.
+ * @return array Response array.
+ */
+function duplicate_post_callback( $post_id ) {
+	if ( ! $post_id ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Invalid post ID', 'commandify' ),
+		);
+	}
+
+	$post = get_post( $post_id );
+	if ( ! $post ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Post not found', 'commandify' ),
+		);
+	}
+
+	// Check permissions.
+	$post_type_obj = get_post_type_object( $post->post_type );
+	if ( ! $post_type_obj || ! current_user_can( $post_type_obj->cap->edit_posts ) ) {
+		return array(
+			'success' => false,
+			'message' => __( 'You do not have permission to duplicate this post', 'commandify' ),
+		);
+	}
+
+	$post_type_label = $post_type_obj->labels->singular_name ?? __( 'Post', 'commandify' );
+
+	// Create duplicate post data.
+	$new_post_data = array(
+		'post_title'   => sprintf(
+			/* translators: %s: Original post title */
+			__( '%s (Copy)', 'commandify' ),
+			$post->post_title
+		),
+		'post_content' => $post->post_content,
+		'post_excerpt' => $post->post_excerpt,
+		'post_status'  => 'draft',
+		'post_type'    => $post->post_type,
+		'post_author'  => get_current_user_id(),
+		'post_parent'  => $post->post_parent,
+		'menu_order'   => $post->menu_order,
+	);
+
+	// Insert the new post.
+	$new_post_id = wp_insert_post( $new_post_data );
+
+	if ( is_wp_error( $new_post_id ) ) {
+		return array(
+			'success' => false,
+			'message' => $new_post_id->get_error_message(),
+		);
+	}
+
+	// Duplicate post meta.
+	$post_meta = get_post_meta( $post_id );
+	if ( $post_meta ) {
+		foreach ( $post_meta as $meta_key => $meta_values ) {
+			// Skip internal WordPress meta.
+			if ( in_array( $meta_key, array( '_edit_lock', '_edit_last' ), true ) ) {
+				continue;
+			}
+			foreach ( $meta_values as $meta_value ) {
+				add_post_meta( $new_post_id, $meta_key, maybe_unserialize( $meta_value ) );
+			}
+		}
+	}
+
+	// Duplicate taxonomies.
+	$taxonomies = get_object_taxonomies( $post->post_type );
+	foreach ( $taxonomies as $taxonomy ) {
+		$terms = wp_get_object_terms( $post_id, $taxonomy, array( 'fields' => 'ids' ) );
+		if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) {
+			wp_set_object_terms( $new_post_id, $terms, $taxonomy );
+		}
+	}
+
+	/**
+	 * Fires after a post has been duplicated.
+	 *
+	 * @param int     $new_post_id The new duplicated post ID.
+	 * @param int     $post_id     The original post ID.
+	 * @param WP_Post $post        The original post object.
+	 */
+	do_action( 'commandify_post_duplicated', $new_post_id, $post_id, $post );
+
+	return array(
+		'success'  => true,
+		/* translators: %s: Post type label */
+		'message'  => sprintf( __( '%s duplicated successfully', 'commandify' ), $post_type_label ),
+		'redirect' => get_edit_post_link( $new_post_id, 'raw' ),
+	);
+}
+
+/**
+ * Move a post to trash
+ *
+ * @param int $post_id Post ID.
+ * @return array Response array.
+ */
+function trash_post_callback( $post_id ) {
+	if ( ! $post_id ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Invalid post ID', 'commandify' ),
+		);
+	}
+
+	$post = get_post( $post_id );
+	if ( ! $post ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Post not found', 'commandify' ),
+		);
+	}
+
+	// Check permissions.
+	if ( ! current_user_can( 'delete_post', $post_id ) ) {
+		return array(
+			'success' => false,
+			'message' => __( 'You do not have permission to trash this post', 'commandify' ),
+		);
+	}
+
+	$post_type_obj   = get_post_type_object( $post->post_type );
+	$post_type_label = $post_type_obj ? $post_type_obj->labels->singular_name : __( 'Post', 'commandify' );
+
+	// Move to trash.
+	$result = wp_trash_post( $post_id );
+
+	if ( ! $result ) {
+		return array(
+			'success' => false,
+			'message' => __( 'Failed to move post to trash', 'commandify' ),
+		);
+	}
+
+	return array(
+		'success' => true,
+		/* translators: %s: Post type label */
+		'message' => sprintf( __( '%s moved to trash', 'commandify' ), $post_type_label ),
+	);
+}

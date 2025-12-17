@@ -56,6 +56,19 @@ class PostActions extends BaseActions {
 			);
 		}
 
+		// Preview action - available for posts that have preview link
+		$preview_url = get_preview_post_link( $post_id );
+		if ( $preview_url && current_user_can( 'edit_post', $post_id ) ) {
+			$actions[] = array(
+				'id'       => 'preview-post-' . $post_id,
+				'title'    => __( 'Preview', 'commandify' ),
+				'type'     => 'navigation',
+				'callback' => $preview_url,
+				'icon'     => 'dashicons-visibility',
+				'target'   => '_blank',
+			);
+		}
+
 		// View action - only if post is publicly viewable
 		if ( $this->is_post_publicly_viewable( $post ) ) {
 			$actions[] = array(
@@ -63,9 +76,46 @@ class PostActions extends BaseActions {
 				'title'    => __( 'View', 'commandify' ),
 				'type'     => 'navigation',
 				'callback' => get_permalink( $post_id ),
-				'icon'     => 'dashicons-visibility',
+				'icon'     => 'dashicons-external',
 				'target'   => '_blank',
 			);
+		}
+
+		// Change Status action - if user can edit and there are available statuses
+		if ( current_user_can( 'edit_post', $post_id ) && 'trash' !== $post->post_status ) {
+			$available_statuses = \WpRigel\Commandify\get_available_post_statuses_for_command( $post->post_type, $post->post_status );
+			if ( ! empty( $available_statuses ) ) {
+				// Get all statuses including current one for the form dropdown
+				$all_statuses = array(
+					'publish' => __( 'Published', 'commandify' ),
+					'draft'   => __( 'Draft', 'commandify' ),
+					'pending' => __( 'Pending Review', 'commandify' ),
+					'private' => __( 'Private', 'commandify' ),
+				);
+
+				$actions[] = array(
+					'id'              => 'change-status-' . $post->post_type . '-' . $post_id,
+					'title'           => __( 'Change Status', 'commandify' ),
+					'type'            => 'action',
+					'icon'            => 'dashicons-update',
+					'loading_message' => __( 'Changing status...', 'commandify' ),
+					'form'            => array(
+						'title'       => __( 'Change Post Status', 'commandify' ),
+						'description' => __( 'Select a new status for this post.', 'commandify' ),
+						'fields'      => array(
+							array(
+								'name'     => 'new_status',
+								'label'    => __( 'New Status', 'commandify' ),
+								'type'     => 'select',
+								'required' => true,
+								'options'  => $all_statuses,
+								'value'    => $post->post_status,
+							),
+						),
+						'submit_text' => __( 'Change Status', 'commandify' ),
+					),
+				);
+			}
 		}
 
 		// Trash action - only if user can delete and post is not already trashed

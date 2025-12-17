@@ -247,7 +247,7 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * [New] Dynamic action handler system for extensible command execution.
 * [New] Static results preloading in Registry for zero-latency commands.
 * [New] HTML entity decoding for redirect URLs (REST API compatibility).
-* [New] Added `commandify_search_user_actions` filter (for user actions via third parties).
+* [New] Added `commandify_user_actions` filter (for user actions via third parties - works in search and pattern lookups).
 * [New] Added `commandify_search_{post_type}_actions` and `commandify_search_post_type_args` filters (customize CPT actions and queries).
 * [New] COMMANDIFY_DEV_MODE constant for local Pro development.
 * [Fix] Fixed ampersand (&) issues in URLs for navigation/redirects.
