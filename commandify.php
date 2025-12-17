@@ -91,6 +91,9 @@ require_once COMMANDIFY_PATH . 'includes/functions.php';
  * Load core command files - must load after textdomain, before Registry
  */
 function load_command_files() {
+	require_once COMMANDIFY_PATH . 'includes/Actions/BaseActions.php';
+	require_once COMMANDIFY_PATH . 'includes/Actions/PostActions.php';
+	require_once COMMANDIFY_PATH . 'includes/Actions/UserActions.php';
 	require_once COMMANDIFY_PATH . 'includes/core-commands/navigation-commands.php';
 	require_once COMMANDIFY_PATH . 'includes/core-commands/action-commands.php';
 	require_once COMMANDIFY_PATH . 'includes/core-commands/search-commands.php';

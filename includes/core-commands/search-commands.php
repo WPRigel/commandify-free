@@ -357,29 +357,34 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 		/**
 		 * Filter the actions available for a post in search results.
 		 *
-		 * Allows third-party plugins and integrations to add custom actions
-		 * to search results for specific post types (e.g., "Edit with Elementor").
+		 * Uses the centralized commandify_post_actions filter which works for
+		 * all post types (posts, pages, media, custom post types).
+		 * This filter is also used by pattern lookups and other contexts.
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param array   $actions       Array of action items.
-		 * @param WP_Post $post          The post object.
-		 * @param string  $post_type_name The post type name.
+		 * @param array            $actions Array of action items
+		 * @param \WP_Post         $post    The post object
+		 * @param \WP_REST_Request $request REST request object (null in search context)
 		 *
 		 * @example
 		 * ```php
-		 * add_filter('commandify_search_post_actions', function($actions, $post, $post_type) {
-		 *     $actions[] = [
-		 *         'id'       => 'custom-action-' . $post->ID,
-		 *         'title'    => 'Custom Action',
-		 *         'type'     => 'navigation',
-		 *         'callback' => 'https://example.com',
-		 *         'icon'     => 'dashicons-star-filled',
-		 *     ];
+		 * add_filter('commandify_post_actions', function($actions, $post, $request) {
+		 *     if ($post->post_type === 'product') {
+		 *         $actions[] = [
+		 *             'id'       => 'duplicate-product-' . $post->ID,
+		 *             'title'    => 'Duplicate Product',
+		 *             'type'     => 'action',
+		 *             'callback' => '...',
+		 *         ];
+		 *     }
 		 *     return $actions;
 		 * }, 10, 3);
 		 * ```
 		 */
+		$actions = apply_filters( 'commandify_post_actions', $actions, $post, null );
+
+		// Backward compatibility: Also apply old post-type specific filters
 		$actions = apply_filters( "commandify_search_{$post_type_name}_actions", $actions, $post, $post_type_name );
 
 		$results[] = array(
