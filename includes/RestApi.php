@@ -67,7 +67,8 @@ class RestApi {
 
 	public static function execute_command( $request ) {
 		$command_id   = $request->get_param( 'command_id' );
-		$context      = $request->get_param( 'context' ) ?? array();
+		$context      = $request->get_param( 'context' );
+		$context      = is_array( $context ) ? $context : array();
 		$search_query = $request->get_param( 'search_query' ) ?? '';
 
 		// First, check if it's a registered command.
@@ -178,7 +179,7 @@ class RestApi {
 			return new \WP_Error( 'invalid_nonce', 'Invalid nonce', array( 'status' => 403 ) );
 		}
 
-		return current_user_can( 'read' );
+		return is_user_logged_in() && current_user_can( 'read' );
 	}
 
 	private static function is_legacy_dynamic_action( $command_id ) {
@@ -218,6 +219,11 @@ class RestApi {
 			$slug = substr( $command_id, strlen( 'activate-theme-' ) );
 		}
 
+		// Validate slug to prevent directory traversal
+		if ( $slug && false === commandify_validate_slug( $slug ) ) {
+			return new \WP_Error( 'invalid_slug', 'Invalid plugin/theme slug format', array( 'status' => 400 ) );
+		}
+
 		// Handle trash/delete for any post type (dynamically)
 		// Pattern: trash-{post_type}-{id}.
 		if ( strpos( $command_id, 'trash-' ) === 0 && $item_id ) {
@@ -246,7 +252,7 @@ class RestApi {
 					array(
 						'success' => true,
 						/* translators: %s: Post type label */
-						'message' => sprintf( __( '%s deleted permanently', 'commandify' ), ucfirst( $label ) ),
+						'message' => sprintf( __( '%s deleted permanently', 'commandify' ), ucfirst( esc_html( $label ) ) ),
 					)
 				);
 			} else {
@@ -255,7 +261,7 @@ class RestApi {
 					array(
 						'success' => true,
 						/* translators: %s: Post type label */
-						'message' => sprintf( __( '%s moved to trash', 'commandify' ), ucfirst( $label ) ),
+						'message' => sprintf( __( '%s moved to trash', 'commandify' ), ucfirst( esc_html( $label ) ) ),
 					)
 				);
 			}
@@ -412,7 +418,7 @@ class RestApi {
 				'id'       => 'view-plugin-details',
 				'title'    => __( 'View in Plugins', 'commandify' ),
 				'type'     => 'navigation',
-				'callback' => admin_url( 'plugins.php' ),
+				'callback' => esc_url( admin_url( 'plugins.php' ) ),
 				'icon'     => 'dashicons-admin-plugins',
 			),
 		);
@@ -536,14 +542,14 @@ class RestApi {
 				'id'       => 'customize-theme',
 				'title'    => __( 'Customize', 'commandify' ),
 				'type'     => 'navigation',
-				'callback' => admin_url( 'customize.php?theme=' . $slug ),
+				'callback' => esc_url( add_query_arg( 'theme', sanitize_text_field( $slug ), admin_url( 'customize.php' ) ) ),
 				'icon'     => 'dashicons-admin-customizer',
 			),
 			array(
 				'id'       => 'view-themes',
 				'title'    => __( 'View in Themes', 'commandify' ),
 				'type'     => 'navigation',
-				'callback' => admin_url( 'themes.php' ),
+				'callback' => esc_url( admin_url( 'themes.php' ) ),
 				'icon'     => 'dashicons-admin-appearance',
 			),
 		);

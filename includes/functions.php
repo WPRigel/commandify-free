@@ -77,6 +77,20 @@ function commandify_has_pro_feature( $feature ) {
 }
 
 /**
+ * Validate and sanitize a plugin/theme slug to prevent directory traversal
+ *
+ * @param string $slug The slug to validate.
+ * @return string|false Sanitized slug or false if invalid.
+ */
+function commandify_validate_slug( $slug ) {
+	// Only allow alphanumeric, dash, underscore.
+	if ( ! preg_match( '/^[a-z0-9\-_]+$/i', $slug ) ) {
+		return false;
+	}
+	return sanitize_key( $slug );
+}
+
+/**
  * Get the plugins directory path
  * Uses plugin_dir_path() instead of hardcoded WP_PLUGIN_DIR constant
  *

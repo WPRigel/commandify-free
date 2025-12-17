@@ -256,7 +256,7 @@ function empty_trash_callback( $request = array() ) {
 		$params = is_array( $request ) ? $request : array();
 	}
 
-	$post_type = isset( $params['post_type'] ) ? sanitize_text_field( $params['post_type'] ) : '';
+	$post_type = isset( $params['post_type'] ) ? sanitize_key( $params['post_type'] ) : '';
 
 	if ( empty( $post_type ) ) {
 		return array(
