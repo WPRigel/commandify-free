@@ -3,7 +3,7 @@
  * Plugin Name: Commandify
  * Plugin URI: https://wprigel.com/commandify
  * Description: Command palette for WordPress admin - keyboard-first navigation and actions
- * Version: 1.0.3
+ * Version: 1.0.4
  * Requires at least: 6.2
  * Tested up to: 6.9
  * Requires PHP: 7.4
@@ -23,7 +23,7 @@ namespace WpRigel\Commandify;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'COMMANDIFY_VERSION', '1.0.3' );
+define( 'COMMANDIFY_VERSION', '1.0.4' );
 define( 'COMMANDIFY_FILE', __FILE__ );
 define( 'COMMANDIFY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COMMANDIFY_URL', plugin_dir_url( __FILE__ ) );
@@ -129,6 +129,36 @@ function early_init() {
 	Settings::get_instance();
 }
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\early_init', 4 );
+
+/**
+ * Disable WordPress 6.9+ default command palette if setting is enabled.
+ *
+ * WordPress 6.9 introduced a built-in command palette (Cmd/Ctrl+K).
+ * This function removes it to prevent conflicts with Commandify.
+ *
+ * @since 1.0.4
+ */
+function maybe_disable_wp_command_palette() {
+	// Only applies to WordPress 6.9+.
+	if ( version_compare( get_bloginfo( 'version' ), '6.9', '<' ) ) {
+		return;
+	}
+
+	// Check if the WordPress function exists.
+	if ( ! function_exists( 'wp_enqueue_command_palette_assets' ) ) {
+		return;
+	}
+
+	// Get settings to check if disabling is enabled.
+	$settings = Settings::get_instance()->get_settings();
+
+	if ( ! empty( $settings['disable_wp_command_palette'] ) ) {
+		// Remove the WordPress command palette scripts and styles.
+		remove_action( 'admin_enqueue_scripts', 'wp_enqueue_command_palette_assets' );
+	}
+}
+// Hook early on admin_init to remove the action before admin_enqueue_scripts fires.
+add_action( 'admin_init', __NAMESPACE__ . '\\maybe_disable_wp_command_palette', 1 );
 
 /**
  * Activation hook

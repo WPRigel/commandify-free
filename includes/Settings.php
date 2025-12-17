@@ -88,6 +88,22 @@ class Settings {
 			)
 		);
 
+		// Only show this setting for WordPress 6.9+ which introduced the built-in command palette.
+		if ( version_compare( get_bloginfo( 'version' ), '6.9', '>=' ) ) {
+			add_settings_field(
+				'disable_wp_command_palette',
+				__( 'WordPress Command Palette', 'commandify' ),
+				array( $this, 'render_checkbox_field' ),
+				'commandify-settings',
+				'commandify_general_section',
+				array(
+					'label_for'   => 'disable_wp_command_palette',
+					'description' => __( 'Disable the default WordPress command palette (Cmd/Ctrl+K) to prevent conflicts with Commandify', 'commandify' ),
+					'default'     => true,
+				)
+			);
+		}
+
 		// Allow Pro features to register their own settings.
 		do_action( 'commandify_register_settings', $this );
 
@@ -465,6 +481,8 @@ class Settings {
 			? sanitize_text_field( $input['keyboard_shortcut'] )
 			: 'mod+k';
 
+		$sanitized['disable_wp_command_palette'] = isset( $input['disable_wp_command_palette'] ) ? true : false;
+
 		$sanitized['results_per_page'] = isset( $input['results_per_page'] )
 			? absint( $input['results_per_page'] )
 			: 50;
@@ -503,12 +521,13 @@ class Settings {
 
 	public function get_settings() {
 		$defaults = array(
-			'enable_palette'    => true,
-			'enable_frontend'   => false,
-			'keyboard_shortcut' => 'mod+k',
-			'results_per_page'  => 50,
-			'debounce_delay'    => 150,
-			'cache_ttl'         => 1,
+			'enable_palette'              => true,
+			'enable_frontend'             => false,
+			'keyboard_shortcut'           => 'mod+k',
+			'disable_wp_command_palette'  => true,
+			'results_per_page'            => 50,
+			'debounce_delay'              => 150,
+			'cache_ttl'                   => 1,
 		);
 
 		// Allow Pro features to add their own defaults.

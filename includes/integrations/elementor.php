@@ -113,7 +113,7 @@ function add_elementor_edit_action( $actions, $post, $request = null ) {
 		'title'    => __( 'Edit with Elementor', 'commandify' ),
 		'type'     => 'navigation',
 		'callback' => admin_url( 'post.php?post=' . $post->ID . '&action=elementor' ),
-		'icon'     => 'eicon-elementor',
+		'icon'     => 'dashicons-edit-large',
 		'target'   => '_self',
 	);
 
@@ -180,7 +180,7 @@ function register_frontend_contextual_command() {
 					'description' => __( 'Open this page in Elementor builder', 'commandify' ),
 					'type'        => 'navigation',
 					'category'    => 'content',
-					'icon'        => 'eicon-elementor',
+					'icon'        => 'dashicons-edit-large',
 					'callback'    => $edit_url,
 					'capability'  => 'edit_posts',
 					'context'     => array( $post_type_name ),

@@ -160,29 +160,38 @@ $overlay: rgba(0, 0, 0, 0.5);
 }
 
 .commandify-back-button {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 28px !important;
-    height: 28px !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 4px !important;
-    cursor: pointer !important;
-    transition: background 0.2s !important;
-    margin: 0 !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: 28px !important;
+	height: 28px !important;
+	padding: 0 !important;
+	background: transparent !important;
+	border: none !important;
+	border-radius: 4px !important;
+	cursor: pointer !important;
+	transition: background 0.2s !important;
+	margin: 0 !important;
 
-    &:hover {
-        background: rgba(0, 0, 0, 0.05) !important;
-    }
+	&:hover {
+		background: rgba(0, 0, 0, 0.05) !important;
+	}
 
-    .dashicons {
-        font-size: 20px !important;
-        width: 20px !important;
-        height: 20px !important;
-        color: $text-secondary !important;
-    }
+	.dashicons {
+		font-size: 20px !important;
+		width: 20px !important;
+		height: 20px !important;
+		line-height: 1 !important;
+		color: $text-secondary !important;
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+
+		&::before {
+			line-height: 1 !important;
+			vertical-align: middle !important;
+		}
+	}
 }
 
 .commandify-breadcrumb-text {
@@ -214,6 +223,15 @@ $overlay: rgba(0, 0, 0, 0.5);
         font-size: 20px !important;
         width: 20px !important;
         height: 20px !important;
+        line-height: 1 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        &::before {
+            line-height: 1 !important;
+            vertical-align: middle !important;
+        }
     }
 
     &-input {
@@ -328,29 +346,38 @@ $overlay: rgba(0, 0, 0, 0.5);
         }
     }
 
-    &-icon {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 32px !important;
-        height: 32px !important;
-        margin-right: 12px !important;
-        flex-shrink: 0 !important;
+	&-icon {
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+		width: 32px !important;
+		height: 32px !important;
+		margin-right: 12px !important;
+		flex-shrink: 0 !important;
 
-        .dashicons {
-            font-size: 20px !important;
-            width: 20px !important;
-            height: 20px !important;
-            color: $text-secondary !important;
-        }
+		.dashicons {
+			font-size: 20px !important;
+			width: 20px !important;
+			height: 20px !important;
+			line-height: 1 !important;
+			color: $text-secondary !important;
+			display: flex !important;
+			align-items: center !important;
+			justify-content: center !important;
 
-        &-img {
-            width: 32px !important;
-            height: 32px !important;
-            border-radius: 4px !important;
-            object-fit: contain !important;
-        }
-    }
+			&::before {
+				line-height: 1 !important;
+				vertical-align: middle !important;
+			}
+		}
+
+		&-img {
+			width: 32px !important;
+			height: 32px !important;
+			border-radius: 4px !important;
+			object-fit: contain !important;
+		}
+	}
 
     &-content {
         flex: 1 !important;
