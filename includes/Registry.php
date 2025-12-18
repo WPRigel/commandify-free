@@ -124,6 +124,11 @@ class Registry {
 	}
 
 	public function get_command( $command_id ) {
+		// Ensure commands are loaded if not already (for REST API context).
+		if ( empty( $this->commands ) ) {
+			$this->load_commands();
+		}
+
 		return $this->commands[ $command_id ] ?? null;
 	}
 

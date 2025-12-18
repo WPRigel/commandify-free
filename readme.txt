@@ -4,7 +4,7 @@ Tags: admin search, navigation tools, instant action, productivity tools, comman
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,8 @@ Built for creators, developers, store owners, and productivity lovers, Commandif
 
 A clean, fast, and lightweight command palette available to all WordPress users.
 
-- **Global Command Palette** (Cmd/Ctrl + K)
+- **Global Command Palette** (Cmd/Ctrl + K) - Works in admin and frontend
+- **Frontend Command Palette** - Access commands from any page with theme-independent styling
 - **Instant Admin Navigation** across settings, tools, and CPTs
 - **Universal Content Search** for posts, pages, media, and users
 - **Plugin & Theme Control** (install/activate/deactivate)
@@ -41,11 +42,15 @@ Advanced features designed for power users, agencies, and WooCommerce stores.
 - **Context-Aware Commands** based on your current screen
 - **WooCommerce Order Actions** (status, notes, coupons, totals, emails)
 - **Product & Variation Editing** (stock, SKU, pricing, delete, view)
+- **WooCommerce Customer Management** (view/update billing & shipping addresses, order insights)
+- **Contact Form 7 Integration** (search forms, manage submissions, view form usage)
+- **Flamingo Submissions** (search, view details, manage spam, delete submissions)
+- **Bricks Builder Integration** (edit templates, manage Bricks-enabled post types)
+- **Elementor Integration** (search templates, edit with Elementor, template management)
 - **Dynamic Pattern Recognition** (#postID, @userID, emails)
 - **Quick Maintenance Tools** (clear transients, delete spam, regenerate thumbnails)
 - **Advanced Settings Forms** (site title, timezone, discussion, more)
 - **Toggle Commands** including maintenance mode
-- **Customer Lookup** with order insights
 - **Beacon-powered Smooth UX** for consistent palette state
 
 ### Why Use Commandify?
@@ -60,9 +65,11 @@ Where most admin search tools stop at navigation, Commandify focuses on **action
 
 #### Spotlight-Style Global Command Palette (Cmd/Ctrl + K)
 
-The command palette is the center of Commandify. Open it from any screen, type what you need, and execute instantly. Fast fuzzy search makes it easy to find settings, tools, content, or pages even if you don’t remember the exact name.
+The command palette is the center of Commandify. Open it from any screen, type what you need, and execute instantly. Fast fuzzy search makes it easy to find settings, tools, content, or pages even if you don't remember the exact name.
 
 This offers a focused, keyboard-first experience for users who want to work without breaking their flow.
+
+**Frontend Access**: Commandify works on both admin and frontend. Access the command palette from any page on your site (for administrators only). The frontend palette features theme-independent styling, ensuring a consistent, professional appearance regardless of your active theme.
 
 #### Admin Menu Navigation- Without Hunting Through Submenus
 
@@ -139,7 +146,7 @@ Search products with variations easily. Which also include lots of actions like:
 
 **WooCommerce Customer Workflow**
 
-Search customers instantly by name or email. which include this actions: **Open customer profile**, **View associated orders**, **Copy customer details(Upcoming)**, **Email the customer**. This drastically speeds up support and order management workflows.
+Search customers instantly by name or email. Each customer includes powerful actions: **Open customer profile**, **View associated orders**, **Show billing and shipping address** (read-only modal with formatted display), **Update billing address** (form modal with searchable country/state dropdowns), **Update shipping address** (form modal with searchable country/state dropdowns), **Copy customer details(Upcoming)**, **Email the customer**. Address management features match WooCommerce field order and provide dynamic state updates based on selected country. This drastically speeds up support and order management workflows.
 
 #### Quick Maintenance Tools
 
@@ -159,6 +166,49 @@ Deletes thousands of spam comments instantly — ideal for high-traffic blogs.
 
 These tools replace multiple plugins and keep your site running efficiently.
 
+#### Contact Form 7 & Flamingo Integration
+
+Commandify Pro provides comprehensive Contact Form 7 management directly from the command palette:
+
+**Form Management**
+- Search all Contact Form 7 forms with instant access
+- Edit forms, copy shortcodes, duplicate forms, delete forms
+- View submissions for any form or post/page containing CF7 shortcodes
+- Search posts, pages, and custom post types containing CF7 shortcodes with form-specific actions
+
+**Flamingo Submissions**
+- Search all form submissions by email, name, or content
+- View submission details with full form data
+- Copy email addresses directly from submissions
+- Mark submissions as spam or not spam
+- Move submissions to trash or delete permanently
+- Efficient database-level searching matching Flamingo admin behavior
+
+Perfect for support teams, form managers, and administrators handling high volumes of form submissions.
+
+#### Bricks Builder Integration
+
+Seamlessly integrate Bricks Builder into your workflow:
+
+- **Edit with Bricks** action appears on all Bricks-enabled post types (respects Bricks settings)
+- Search and manage Bricks templates
+- Dynamic support for all post types enabled in Bricks settings
+- Consistent action system integrated with Commandify's unified post actions
+
+Works automatically with Bricks Builder - no configuration needed.
+
+#### Elementor Integration
+
+Full Elementor template and page management:
+
+- Search Elementor templates by name or type
+- **Edit with Elementor** action on posts, pages, and all Elementor-supported post types
+- Export, copy, duplicate, and rename templates
+- Create new templates (all types: pages, sections, headers, footers, etc.)
+- Regenerate CSS, sync library, clear cache
+- Frontend contextual commands for quick editing
+- Works seamlessly in Elementor editor with enhanced keyboard shortcut handling
+
 ### Check more plugins
 
 #### [Pollify](https://wordpress.org/plugins/poll-creator/) – Feedback Polls, Anonymous Polls, Up/down Voting, NPS Surveys, Export data
@@ -169,11 +219,11 @@ Pollify lets you create a poll website in WordPress with awesome polling/online 
 == Installation ==
 
 1. Navigate to Plugins → Add New in your WordPress admin.
-2. Search for “Commandify”.
+2. Search for "Commandify".
 3. Click Install Now, then Activate.
-4. Press Cmd/Ctrl + K to open the command palette anywhere in the admin.
+4. Press Cmd/Ctrl + K to open the command palette anywhere in the admin or frontend (for administrators).
 5. Explore settings under Preferences to customize your workflow.
-6. Upgrade to Commandify Pro for advanced actions, WooCommerce tools, and contextual commands.
+6. Upgrade to Commandify Pro for advanced actions, WooCommerce tools, Contact Form 7, Bricks, Elementor integrations, and contextual commands.
 
 == Frequently Asked Questions ==
 
@@ -189,7 +239,7 @@ Commandify focuses on actions — order actions, product updates, settings toggl
 It’s built for users who want to do more without leaving the current screen.
 
 = Does it work with all themes and plugins? =
-Yes. Commandify works across the entire WordPress admin, including page builders, SEO tools, LMS plugins, membership systems, and WooCommerce extensions.
+Yes. Commandify works across the entire WordPress admin and frontend, including page builders (Elementor, Bricks), SEO tools, LMS plugins, membership systems, WooCommerce extensions, and form plugins (Contact Form 7 with Flamingo). Commandify Pro includes dedicated integrations for WooCommerce, Contact Form 7, Flamingo, Bricks Builder, and Elementor.
 
 = Can I customize the keyboard shortcut? =
 Yes. You can change the shortcut inside Preferences.
@@ -223,14 +273,36 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 
 == Changelog ==
 
+= 1.0.4 – December 18, 2025 =
+* [New] Unified Post Actions: "Change Status" action now appears consistently in both search results and dynamic pattern lookups for all post types.
+* [New] WooCommerce Customer Actions (Pro): Added "Show billing and shipping address" action - displays read-only address information in a modal with proper formatting.
+* [New] WooCommerce Customer Actions (Pro): Added "Update billing address" action - form modal with searchable country/state dropdowns matching WooCommerce field order.
+* [New] WooCommerce Customer Actions (Pro): Added "Update shipping address" action - form modal with searchable country/state dropdowns matching WooCommerce field order.
+* [New] WordPress 6.9 Compatibility: Added setting to disable default WordPress command palette, preventing conflicts with Commandify's Cmd/Ctrl+K shortcut.
+* [New] Frontend palette: Command palette styles are now theme-independent, ensuring consistent design across all themes on both backend and frontend.
+* [New] Dynamic Country/State Selection: WooCommerce address forms now use searchable select dropdowns with dynamic state updates based on selected country.
+* [Improvement] Icon Alignment: Fixed vertical alignment of icons in command palette (command items, back button, search icon) for better visual consistency.
+* [Improvement] WooCommerce Customer Actions: Updated to use centralized UserActions class for consistent action generation across different contexts.
+* [Improvement] Bricks Integration: Updated to use centralized commandify_post_actions filter for better consistency with other integrations.
+* [Improvement] Elementor Integration: Frontend contextual "Edit with Elementor" command now shows for all Elementor-supported post types, not just pages built with Elementor.
+* [Improvement] Keyboard Shortcut Handling: Enhanced keyboard event handling to work seamlessly in Elementor editor iframe, with automatic iframe detection and event capture.
+* [Improvement] Modal Sizing: Added support for large and extra-large modal sizes for address display and update forms.
+* [Improvement] Form Modal: Added keyboard scroll support (Arrow Up/Down) for scrollable modal content.
+* [Fix] Duplicate Post Action: Fixed issue where duplicating a post created two copies instead of one and incorrect toast message.
+* [Fix] Contact Form 7 Delete Action: Fixed delete action not working and added proper confirmation modal before deletion.
+* [Fix] Contact Form 7 Copy Shortcode: Fixed escaped quotation marks (&quot;) appearing in copied shortcode.
+* [Fix] Contact Form 7 Search: Fixed search contact form command not showing all forms - now includes all post statuses and increased limit.
+* [Fix] Post Actions: Fixed undefined variable error in frontend contextual commands when generating edit URL.
+* [Fix] Elementor Frontend: Fixed "Edit with Elementor" action not appearing on frontend post views.
+
 = 1.0.3 – December 09, 2025 =
+* [New] Bricks integration: "Edit with Bricks" action now respects Bricks settings - only shows for post types enabled in Bricks settings (Settings → Post Types).
+* [New] Bricks integration: Dynamic bricks support for all Bricks-enabled post types based on settings.
 * [New] Contact Form 7 integration (Pro): Search all CF7 forms with actions (Edit Form, Copy Shortcode, Duplicate Form, Delete Form, View Submissions).
 * [New] Contact Form 7 integration (Pro): Search posts, pages, and custom post types containing CF7 shortcodes with form-specific actions.
 * [New] Contact Form 7 integration (Pro): Flamingo submissions search - Search all form submissions with actions (View Details, Copy Email, Mark as Spam/Not Spam, Move to Trash, Delete Permanently).
 * [New] Contact Form 7 integration (Pro): "View Submissions" action on forms and posts/pages - Shows 10 recent submissions per form with full action support.
 * [New] Contact Form 7 integration (Pro): Search functionality uses WordPress's `s` parameter for efficient database-level searching (matching Flamingo admin behavior).
-* [Fix] Bricks integration: "Edit with Bricks" action now respects Bricks settings - only shows for post types enabled in Bricks settings (Settings → Post Types).
-* [Fix] Bricks integration: Fixed "Command not found" error for "Edit with Bricks" action in post/page search results.
 * [Fix] Contact Form 7 integration: Fixed email display and copy - properly extracts email from "Name <email@domain.com>" format.
 * [Fix] Contact Form 7 integration: Fixed HTML entity encoding issues in email addresses and descriptions.
 * [Fix] Contact Form 7 integration: Fixed search contact form command not appearing - filter registration timing issue resolved.
@@ -239,7 +311,6 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * [Improvement] Contact Form 7 integration: Search submissions now includes spam submissions with "Mark as Not Spam" option.
 * [Improvement] Contact Form 7 integration: Post search shows post type label in description (e.g., "Post • Contains form: Contact Form 1").
 * [Improvement] Contact Form 7 integration: Optimized SQL queries for faster post/page search with CF7 shortcodes.
-* [Improvement] Bricks integration: Dynamic filter registration for all Bricks-enabled post types based on settings.
 
 = 1.0.2 – December 02, 2025 =
 * [New] Elementor integration (Free & Pro): Search templates, add "Edit with Elementor" action to posts and pages, export/copy/duplicate/rename templates, create new templates (all types), regenerate CSS, sync library, clear cache.
@@ -248,7 +319,7 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * [New] Dynamic action handler system for extensible command execution.
 * [New] Static results preloading in Registry for zero-latency commands.
 * [New] HTML entity decoding for redirect URLs (REST API compatibility).
-* [New] Added `commandify_search_user_actions` filter (for user actions via third parties).
+* [New] Added `commandify_user_actions` filter (for user actions via third parties - works in search and pattern lookups).
 * [New] Added `commandify_search_{post_type}_actions` and `commandify_search_post_type_args` filters (customize CPT actions and queries).
 * [New] COMMANDIFY_DEV_MODE constant for local Pro development.
 * [Fix] Fixed ampersand (&) issues in URLs for navigation/redirects.
@@ -286,6 +357,12 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+Enhanced WooCommerce customer management with address viewing and updating, improved Elementor editor compatibility, and WordPress 6.9 command palette conflict resolution. Includes frontend styling improvements and various bug fixes.
+
+= 1.0.3 =
+Bricks and Contact Form 7 integrations are now available in the Pro version. Update for expanded compatibility and new features.
 
 = 1.0.2 =
 Major Pro update with Elementor and User Switching integrations! Adds 15+ new commands for Elementor template management and fast user account switching. Includes performance improvements with instant results and better URL handling.

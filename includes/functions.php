@@ -20,15 +20,27 @@ function commandify() {
 
 /**
  * Check if commandify is enabled for current user
+ * Works on both admin and frontend for administrators only
  */
 function commandify_is_enabled() {
-	// Check if user is in admin and has read capability
-	if ( ! is_admin() || ! current_user_can( 'read' ) ) {
+	// Only allow for administrators and super admins (both admin and frontend)
+	// This ensures command palette is available on frontend for admins while browsing the site
+	if ( ! current_user_can( 'manage_options' ) ) {
 		return false;
 	}
 
-	// Check if command palette is enabled in settings
+	// Get settings
 	$settings = Settings::get_instance()->get_settings();
+
+	// Check if on frontend
+	if ( ! is_admin() ) {
+		// Frontend: Check if frontend is enabled in settings
+		if ( ! isset( $settings['enable_frontend'] ) || ! $settings['enable_frontend'] ) {
+			return false;
+		}
+	}
+
+	// Check if command palette is enabled in settings (for admin)
 	if ( ! isset( $settings['enable_palette'] ) || ! $settings['enable_palette'] ) {
 		return false;
 	}
@@ -62,6 +74,20 @@ function commandify_has_pro_feature( $feature ) {
 	);
 
 	return in_array( $feature, $available_features, true );
+}
+
+/**
+ * Validate and sanitize a plugin/theme slug to prevent directory traversal
+ *
+ * @param string $slug The slug to validate.
+ * @return string|false Sanitized slug or false if invalid.
+ */
+function commandify_validate_slug( $slug ) {
+	// Only allow alphanumeric, dash, underscore.
+	if ( ! preg_match( '/^[a-z0-9\-_]+$/i', $slug ) ) {
+		return false;
+	}
+	return sanitize_key( $slug );
 }
 
 /**

@@ -57,23 +57,32 @@ function init() {
 		return;
 	}
 
-	// Add "Edit with Elementor" action to search results
-	add_filter( 'commandify_search_post_actions', __NAMESPACE__ . '\add_elementor_edit_action', 5, 3 );
-	add_filter( 'commandify_search_page_actions', __NAMESPACE__ . '\add_elementor_edit_action', 5, 3 );
+	// Add "Edit with Elementor" action to all post types using centralized filter
+	// This works for posts, pages, media, and all custom post types
+	add_filter( 'commandify_post_actions', __NAMESPACE__ . '\add_elementor_edit_action', 10, 3 );
 
 	// Register Elementor commands
 	add_action( 'commandify_register_commands', __NAMESPACE__ . '\register_elementor_commands', 15 );
+
+	// Register frontend contextual "Edit with Elementor" command
+	register_frontend_contextual_command();
 }
 
 /**
- * Add "Edit with Elementor" action to post/page search results
+ * Add "Edit with Elementor" action to all post types
+ * Works for posts, pages, media, and all custom post types
  *
- * @param array   $actions       Existing actions array.
- * @param WP_Post $post          Post object.
- * @param string  $post_type_name Post type name.
+ * @param array            $actions Existing actions array
+ * @param \WP_Post         $post    Post object
+ * @param \WP_REST_Request $request REST request object (optional)
  * @return array Modified actions array
  */
-function add_elementor_edit_action( $actions, $post, $post_type_name ) {
+function add_elementor_edit_action( $actions, $post, $request = null ) {
+	// Validate post object
+	if ( ! $post || ! is_a( $post, 'WP_Post' ) ) {
+		return $actions;
+	}
+
 	// Check if Elementor supports this post type
 	$elementor_supported_types = get_post_types_by_support( 'elementor' );
 
@@ -81,10 +90,16 @@ function add_elementor_edit_action( $actions, $post, $post_type_name ) {
 	if ( is_elementor_active() ) {
 		$elementor_cpt_support = get_option( 'elementor_cpt_support', array( 'page', 'post' ) );
 		$elementor_supported_types = array_merge( $elementor_supported_types, $elementor_cpt_support );
+		$elementor_supported_types = array_unique( $elementor_supported_types );
 	}
 
 	// If this post type is not supported by Elementor, skip
-	if ( ! in_array( $post_type_name, $elementor_supported_types, true ) ) {
+	if ( ! in_array( $post->post_type, $elementor_supported_types, true ) ) {
+		return $actions;
+	}
+
+	// Check if user can edit this post
+	if ( ! current_user_can( 'edit_post', $post->ID ) ) {
 		return $actions;
 	}
 
@@ -98,7 +113,7 @@ function add_elementor_edit_action( $actions, $post, $post_type_name ) {
 		'title'    => __( 'Edit with Elementor', 'commandify' ),
 		'type'     => 'navigation',
 		'callback' => admin_url( 'post.php?post=' . $post->ID . '&action=elementor' ),
-		'icon'     => 'eicon-elementor',
+		'icon'     => 'dashicons-edit-large',
 		'target'   => '_self',
 	);
 
@@ -107,8 +122,15 @@ function add_elementor_edit_action( $actions, $post, $post_type_name ) {
 	if ( $is_built_with_elementor ) {
 		array_unshift( $actions, $elementor_action );
 	} else {
-		// Insert after first action (Edit) - position 1
-		array_splice( $actions, 1, 0, array( $elementor_action ) );
+		// Find position of "edit-post" action and insert after it
+		$insert_position = 1;
+		foreach ( $actions as $index => $action ) {
+			if ( isset( $action['id'] ) && strpos( $action['id'], 'edit-post-' ) === 0 ) {
+				$insert_position = $index + 1;
+				break;
+			}
+		}
+		array_splice( $actions, $insert_position, 0, array( $elementor_action ) );
 	}
 
 	return $actions;
@@ -122,6 +144,62 @@ function register_elementor_commands() {
 	// Get settings base URL
 	$settings_base_url = get_elementor_settings_url();
 
+}
+
+/**
+ * Register frontend "Edit with Elementor" contextual command
+ * Appears on single posts/pages built with Elementor
+ */
+function register_frontend_contextual_command() {
+	// Hook into frontend contextual commands registration.
+	add_action(
+		'commandify_register_frontend_contextual_commands',
+		function ( $post_type, $post_id ) {
+			if ( ! $post_id ) {
+				return;
+			}
+
+			// Check if Elementor supports this post type
+			$elementor_supported_types = get_post_types_by_support( 'elementor' );
+
+			// Also check Elementor's CPT support setting
+			if ( is_elementor_active() ) {
+				$elementor_cpt_support = get_option( 'elementor_cpt_support', array( 'page', 'post' ) );
+				$elementor_supported_types = array_merge( $elementor_supported_types, $elementor_cpt_support );
+				$elementor_supported_types = array_unique( $elementor_supported_types );
+			}
+
+			// If this post type is not supported by Elementor, skip
+			if ( ! in_array( $post_type->name, $elementor_supported_types, true ) ) {
+				return;
+			}
+
+			// Check edit capability.
+			if ( ! current_user_can( 'edit_post', $post_id ) ) {
+				return;
+			}
+
+			$post_type_name = $post_type->name;
+			$edit_url       = admin_url( 'post.php?post=' . $post_id . '&action=elementor' );
+
+			\WpRigel\Commandify\commandify_register_command(
+				array(
+					'id'          => 'edit-with-elementor-' . $post_id,
+					'title'       => __( 'Edit with Elementor', 'commandify' ),
+					'description' => __( 'Open this page in Elementor builder', 'commandify' ),
+					'type'        => 'navigation',
+					'category'    => 'content',
+					'icon'        => 'dashicons-edit-large',
+					'callback'    => $edit_url,
+					'capability'  => 'edit_posts',
+					'context'     => array( $post_type_name ),
+					'priority'    => 3, // Show near top, after "Edit Post".
+				)
+			);
+		},
+		10,
+		2
+	);
 }
 
 // Initialize the integration on WordPress init hook

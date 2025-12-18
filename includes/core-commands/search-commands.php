@@ -113,18 +113,23 @@ add_action(
 			}
 
 			// Determine priority.
-			$priority = 50;
+			// Lower priority for contextual search (appears below post edit commands)
+			// Contextual post commands have priority ~10, so we use lower values
+			$priority = 8;
 			if ( 'post' === $post_type->name ) {
-				$priority = 70;
+				$priority = 8;
 			} elseif ( 'page' === $post_type->name ) {
-				$priority = 65;
+				$priority = 8;
 			}
 
-			// Determine context screens where this search is contextually relevant.
+			// Determine context screens where this search is contextually relevant (ADMIN ONLY).
 			$search_context = array(
 				'edit-' . $post_type->name,
-				$post_type->name,
-				'post' === $post_type->name ? 'post-new' : $post_type->name . '-new',
+				// List screen (e.g., edit-post)
+				$post_type->name . '-edit',
+				// Edit screen (e.g., post-edit)
+				$post_type->name . '-new',
+				// New screen (e.g., post-new)
 			);
 
 			commandify_register_command(
@@ -262,119 +267,11 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 			$description_parts[] = get_the_author_meta( 'display_name', $post->post_author );
 		}
 
-		$actions = array(
-			array(
-				'id'       => 'edit-' . $post_type_name . '-' . $post->ID,
-				'title'    => __( 'Edit', 'commandify' ),
-				'type'     => 'navigation',
-				'callback' => get_edit_post_link( $post->ID, 'raw' ),
-				'icon'     => 'dashicons-edit',
-				'target'   => '_self',
-			),
-		);
+		// Use centralized PostActions class for consistent actions
+		// This applies 'commandify_post_actions' filter internally
+		$actions = \WpRigel\Commandify\Actions\PostActions::get_actions( $post, null );
 
-		// Add preview action (works for both published and draft posts).
-		$preview_url = get_preview_post_link( $post->ID );
-		if ( $preview_url ) {
-			$actions[] = array(
-				'id'       => 'preview-' . $post_type_name . '-' . $post->ID,
-				'title'    => __( 'Preview', 'commandify' ),
-				'type'     => 'navigation',
-				'callback' => $preview_url,
-				'icon'     => 'dashicons-visibility',
-				'target'   => '_blank',
-			);
-		}
-
-		// Add view action if post type is publicly viewable and post is published.
-		if ( $post_type_obj->public && 'publish' === $post->post_status && get_permalink( $post->ID ) ) {
-			$actions[] = array(
-				'id'       => 'view-' . $post_type_name . '-' . $post->ID,
-				'title'    => __( 'View', 'commandify' ),
-				'type'     => 'navigation',
-				'callback' => get_permalink( $post->ID ),
-				'icon'     => 'dashicons-external',
-				'target'   => '_blank',
-			);
-		}
-
-		// Add change status action with form.
-		$available_statuses = get_available_post_statuses_for_command( $post_type_name, $post->post_status );
-		if ( ! empty( $available_statuses ) ) {
-			// Get all statuses including current one for the form dropdown
-			$all_statuses = array(
-				'publish' => __( 'Published', 'commandify' ),
-				'draft'   => __( 'Draft', 'commandify' ),
-				'pending' => __( 'Pending Review', 'commandify' ),
-				'private' => __( 'Private', 'commandify' ),
-			);
-
-			$actions[] = array(
-				'id'                   => 'change-status-' . $post_type_name . '-' . $post->ID,
-				'title'                => __( 'Change Status', 'commandify' ),
-				'type'                 => 'action',
-				'icon'                 => 'dashicons-update',
-				'has_dynamic_callback' => true,
-				'loading_message'      => __( 'Changing status...', 'commandify' ),
-				'form'                 => array(
-					'title'       => __( 'Change Post Status', 'commandify' ),
-					'description' => __( 'Select a new status for this post.', 'commandify' ),
-					'fields'      => array(
-						array(
-							'name'     => 'new_status',
-							'label'    => __( 'New Status', 'commandify' ),
-							'type'     => 'select',
-							'required' => true,
-							'options'  => $all_statuses,
-							'value'    => $post->post_status,
-			// Set current status as selected
-						),
-					),
-					'submit_text' => __( 'Change Status', 'commandify' ),
-				),
-			);
-		}//end if
-
-		// Add trash/delete action
-		$actions[] = array(
-			'id'                   => 'trash-' . $post_type_name . '-' . $post->ID,
-			'title'                => 'trash' === $post->post_status ? __( 'Delete Permanently', 'commandify' ) : __( 'Move to Trash', 'commandify' ),
-			'type'                 => 'action',
-			'icon'                 => 'dashicons-trash',
-			'has_dynamic_callback' => true,
-			'confirm'              => 'trash' === $post->post_status ? array(
-				/* translators: %s: Post type singular label in lowercase */
-				'message'     => sprintf( __( 'Permanently delete this %s?', 'commandify' ), strtolower( $post_type_obj->labels->singular_name ) ),
-				'destructive' => true,
-			) : false,
-		);
-
-		/**
-		 * Filter the actions available for a post in search results.
-		 *
-		 * Allows third-party plugins and integrations to add custom actions
-		 * to search results for specific post types (e.g., "Edit with Elementor").
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param array   $actions       Array of action items.
-		 * @param WP_Post $post          The post object.
-		 * @param string  $post_type_name The post type name.
-		 *
-		 * @example
-		 * ```php
-		 * add_filter('commandify_search_post_actions', function($actions, $post, $post_type) {
-		 *     $actions[] = [
-		 *         'id'       => 'custom-action-' . $post->ID,
-		 *         'title'    => 'Custom Action',
-		 *         'type'     => 'navigation',
-		 *         'callback' => 'https://example.com',
-		 *         'icon'     => 'dashicons-star-filled',
-		 *     ];
-		 *     return $actions;
-		 * }, 10, 3);
-		 * ```
-		 */
+		// Backward compatibility: Also apply old post-type specific filters
 		$actions = apply_filters( "commandify_search_{$post_type_name}_actions", $actions, $post, $post_type_name );
 
 		$results[] = array(
@@ -417,46 +314,9 @@ function search_users_callback( $query ) {
 		// Get user avatar URL
 		$user_avatar = get_avatar_url( $user->ID, array( 'size' => 32 ) );
 
-		$actions = array(
-			array(
-				'id'       => 'edit-user-' . $user->ID,
-				'title'    => __( 'Edit Profile', 'commandify' ),
-				'type'     => 'navigation',
-				'callback' => get_edit_user_link( $user->ID ),
-				'icon'     => 'dashicons-edit',
-				'target'   => '_self',
-			),
-			array(
-				'id'       => 'view-user-posts-' . $user->ID,
-				'title'    => __( 'View Posts', 'commandify' ),
-				'type'     => 'navigation',
-				'callback' => admin_url( 'edit.php?author=' . $user->ID ),
-				'icon'     => 'dashicons-admin-post',
-				'target'   => '_self',
-			),
-			array(
-				'id'       => 'email-user-' . $user->ID,
-				'title'    => __( 'Send Email', 'commandify' ),
-				'type'     => 'navigation',
-				'callback' => 'mailto:' . $user->user_email,
-				'icon'     => 'dashicons-email',
-				'target'   => '_blank',
-			),
-		);
-
-		/**
-		 * Filter the actions available for a user in search results.
-		 *
-		 * Allows third-party plugins and integrations to add custom actions
-		 * to user search results (e.g., "Switch To" from User Switching plugin).
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param array   $actions Array of action items.
-		 * @param WP_User $user    The user object.
-		 * @param string  $context Context (always 'users' for user search).
-		 */
-		$actions = apply_filters( 'commandify_search_user_actions', $actions, $user, 'users' );
+		// Use centralized UserActions class for consistent actions
+		// This applies 'commandify_user_actions' filter internally
+		$actions = \WpRigel\Commandify\Actions\UserActions::get_actions( $user, null );
 
 		$results[] = array(
 			'id'          => 'user-' . $user->ID,

@@ -295,6 +295,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	}, [ query, searchMode, submenuItems ] );
 
 	const handleFormSubmit = useCallback( async ( formData ) => {
+		// Prevent double submission
+		if ( isExecuting ) {
+			return;
+		}
+
 		const command = formModal;
 		setIsExecuting( true );
 		setExecutingCommandId( command.id );
@@ -351,6 +356,24 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				success( result.message || __( 'Command executed successfully', 'commandify' ) );
 				setProgressComplete( true );
 				setTimeout( () => setProgressComplete( false ), 300 );
+
+				// Handle redirect response (e.g., after duplicate post)
+				if ( result.redirect ) {
+					// Decode HTML entities in redirect URL (WordPress REST API encodes them)
+					const textarea = document.createElement( 'textarea' );
+					textarea.innerHTML = result.redirect;
+					const decodedUrl = textarea.value;
+					window.location.href = decodedUrl;
+					return;
+				}
+
+				// Handle reload response
+				if ( result.reload ) {
+					setTimeout( () => {
+						window.location.reload();
+					}, 1000 );
+					return;
+				}
 			} else {
 				error( result.message || __( 'Command execution failed', 'commandify' ) );
 			}
@@ -367,7 +390,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			}
 			setShowProgressBar( false );
 		}
-	}, [ formModal, success, error ] );
+	}, [ formModal, isExecuting, success, error ] );
 
 	const handleFormClose = useCallback( () => {
 		if ( ! isExecuting ) {

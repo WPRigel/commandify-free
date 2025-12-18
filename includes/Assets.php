@@ -6,8 +6,13 @@ defined( 'ABSPATH' ) || exit;
 class Assets {
 
 	public static function init() {
+		// Load on admin pages
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_footer', array( __CLASS__, 'render_root' ) );
+
+		// Load on frontend for administrators
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'render_root' ) );
 	}
 
 	public static function enqueue_assets() {
@@ -46,34 +51,64 @@ class Assets {
 		// Get user preferences.
 		$preferences = Settings::get_effective_preferences();
 
-		// Get current screen with action detection.
-		$current_screen = get_current_screen();
-		$screen_id      = $current_screen ? $current_screen->id : '';
+		// Detect context (admin vs frontend).
+		$is_admin = is_admin();
 
-		// Differentiate between new and edit screens.
-		global $pagenow;
+		if ( $is_admin ) {
+			// Admin context: Use get_current_screen()
+			$current_screen = get_current_screen();
+			$screen_id      = $current_screen ? $current_screen->id : '';
 
-		// For edit screens, check if we have a post ID.
-		$post_id = filter_input( INPUT_GET, 'post', FILTER_VALIDATE_INT ) ?: 0;
+			// Differentiate between new and edit screens.
+			global $pagenow;
 
-		// Determine if this is a post-type screen (post, page, custom post type).
-		$is_post_type_screen = $current_screen && 'post' === $current_screen->base;
+			// For edit screens, check if we have a post ID.
+			$post_id = filter_input( INPUT_GET, 'post', FILTER_VALIDATE_INT ) ?: 0;
 
-		// Build more specific screen context.
-		if ( $is_post_type_screen ) {
-			if ( 'post-new.php' === $pagenow || 0 === $post_id ) {
-				// New post screen: append '-new' to screen ID.
-				$screen_id = $screen_id . '-new';
-			} elseif ( 0 < $post_id ) {
-				// Edit post screen with post ID: append '-edit'.
-				$screen_id = $screen_id . '-edit';
+			// Determine if this is a post-type screen (post, page, custom post type).
+			$is_post_type_screen = $current_screen && 'post' === $current_screen->base;
+
+			// Build more specific screen context.
+			if ( $is_post_type_screen ) {
+				if ( 'post-new.php' === $pagenow || 0 === $post_id ) {
+					// New post screen: append '-new' to screen ID.
+					$screen_id = $screen_id . '-new';
+				} elseif ( 0 < $post_id ) {
+					// Edit post screen with post ID: append '-edit'.
+					$screen_id = $screen_id . '-edit';
+				}
 			}
-		}
 
-		// Detect if we're in the block editor.
-		$is_block_editor = false;
-		if ( $current_screen && method_exists( $current_screen, 'is_block_editor' ) ) {
-			$is_block_editor = $current_screen->is_block_editor();
+			// Detect if we're in the block editor.
+			$is_block_editor = false;
+			if ( $current_screen && method_exists( $current_screen, 'is_block_editor' ) ) {
+				$is_block_editor = $current_screen->is_block_editor();
+			}
+		} else {
+			// Frontend context: Detect page type and current post
+			$screen_id       = '';
+			$post_id         = 0;
+			$is_block_editor = false;
+
+			if ( is_singular() ) {
+				// Single post/page/CPT view
+				$post_id   = get_the_ID();
+				$post_type = get_post_type( $post_id );
+
+				// Set screen_id to match admin pattern (e.g., 'post', 'page', 'product')
+				// NO prefix for post types - this allows contextual commands to work
+				// Commands registered with context=['post'] will match both admin edit and frontend view
+				$screen_id = $post_type;
+			} elseif ( is_home() || is_front_page() ) {
+				// Non-post-type pages get frontend prefix
+				$screen_id = 'frontend-front-page';
+			} elseif ( is_archive() ) {
+				$screen_id = 'frontend-archive';
+			} elseif ( is_search() ) {
+				$screen_id = 'frontend-search';
+			} elseif ( is_404() ) {
+				$screen_id = 'frontend-404';
+			}
 		}
 
 		// Get all commands filtered by capability.
@@ -90,6 +125,7 @@ class Assets {
 				'apiUrl'        => rest_url( 'commandify/v1' ),
 				'userId'        => get_current_user_id(),
 				'isRTL'         => is_rtl(),
+				'isAdmin'       => $is_admin,
 				'preferences'   => $preferences,
 				'currentScreen' => $screen_id,
 				'postId'        => $post_id,
