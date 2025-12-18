@@ -159,10 +159,19 @@ function register_frontend_contextual_command() {
 				return;
 			}
 
-			// Check if this post was built with Elementor.
-			$is_elementor = get_post_meta( $post_id, '_elementor_edit_mode', true );
-			if ( $is_elementor !== 'builder' ) {
-				return; // Not an Elementor page.
+			// Check if Elementor supports this post type
+			$elementor_supported_types = get_post_types_by_support( 'elementor' );
+
+			// Also check Elementor's CPT support setting
+			if ( is_elementor_active() ) {
+				$elementor_cpt_support = get_option( 'elementor_cpt_support', array( 'page', 'post' ) );
+				$elementor_supported_types = array_merge( $elementor_supported_types, $elementor_cpt_support );
+				$elementor_supported_types = array_unique( $elementor_supported_types );
+			}
+
+			// If this post type is not supported by Elementor, skip
+			if ( ! in_array( $post_type->name, $elementor_supported_types, true ) ) {
+				return;
 			}
 
 			// Check edit capability.

@@ -7,6 +7,24 @@ function useKeyboard( bindings, enabled = true ) {
 		}
 
 		const handleKeyDown = ( event ) => {
+			// Don't intercept if user is typing in an input field, textarea, or contenteditable element
+			// UNLESS it's a modifier combo (like Cmd+K) - those should work even when typing
+			const target = event.target;
+			const isEditable = target && (
+				target.tagName === 'INPUT' ||
+				target.tagName === 'TEXTAREA' ||
+				target.isContentEditable ||
+				( target.closest && target.closest( '[contenteditable="true"]' ) )
+			);
+
+			// Check if this is a modifier combo (Cmd/Ctrl/Alt + key)
+			const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
+
+			// If user is typing in an editable field and it's NOT a modifier combo, don't intercept
+			if ( isEditable && ! hasModifier ) {
+				return;
+			}
+
 			const isMac = navigator.platform.toUpperCase().indexOf( 'MAC' ) >= 0;
 
 			for ( const [ combo, handler ] of Object.entries( bindings ) ) {
@@ -80,14 +98,61 @@ function useKeyboard( bindings, enabled = true ) {
 
 				// All conditions must match
 				if ( modifiersMatch && mainKeyMatches ) {
+					// Prevent default and stop propagation to prevent other handlers (like Elementor) from intercepting
+					event.preventDefault();
+					event.stopPropagation();
+					event.stopImmediatePropagation();
 					handler( event );
 					break;
 				}
 			}
 		};
 
-		document.addEventListener( 'keydown', handleKeyDown );
-		return () => document.removeEventListener( 'keydown', handleKeyDown );
+		// Use capture phase (true) to catch events before Elementor and other handlers
+		// This ensures our handler runs first, especially in Elementor editor
+		document.addEventListener( 'keydown', handleKeyDown, true );
+
+		// Also listen to events inside Elementor's preview iframe
+		// Elementor uses an iframe for the preview, and keyboard events inside it won't bubble to main document
+		let iframeCleanup = null;
+		const setupIframeListener = () => {
+			// Check if Elementor preview iframe exists
+			const previewIframe = document.getElementById( 'elementor-preview-iframe' );
+			if ( previewIframe && previewIframe.contentWindow && previewIframe.contentWindow.document ) {
+				try {
+					const iframeDoc = previewIframe.contentWindow.document;
+					iframeDoc.addEventListener( 'keydown', handleKeyDown, true );
+					iframeCleanup = () => {
+						iframeDoc.removeEventListener( 'keydown', handleKeyDown, true );
+					};
+				} catch ( e ) {
+					// Cross-origin iframe or not ready yet - ignore
+				}
+			}
+		};
+
+		// Try to setup iframe listener immediately
+		setupIframeListener();
+
+		// Also try after a short delay in case iframe loads later
+		const iframeTimeout = setTimeout( setupIframeListener, 500 );
+
+		// Watch for iframe being added dynamically
+		const observer = new MutationObserver( () => {
+			if ( ! iframeCleanup ) {
+				setupIframeListener();
+			}
+		} );
+		observer.observe( document.body, { childList: true, subtree: true } );
+
+		return () => {
+			document.removeEventListener( 'keydown', handleKeyDown, true );
+			clearTimeout( iframeTimeout );
+			observer.disconnect();
+			if ( iframeCleanup ) {
+				iframeCleanup();
+			}
+		};
 	}, [ bindings, enabled ] );
 }
 
