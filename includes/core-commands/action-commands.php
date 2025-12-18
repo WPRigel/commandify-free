@@ -220,7 +220,9 @@ function get_empty_trash_post_types() {
 		'objects'
 	);
 
-	$options = array();
+	$options = array(
+		'' => '-- Select a post type --',
+	);
 
 	foreach ( $post_types as $post_type ) {
 		// Skip built-in types that don't support trash
