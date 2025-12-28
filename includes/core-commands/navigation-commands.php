@@ -141,6 +141,158 @@ add_action(
  * Priority 20 ensures it runs after early commands but before late commands
  */
 /**
+ * Generate navigation command aliases
+ * Phase 1: Provides quick shortcuts for common navigation items
+ *
+ * @param string $menu_title Parent menu title.
+ * @param string $submenu_title Optional submenu title.
+ * @return array Array of aliases
+ */
+function generate_navigation_aliases( $menu_title, $submenu_title = '' ) {
+	$aliases = array();
+
+	// Common single-word aliases for top-level menus
+	// Use lowercase keys for case-insensitive matching
+	$top_level_aliases = array(
+		'dashboard'   => array( 'dp', 'dash', 'home' ),
+		'posts'       => array( 'post' ),
+		'media'       => array( 'med', 'library' ),
+		'pages'       => array( 'page' ),
+		'comments'    => array( 'com', 'comment' ),
+		'plugins'     => array( 'plu', 'plugin' ),
+		'themes'      => array( 'th', 'theme' ),
+		'users'       => array( 'usr', 'user' ),
+		'tools'       => array( 'tool' ),
+		'settings'    => array( 'set', 'setting', 'options' ),
+		'woocommerce' => array( 'wc', 'woo' ),
+		'elementor'   => array( 'elem' ),
+		'bricks'      => array( 'brick' ),
+	);
+
+	// Submenu-specific aliases (lowercase keys)
+	$submenu_aliases = array(
+		'add new'    => array( 'new', 'add', 'create' ),
+		'add post'   => array( 'new', 'add', 'create' ), // WordPress uses "Add Post" not "Add New"
+		'add page'   => array( 'new', 'add', 'create' ), // WordPress uses "Add Page" not "Add New"
+		'all posts'  => array(),
+		'all pages'  => array(),
+		'categories' => array( 'cat', 'category' ),
+		'tags'       => array( 'tag' ),
+		'library'    => array( 'lib' ),
+		'all users'  => array(),
+		'profile'    => array( 'prof', 'me' ),
+		'general'    => array( 'gen' ),
+		'permalinks' => array( 'per', 'permalink', 'urls' ),
+		'reading'    => array( 'read' ),
+		'writing'    => array( 'write' ),
+		'discussion' => array( 'disc', 'comments' ),
+	);
+
+	// Normalize titles for lookup (lowercase)
+	$menu_lower = strtolower( trim( $menu_title ) );
+	$submenu_lower = ! empty( $submenu_title ) ? strtolower( trim( $submenu_title ) ) : '';
+
+	// Add top-level menu aliases
+	if ( isset( $top_level_aliases[ $menu_lower ] ) ) {
+		$aliases = array_merge( $aliases, $top_level_aliases[ $menu_lower ] );
+	}
+
+	// Add submenu-specific aliases
+	if ( ! empty( $submenu_lower ) && isset( $submenu_aliases[ $submenu_lower ] ) ) {
+		$aliases = array_merge( $aliases, $submenu_aliases[ $submenu_lower ] );
+	}
+
+	// Add combined parent+child acronyms automatically
+	// Example: "Dashboard" + "Home" → "dh", "Settings" + "Permalink" → "sp"
+	if ( ! empty( $submenu_lower ) ) {
+		$parent_words = preg_split( '/[\s\-_]+/', $menu_lower, -1, PREG_SPLIT_NO_EMPTY );
+		$child_words = preg_split( '/[\s\-_]+/', $submenu_lower, -1, PREG_SPLIT_NO_EMPTY );
+
+		// Generate parent+child first letter combinations
+		if ( ! empty( $parent_words ) && ! empty( $child_words ) ) {
+			// Single letter from each: "Dashboard Home" → "dh"
+			$parent_first = substr( $parent_words[0], 0, 1 );
+			$child_first = substr( $child_words[0], 0, 1 );
+			$combined_acronym = $parent_first . $child_first;
+			$aliases[] = $combined_acronym;
+
+			// Multi-word parent: "General Settings Home" → "gsh"
+			if ( count( $parent_words ) > 1 ) {
+				$parent_acronym = implode( '', array_map( function( $w ) {
+					return substr( $w, 0, 1 );
+				}, $parent_words ) );
+				$aliases[] = $parent_acronym . $child_first;
+			}
+
+			// Multi-word child: "Dashboard All Posts" → "dap"
+			if ( count( $child_words ) > 1 ) {
+				$child_acronym = implode( '', array_map( function( $w ) {
+					return substr( $w, 0, 1 );
+				}, $child_words ) );
+				$aliases[] = $parent_first . $child_acronym;
+			}
+		}
+	}
+
+	// Add combined aliases for common patterns
+	if ( ! empty( $submenu_lower ) ) {
+		// "Posts → Add Post" or "Posts → Add New" → "newpost", "createpost", "np", "cp"
+		if ( 'posts' === $menu_lower && ( 'add post' === $submenu_lower || 'add new' === $submenu_lower ) ) {
+			$aliases = array_merge( $aliases, array( 'newpost', 'createpost', 'np', 'cp', 'addpost' ) );
+		}
+
+		// "Pages → Add Page" or "Pages → Add New" → "newpage", "createpage", "npa", "cpa"
+		if ( 'pages' === $menu_lower && ( 'add page' === $submenu_lower || 'add new' === $submenu_lower ) ) {
+			$aliases = array_merge( $aliases, array( 'newpage', 'createpage', 'npa', 'cpa', 'addpage' ) );
+		}
+
+		// "Media → Add New" → "newmedia", "uploadmedia"
+		if ( 'media' === $menu_lower && 'add new' === $submenu_lower ) {
+			$aliases = array_merge( $aliases, array( 'newmedia', 'upload', 'uploadmedia' ) );
+		}
+
+		// "Users → Add New" or "Users → Add User" → "newuser", "createuser"
+		if ( 'users' === $menu_lower && ( 'add new' === $submenu_lower || 'add user' === $submenu_lower ) ) {
+			$aliases = array_merge( $aliases, array( 'newuser', 'createuser', 'adduser' ) );
+		}
+
+		// "Posts → All Posts" → "allposts", "allpost", "ap", "listposts"
+		if ( 'posts' === $menu_lower && 'all posts' === $submenu_lower ) {
+			$aliases = array_merge( $aliases, array( 'allposts', 'allpost', 'ap', 'listposts', 'listpost' ) );
+		}
+
+		// "Pages → All Pages" → "allpages", "allpage", "listpages"
+		if ( 'pages' === $menu_lower && 'all pages' === $submenu_lower ) {
+			$aliases = array_merge( $aliases, array( 'allpages', 'allpage', 'listpages', 'listpage' ) );
+		}
+	}
+
+	/**
+	 * Filter navigation command aliases
+	 * Allows developers to add custom aliases or modify existing ones
+	 *
+	 * @param array  $aliases       Generated aliases
+	 * @param string $menu_title    Parent menu title
+	 * @param string $submenu_title Submenu title (if applicable)
+	 */
+	$aliases = apply_filters( 'commandify_navigation_aliases', $aliases, $menu_title, $submenu_title );
+
+	// Debug logging (can be disabled in production)
+	if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+		if ( ! empty( $aliases ) && ( strpos( $menu_lower, 'post' ) !== false || strpos( $menu_lower, 'page' ) !== false ) ) {
+			error_log( sprintf(
+				'[Commandify] Aliases generated for "%s%s": %s',
+				$menu_title,
+				$submenu_title ? ' → ' . $submenu_title : '',
+				implode( ', ', $aliases )
+			) );
+		}
+	}
+
+	return array_unique( $aliases );
+}
+
+/**
  * Determine if we should wait for the admin menu to be built (to avoid stale caches)
  *
  * @return bool
@@ -461,6 +613,9 @@ function commandify_register_navigation_commands() {
 				// Contextual post commands have priority ~10, search has ~8, so we use 5
 				$submenu_priority = ! empty( $submenu_context ) ? 5 : $priority--;
 
+				// Generate aliases for common submenus
+				$submenu_aliases = generate_navigation_aliases( $menu_title, $submenu_title );
+
 				$submenu_command = array(
 					'id'          => $submenu_command_id,
 					'title'       => $hierarchical_title,
@@ -473,6 +628,7 @@ function commandify_register_navigation_commands() {
 					'keywords'    => array_unique( $submenu_keywords ),
 					'capability'  => $submenu_capability,
 					'priority'    => $submenu_priority,
+					'aliases'     => $submenu_aliases, // Phase 1: Fuzzy search aliases
 				);
 
 				// Only add context if it has values (don't add empty arrays).
@@ -506,6 +662,9 @@ function commandify_register_navigation_commands() {
 			// Contextual post commands have priority ~10, search has ~8, so we use 5
 			$menu_priority = ! empty( $menu_context ) ? 5 : $priority--;
 
+			// Generate aliases for top-level menus
+			$menu_aliases = generate_navigation_aliases( $menu_title );
+
 			$menu_command = array(
 				'id'          => $command_id,
 				'title'       => $menu_title,
@@ -518,6 +677,7 @@ function commandify_register_navigation_commands() {
 				'keywords'    => array_unique( $keywords ),
 				'capability'  => $menu_capability,
 				'priority'    => $menu_priority,
+				'aliases'     => $menu_aliases, // Phase 1: Fuzzy search aliases
 			);
 
 			// Only add context if it has values.

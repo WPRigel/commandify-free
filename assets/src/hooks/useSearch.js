@@ -1,5 +1,14 @@
 import { useState, useEffect, useMemo } from '@wordpress/element';
 import useDebounce from './useDebounce';
+import { buildSearchIndex } from '../utils/searchIndexBuilder';
+import { searchCommands as fuzzySearchCommands } from '../utils/fuzzySearch';
+
+/**
+ * Feature flag for fuzzy search
+ * Phase 1: Enabled for testing navigation commands
+ * Phase 10: Will be read from user settings
+ */
+const ENABLE_FUZZY_SEARCH = true;
 
 /**
  * Custom lightweight search algorithm
@@ -147,9 +156,33 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 		} );
 	}, [ commands ] );
 
+	// Build search index for fuzzy search (only when enabled)
+	// Memoized: only rebuilds when commands change
+	const indexedCommands = useMemo( () => {
+		if ( ! ENABLE_FUZZY_SEARCH ) {
+			return sortedCommands;
+		}
+
+		if ( ! Array.isArray( sortedCommands ) || sortedCommands.length === 0 ) {
+			return [];
+		}
+
+		const start = performance.now();
+		const indexed = buildSearchIndex( sortedCommands );
+		const duration = performance.now() - start;
+
+		// Log index build time in development
+		if ( window.commandifyData?.debug ) {
+			console.log( `[Commandify] Search index built in ${ duration.toFixed( 2 ) }ms for ${ indexed.length } commands` );
+		}
+
+		return indexed;
+	}, [ sortedCommands ] );
+
 	useEffect( () => {
 		if ( ! debouncedQuery ) {
-			setResults( sortedCommands );
+			const commandsToUse = ENABLE_FUZZY_SEARCH ? indexedCommands : sortedCommands;
+			setResults( commandsToUse );
 			setSearchTime( 0 );
 			return;
 		}
@@ -162,18 +195,28 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 
 		if ( specialQueries.some( Boolean ) ) {
 			// Don't filter - return all commands so filters can process them
-			setResults( sortedCommands );
+			const commandsToUse = ENABLE_FUZZY_SEARCH ? indexedCommands : sortedCommands;
+			setResults( commandsToUse );
 			setSearchTime( 0 );
 			return;
 		}
 
 		const start = performance.now();
-		const filtered = searchCommands( sortedCommands, debouncedQuery );
+		let filtered;
+
+		if ( ENABLE_FUZZY_SEARCH ) {
+			// Use fuzzy search algorithm
+			filtered = fuzzySearchCommands( debouncedQuery, indexedCommands );
+		} else {
+			// Use existing search algorithm
+			filtered = searchCommands( sortedCommands, debouncedQuery );
+		}
+
 		const duration = performance.now() - start;
 
 		setResults( filtered );
 		setSearchTime( duration );
-	}, [ debouncedQuery, sortedCommands ] );
+	}, [ debouncedQuery, sortedCommands, indexedCommands ] );
 
 	return {
 		results,

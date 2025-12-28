@@ -131,6 +131,7 @@ class Assets {
 				'postId'        => $post_id,
 				'isBlockEditor' => $is_block_editor,
 				'commands'      => $commands,
+				'debug'         => defined( 'WP_DEBUG' ) && WP_DEBUG, // Enable debug logging
 			)
 		);
 	}
