@@ -224,9 +224,47 @@ function calculateMatchScore( query, command ) {
 		matchType = 'contains';
 	}
 
-	// Phase 7: Fuzzy character matching will be added here
+	// Phase 7: Fuzzy character matching (40-65 points)
+	// Only activate if no good match found yet (score < 70)
+	// This handles typos and partial matches
+	if ( bestScore < 70 && query.length >= 3 ) {
+		// Check against title
+		const titleSimilarity = calculateSimilarity( query, searchData.titleLower );
+		if ( titleSimilarity > 0.6 ) {
+			// Require at least 60% similarity
+			const fuzzyScore = Math.round( 40 + titleSimilarity * 25 ); // 40-65 points
+			if ( fuzzyScore > bestScore ) {
+				bestScore = fuzzyScore;
+				matchType = 'fuzzy';
 
-	// 7. Boost by command priority (if set) - Only boost non-perfect matches
+				// Debug logging
+				if ( window.commandifyData?.debug ) {
+					console.log(
+						`[Commandify] Fuzzy match: "${ query }" → "${ command.title }" (similarity: ${ Math.round(
+							titleSimilarity * 100
+						) }%)`
+					);
+				}
+			}
+		}
+
+		// Also check against individual words for better partial matching
+		if ( bestScore < 70 && searchData.wordStarts ) {
+			for ( const word of searchData.wordStarts ) {
+				const wordSimilarity = calculateSimilarity( query, word );
+				if ( wordSimilarity > 0.7 ) {
+					// Higher threshold for single words
+					const fuzzyScore = Math.round( 40 + wordSimilarity * 25 );
+					if ( fuzzyScore > bestScore ) {
+						bestScore = fuzzyScore;
+						matchType = 'fuzzy';
+					}
+				}
+			}
+		}
+	}
+
+	// 8. Boost by command priority (if set) - Only boost non-perfect matches
 	if (
 		bestScore > 0 &&
 		bestScore < 95 &&
@@ -237,4 +275,71 @@ function calculateMatchScore( query, command ) {
 	}
 
 	return { score: bestScore, type: matchType };
+}
+
+/**
+ * Calculate similarity between two strings using a character-based approach
+ * Phase 7: Fuzzy character matching for typos and partial matches
+ *
+ * @param {string} str1 - First string (query)
+ * @param {string} str2 - Second string (target)
+ * @returns {number} Similarity score between 0 and 1
+ */
+function calculateSimilarity( str1, str2 ) {
+	// Quick checks for performance
+	if ( str1 === str2 ) {
+		return 1.0;
+	}
+	if ( ! str1 || ! str2 ) {
+		return 0;
+	}
+	if ( str1.length < 2 || str2.length < 2 ) {
+		return 0;
+	}
+
+	// Convert to lowercase for case-insensitive comparison
+	const s1 = str1.toLowerCase();
+	const s2 = str2.toLowerCase();
+
+	// Calculate character overlap using bigrams (character pairs)
+	// This is similar to Dice's coefficient but simplified for performance
+	const bigrams1 = getBigrams( s1 );
+	const bigrams2 = getBigrams( s2 );
+
+	if ( bigrams1.size === 0 || bigrams2.size === 0 ) {
+		return 0;
+	}
+
+	// Count matching bigrams
+	let matches = 0;
+	for ( const bigram of bigrams1 ) {
+		if ( bigrams2.has( bigram ) ) {
+			matches++;
+		}
+	}
+
+	// Dice's coefficient: (2 * matches) / (total bigrams)
+	const similarity = ( 2.0 * matches ) / ( bigrams1.size + bigrams2.size );
+
+	// Bonus for matching prefix (helps with partial typing)
+	const prefixBonus = s2.startsWith( s1 ) ? 0.15 : 0;
+
+	// Bonus for length similarity (penalize very different lengths)
+	const lengthRatio = Math.min( s1.length, s2.length ) / Math.max( s1.length, s2.length );
+	const lengthBonus = lengthRatio > 0.5 ? ( lengthRatio - 0.5 ) * 0.2 : 0;
+
+	return Math.min( 1.0, similarity + prefixBonus + lengthBonus );
+}
+
+/**
+ * Extract bigrams (character pairs) from a string
+ * @param {string} str - Input string
+ * @returns {Set} Set of bigrams
+ */
+function getBigrams( str ) {
+	const bigrams = new Set();
+	for ( let i = 0; i < str.length - 1; i++ ) {
+		bigrams.add( str.slice( i, i + 2 ) );
+	}
+	return bigrams;
 }
