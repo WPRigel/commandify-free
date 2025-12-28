@@ -4,6 +4,27 @@ namespace WpRigel\Commandify;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Icon font prefixes for detection
+ * Used to identify icon fonts in menu icons
+ */
+const ICON_FONT_PREFIXES = array( 'eicon-', 'fa-', 'fas-', 'far-', 'fab-', 'ti-' );
+
+/**
+ * Check if a string starts with any icon font prefix
+ *
+ * @param string $icon Icon string to check.
+ * @return bool True if icon starts with any icon font prefix.
+ */
+function is_icon_font( $icon ) {
+	foreach ( ICON_FONT_PREFIXES as $prefix ) {
+		if ( strpos( $icon, $prefix ) === 0 ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Build a minimal WordPress menu programmatically
  * Used when the real menu isn't available (no cache, REST/CLI context)
  */
@@ -471,14 +492,7 @@ function commandify_register_navigation_commands() {
 
 				// First, look for icon font classes
 				foreach ( $classes as $class ) {
-					if (
-						strpos( $class, 'eicon-' ) === 0 ||  // Elementor icons
-						strpos( $class, 'fa-' ) === 0 ||     // Font Awesome
-						strpos( $class, 'fas-' ) === 0 ||    // Font Awesome Solid
-						strpos( $class, 'far-' ) === 0 ||    // Font Awesome Regular
-						strpos( $class, 'fab-' ) === 0 ||    // Font Awesome Brands
-						strpos( $class, 'ti-' ) === 0        // Themify Icons
-					) {
+					if ( is_icon_font( $class ) ) {
 						$menu_icon = $class;
 						break;
 					}
@@ -509,14 +523,7 @@ function commandify_register_navigation_commands() {
 		} elseif ( strpos( $menu_icon, 'data:image' ) === 0 || strpos( $menu_icon, 'http' ) === 0 ) {
 			$icon_class = $menu_icon;
 			// Keep full URL for images
-		} elseif (
-			strpos( $menu_icon, 'eicon-' ) === 0 ||  // Elementor icons
-			strpos( $menu_icon, 'fa-' ) === 0 ||     // Font Awesome
-			strpos( $menu_icon, 'fas-' ) === 0 ||    // Font Awesome Solid
-			strpos( $menu_icon, 'far-' ) === 0 ||    // Font Awesome Regular
-			strpos( $menu_icon, 'fab-' ) === 0 ||    // Font Awesome Brands
-			strpos( $menu_icon, 'ti-' ) === 0        // Themify Icons
-		) {
+		} elseif ( is_icon_font( $menu_icon ) ) {
 			$icon_class = $menu_icon;
 			// Keep icon font class as-is
 		} else {

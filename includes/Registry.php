@@ -113,7 +113,7 @@ class Registry {
 					}
 				} catch ( \Exception $e ) {
 					// If callback fails, just continue normally (will use API).
-					error_log( 'Commandify: Failed to preload instant_results for ' . $command['id'] . ': ' . $e->getMessage() );
+					// Exception is intentionally suppressed - system will fall back to API calls.
 				}
 			}
 
