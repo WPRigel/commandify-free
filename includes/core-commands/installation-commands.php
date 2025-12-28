@@ -4,6 +4,43 @@ namespace WpRigel\Commandify;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Generate installation command aliases
+ * Phase 4: Provides quick shortcuts for plugin and theme installation
+ *
+ * @param string $command_id Command ID (install-plugin, install-theme).
+ * @param string $title Command title.
+ * @return array Array of aliases
+ */
+function generate_installation_aliases( $command_id, $title ) {
+	$aliases = array();
+
+	// Predefined aliases for each command
+	$installation_aliases = array(
+		'install-plugin' => array( 'ip', 'installplugin', 'searchplugin', 'addplugin', 'downloadplugin', 'findplugin', 'search plugin', 'find plugin', 'add plugin', 'download plugin', 'install plugin' ),
+		'install-theme'  => array( 'it', 'installtheme', 'searchtheme', 'addtheme', 'downloadtheme', 'findtheme', 'search theme', 'find theme', 'add theme', 'download theme', 'install theme' ),
+	);
+
+	// Add predefined aliases if exists
+	if ( isset( $installation_aliases[ $command_id ] ) ) {
+		$aliases = array_merge( $aliases, $installation_aliases[ $command_id ] );
+	}
+
+	// Generate automatic acronym from title (e.g., "Install Plugin" → "ip")
+	$title_words = preg_split( '/[\s\-_]+/', strtolower( $title ), -1, PREG_SPLIT_NO_EMPTY );
+	if ( count( $title_words ) >= 2 ) {
+		$acronym = '';
+		foreach ( $title_words as $word ) {
+			$acronym .= substr( $word, 0, 1 );
+		}
+		if ( ! in_array( $acronym, $aliases, true ) ) {
+			$aliases[] = $acronym;
+		}
+	}
+
+	return array_unique( $aliases );
+}
+
+/**
  * Register installation commands
  * Hooks into commandify_register_commands at priority 50 (after other commands)
  */
@@ -11,10 +48,13 @@ add_action(
 	'commandify_register_commands',
 	function () {
 		// Install Plugin.
+		$install_plugin_title   = __( 'Install Plugin', 'commandify' );
+		$install_plugin_aliases = generate_installation_aliases( 'install-plugin', $install_plugin_title );
+
 		commandify_register_command(
 			array(
 				'id'          => 'install-plugin',
-				'title'       => __( 'Install Plugin', 'commandify' ),
+				'title'       => $install_plugin_title,
 				'description' => __( 'Search and install plugins from WordPress.org', 'commandify' ),
 				'type'        => 'search',
 				'callback'    => 'WpRigel\Commandify\search_plugins_callback',
@@ -26,14 +66,19 @@ add_action(
 				'placeholder' => __( 'Search WordPress.org plugins...', 'commandify' ),
 				'min_chars'   => 3,
 				'debounce'    => 500,
+				'aliases'     => $install_plugin_aliases,
+				// Phase 4: Fuzzy search aliases
 			)
 		);
 
 		// Install Theme.
+		$install_theme_title   = __( 'Install Theme', 'commandify' );
+		$install_theme_aliases = generate_installation_aliases( 'install-theme', $install_theme_title );
+
 		commandify_register_command(
 			array(
 				'id'          => 'install-theme',
-				'title'       => __( 'Install Theme', 'commandify' ),
+				'title'       => $install_theme_title,
 				'description' => __( 'Search and install themes from WordPress.org', 'commandify' ),
 				'type'        => 'search',
 				'callback'    => 'WpRigel\Commandify\search_themes_callback',
@@ -45,6 +90,8 @@ add_action(
 				'placeholder' => __( 'Search WordPress.org themes...', 'commandify' ),
 				'min_chars'   => 3,
 				'debounce'    => 500,
+				'aliases'     => $install_theme_aliases,
+				// Phase 4: Fuzzy search aliases
 			)
 		);
 	}

@@ -19,10 +19,10 @@ function generate_search_aliases( $post_type_name, $label ) {
 
 	// Predefined aliases for common post types
 	$search_aliases = array(
-		'post'       => array( 'spo', 'searchposts', 'findposts', 'sp', 'fpo', 'fp' ),
-		'page'       => array( 'spa', 'searchpages', 'findpages', 'fpa' ),
-		'attachment' => array( 'sme', 'searchmedia', 'findmedia', 'sm', 'fme', 'fm' ),
-		'product'    => array( 'spr', 'searchproducts', 'findproducts', 'fpr', 'fproduct' ), // WooCommerce
+		'post'       => array( 'spo', 'searchposts', 'findposts', 'sp', 'fpo', 'fp', 'search posts', 'find posts', 'search post', 'find post' ),
+		'page'       => array( 'spa', 'searchpages', 'findpages', 'fpa', 'search pages', 'find pages', 'search page', 'find page' ),
+		'attachment' => array( 'sme', 'searchmedia', 'findmedia', 'sm', 'fme', 'fm', 'search media', 'find media' ),
+		'product'    => array( 'spr', 'searchproducts', 'findproducts', 'fpr', 'fproduct', 'search products', 'find products', 'search product', 'find product' ), // WooCommerce
 	);
 
 	// Add predefined aliases if exists
@@ -240,7 +240,7 @@ add_action(
 												'debounce' => 400,
 				// Debounce delay in milliseconds.
 												'context'  => array( 'users', 'user-edit', 'user-new' ),
-				'aliases'                                  => array( 'find', 'sus', 'searchusers', 'findusers', 'su', 'fus', 'fu' ),
+				'aliases'                                  => array( 'find', 'sus', 'searchusers', 'findusers', 'su', 'fus', 'fu', 'search users', 'find users', 'search user', 'find user' ),
 				// Phase 2: Fuzzy search aliases
 			)
 		);
@@ -264,7 +264,7 @@ add_action(
 												'debounce' => 400,
 				// Debounce delay in milliseconds.
 												'context'  => array( 'upload', 'attachment' ),
-				'aliases'                                  => array( 'find', 'sme', 'searchmedia', 'findmedia', 'sm', 'fme', 'fm' ),
+				'aliases'                                  => array( 'find', 'sme', 'searchmedia', 'findmedia', 'sm', 'fme', 'fm', 'search media', 'find media' ),
 				// Phase 2: Fuzzy search aliases
 			)
 		);

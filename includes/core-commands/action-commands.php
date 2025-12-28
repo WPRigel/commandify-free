@@ -16,11 +16,11 @@ function generate_action_aliases( $command_id, $title ) {
 
 	// Predefined aliases for each action command
 	$action_aliases = array(
-		'clear-cache'         => array( 'cc', 'clearcache', 'flushcache', 'cache' ),
-		'check-updates'       => array( 'cu', 'checkupdates', 'updates', 'update' ),
-		'empty-trash'         => array( 'et', 'emptytrash', 'cleantrash', 'trash' ),
-		'flush-rewrite-rules' => array( 'frr', 'flushrewrite', 'flushrules', 'permalinks', 'rewrite' ),
-		'logout'              => array( 'lo', 'exit', 'signout', 'quit' ),
+		'clear-cache'         => array( 'cc', 'clearcache', 'flushcache', 'cache', 'clear cache', 'flush cache' ),
+		'check-updates'       => array( 'cu', 'checkupdates', 'updates', 'update', 'check updates', 'check update' ),
+		'empty-trash'         => array( 'et', 'emptytrash', 'cleantrash', 'trash', 'empty trash', 'clean trash' ),
+		'flush-rewrite-rules' => array( 'frr', 'flushrewrite', 'flushrules', 'permalinks', 'rewrite', 'flush rewrite', 'flush rules', 'flush permalinks' ),
+		'logout'              => array( 'lo', 'exit', 'signout', 'quit', 'log out', 'sign out' ),
 	);
 
 	// Add predefined aliases if exists

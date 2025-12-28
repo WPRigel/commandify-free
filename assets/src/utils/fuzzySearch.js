@@ -3,10 +3,13 @@
  *
  * Core search algorithm with scoring and matching
  * Phase 1: Basic scoring (exact, alias, acronym, word start, contains)
+ * Phase 5: Synonym matching for natural language search
  * Uses command.aliases and command.synonyms from command objects
  *
  * @package Commandify
  */
+
+import { SYNONYM_PATTERNS } from './searchAliases';
 
 /**
  * Search commands with fuzzy matching
@@ -186,7 +189,30 @@ function calculateMatchScore( query, command ) {
 		}
 	}
 
-	// Phase 5: Synonym matching will be added here
+	// Phase 5: Synonym matching (75 points)
+	// Check if query is a synonym for any word in the command title
+	if ( searchData.wordStarts && 75 > bestScore ) {
+		const synonymMatch = searchData.wordStarts.some( ( titleWord ) => {
+			// Check if this title word has synonyms defined
+			if ( SYNONYM_PATTERNS[ titleWord ] ) {
+				// Check if the query matches any of the synonyms
+				return SYNONYM_PATTERNS[ titleWord ].includes( query );
+			}
+			return false;
+		} );
+
+		if ( synonymMatch ) {
+			bestScore = 75;
+			matchType = 'synonym';
+
+			// Debug logging
+			if ( window.commandifyData?.debug ) {
+				console.log(
+					`[Commandify] Synonym match: "${ query }" → "${ command.title }"`
+				);
+			}
+		}
+	}
 
 	// 6. Title contains query (70 points)
 	if (
