@@ -42,6 +42,17 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 		command.icon.startsWith( 'data:' )
 	);
 
+	// Check if icon is a font icon (Elementor eicons, Font Awesome, etc.)
+	// These icon fonts are already loaded by their respective plugins
+	const isFontIcon = command.icon && (
+		command.icon.startsWith( 'eicon-' ) ||  // Elementor icons
+		command.icon.startsWith( 'fa-' ) ||     // Font Awesome
+		command.icon.startsWith( 'fas-' ) ||    // Font Awesome Solid
+		command.icon.startsWith( 'far-' ) ||    // Font Awesome Regular
+		command.icon.startsWith( 'fab-' ) ||    // Font Awesome Brands
+		command.icon.startsWith( 'ti-' )        // Themify Icons
+	);
+
 	// Check if this is a rich preview command with metadata
 	const hasMetadata = command.metadata && typeof command.metadata === 'object';
 	const isUserPreview = hasMetadata && command.metadata.type === 'user';
@@ -73,6 +84,8 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 					<img src={command.metadata.avatar} alt="" className="commandify-command-avatar" />
 				) : isImageIcon ? (
 					<img src={command.icon} alt="" className="commandify-command-icon-img" />
+				) : isFontIcon ? (
+					<i className={command.icon}></i>
 				) : (
 					<span className={`dashicons ${ command.icon }`}></span>
 				)}

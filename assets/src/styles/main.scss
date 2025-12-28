@@ -24,9 +24,9 @@ $overlay: rgba(0, 0, 0, 0.5);
     text-decoration: none !important;
 }
 
-// Apply font-family to all elements except dashicons
+// Apply font-family to all elements except dashicons and icon fonts
 .commandify-overlay,
-.commandify-overlay *:not(.dashicons):not([class*="dashicons-"]) {
+.commandify-overlay *:not(.dashicons):not([class*="dashicons-"]):not([class*="eicon-"]):not([class*="fa-"]):not([class*="fas-"]):not([class*="far-"]):not([class*="fab-"]):not([class*="ti-"]) {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif !important;
 }
 
@@ -323,7 +323,8 @@ $overlay: rgba(0, 0, 0, 0.5);
             color: rgba(255, 255, 255, 0.8) !important;
         }
 
-        .dashicons {
+        .dashicons,
+        i {
             color: #fff !important;
         }
     }
@@ -368,6 +369,49 @@ $overlay: rgba(0, 0, 0, 0.5);
 			&::before {
 				line-height: 1 !important;
 				vertical-align: middle !important;
+			}
+		}
+
+		// Icon fonts (Elementor eicons, Font Awesome, etc.)
+		i {
+			font-size: 18px !important;
+			width: 20px !important;
+			height: 20px !important;
+			line-height: 1 !important;
+			color: $text-secondary !important;
+			display: inline-block !important;
+			text-align: center !important;
+			font-style: normal !important;
+			font-weight: normal !important;
+			font-variant: normal !important;
+			text-transform: none !important;
+			-webkit-font-smoothing: antialiased !important;
+			-moz-osx-font-smoothing: grayscale !important;
+
+			// Elementor icons
+			&[class*="eicon-"] {
+				font-family: eicons !important;
+			}
+
+			// Font Awesome icons
+			&[class*="fa-"] {
+				font-family: "Font Awesome 5 Free" !important;
+			}
+			&[class*="fas-"] {
+				font-family: "Font Awesome 5 Free" !important;
+				font-weight: 900 !important;
+			}
+			&[class*="far-"] {
+				font-family: "Font Awesome 5 Free" !important;
+				font-weight: 400 !important;
+			}
+			&[class*="fab-"] {
+				font-family: "Font Awesome 5 Brands" !important;
+			}
+
+			// Themify icons
+			&[class*="ti-"] {
+				font-family: "themify" !important;
 			}
 		}
 

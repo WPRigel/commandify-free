@@ -463,6 +463,30 @@ function commandify_register_navigation_commands() {
 		$menu_slug       = $menu_item[2] ?? '';
 		$menu_icon       = $menu_item[6] ?? 'dashicons-admin-generic';
 
+		// Parse icon from HTML if needed (for plugins like Elementor that use ::before CSS)
+		if ( is_string( $menu_icon ) && strpos( $menu_icon, '<' ) !== false ) {
+			// Extract all classes from the HTML div
+			if ( preg_match( '/class=["\']([^"\']+)["\']/', $menu_icon, $matches ) ) {
+				$classes = explode( ' ', $matches[1] );
+
+				// First, look for icon font classes
+				foreach ( $classes as $class ) {
+					if (
+						strpos( $class, 'eicon-' ) === 0 ||  // Elementor icons
+						strpos( $class, 'fa-' ) === 0 ||     // Font Awesome
+						strpos( $class, 'fas-' ) === 0 ||    // Font Awesome Solid
+						strpos( $class, 'far-' ) === 0 ||    // Font Awesome Regular
+						strpos( $class, 'fab-' ) === 0 ||    // Font Awesome Brands
+						strpos( $class, 'ti-' ) === 0        // Themify Icons
+					) {
+						$menu_icon = $class;
+						break;
+					}
+				}
+
+			}
+		}
+
 		// Build menu URL.
 		// menu_page_url() only works for pages registered via add_menu_page().
 		// For direct PHP files (like index.php, edit.php), it returns empty string.
@@ -479,18 +503,42 @@ function commandify_register_navigation_commands() {
 			}
 		}
 
-		// Extract icon class (handle both dashicons and custom icons).
+		// Extract icon class (handle dashicons, icon fonts, and custom icons).
 		if ( strpos( $menu_icon, 'dashicons-' ) === 0 ) {
 			$icon_class = $menu_icon;
 		} elseif ( strpos( $menu_icon, 'data:image' ) === 0 || strpos( $menu_icon, 'http' ) === 0 ) {
 			$icon_class = $menu_icon;
 			// Keep full URL for images
+		} elseif (
+			strpos( $menu_icon, 'eicon-' ) === 0 ||  // Elementor icons
+			strpos( $menu_icon, 'fa-' ) === 0 ||     // Font Awesome
+			strpos( $menu_icon, 'fas-' ) === 0 ||    // Font Awesome Solid
+			strpos( $menu_icon, 'far-' ) === 0 ||    // Font Awesome Regular
+			strpos( $menu_icon, 'fab-' ) === 0 ||    // Font Awesome Brands
+			strpos( $menu_icon, 'ti-' ) === 0        // Themify Icons
+		) {
+			$icon_class = $menu_icon;
+			// Keep icon font class as-is
 		} else {
 			$icon_class = 'dashicons-admin-generic';
 		}
 
 		// Generate command ID from slug.
 		$command_id = str_replace( array( '_', ' ' ), '-', 'nav-' . sanitize_title( $menu_slug ) );
+
+		/**
+		 * Filter the icon class for navigation commands.
+		 *
+		 * Allows integrations to modify the icon based on command ID, menu slug, or menu item data.
+		 *
+		 * @since 1.0.5
+		 *
+		 * @param string $icon_class  The icon class (dashicon, icon font, or image URL).
+		 * @param string $command_id  The generated command ID (e.g., 'nav-elementor').
+		 * @param string $menu_slug   The WordPress menu slug.
+		 * @param array  $menu_item   The full menu item array from $menu global.
+		 */
+		$icon_class = apply_filters( 'commandify_navigation_command_icon', $icon_class, $command_id, $menu_slug, $menu_item );
 
 		// Extract keywords from menu title.
 		$title_words = explode( ' ', strtolower( $menu_title ) );

@@ -66,6 +66,9 @@ function init() {
 
 	// Register frontend contextual "Edit with Elementor" command
 	register_frontend_contextual_command();
+
+	// Filter navigation command icons for Elementor
+	add_filter( 'commandify_navigation_command_icon', __NAMESPACE__ . '\filter_elementor_navigation_icon', 10, 4 );
 }
 
 /**
@@ -113,7 +116,7 @@ function add_elementor_edit_action( $actions, $post, $request = null ) {
 		'title'    => __( 'Edit with Elementor', 'commandify' ),
 		'type'     => 'navigation',
 		'callback' => admin_url( 'post.php?post=' . $post->ID . '&action=elementor' ),
-		'icon'     => 'dashicons-edit-large',
+		'icon'     => 'eicon-elementor',
 		'target'   => '_self',
 	);
 
@@ -189,7 +192,7 @@ function register_frontend_contextual_command() {
 					'description' => __( 'Open this page in Elementor builder', 'commandify' ),
 					'type'        => 'navigation',
 					'category'    => 'content',
-					'icon'        => 'dashicons-edit-large',
+					'icon'        => 'eicon-elementor',
 					'callback'    => $edit_url,
 					'capability'  => 'edit_posts',
 					'context'     => array( $post_type_name ),
@@ -200,6 +203,29 @@ function register_frontend_contextual_command() {
 		10,
 		2
 	);
+}
+
+/**
+ * Filter navigation command icons for Elementor menus
+ *
+ * Replaces generic dashicon with Elementor icon for Elementor navigation commands.
+ *
+ * @param string $icon_class The icon class.
+ * @param string $command_id The command ID.
+ * @param string $menu_slug  The menu slug.
+ * @param array  $menu_item  The menu item data.
+ * @return string Modified icon class.
+ */
+function filter_elementor_navigation_icon( $icon_class, $command_id, $menu_slug, $menu_item ) {
+	// Check if this is an Elementor navigation command
+	if ( strpos( $command_id, 'elementor' ) !== false || strpos( $menu_slug, 'elementor' ) !== false ) {
+		// If it's still using generic icon, replace with Elementor icon
+		if ( $icon_class === 'dashicons-admin-generic' || strpos( $icon_class, 'dashicons-admin-generic' ) !== false ) {
+			return 'eicon-elementor';
+		}
+	}
+
+	return $icon_class;
 }
 
 // Initialize the integration on WordPress init hook
