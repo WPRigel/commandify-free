@@ -12,26 +12,160 @@
 import { SYNONYM_PATTERNS } from './searchAliases';
 
 /**
+ * Calculate context relevance boost for a command
+ * Phase 8: Context-aware scoring based on current screen/page
+ * @param {Object} command - Command object
+ * @param {Object} context - Current context from window.commandifyData
+ * @returns {number} Context boost (0-15 points)
+ */
+export function calculateContextBoost( command, context ) {
+	if ( ! context || ! command ) {
+		return 0;
+	}
+
+	let boost = 0;
+	const { currentScreen, postType, adminPage, isBlockEditor } = context;
+
+	// 1. Post type context matching
+	if ( postType ) {
+		// Boost commands related to current post type
+		const titleLower = ( command.title || '' ).toLowerCase();
+		const categoryLower = ( command.category || '' ).toLowerCase();
+
+		if ( 'post' === postType ) {
+			if (
+				titleLower.includes( 'post' ) ||
+				categoryLower.includes( 'post' )
+			) {
+				boost += 10;
+			}
+		} else if ( 'page' === postType ) {
+			if (
+				titleLower.includes( 'page' ) ||
+				categoryLower.includes( 'page' )
+			) {
+				boost += 10;
+			}
+		} else {
+			// Custom post type
+			if (
+				titleLower.includes( postType ) ||
+				categoryLower.includes( postType )
+			) {
+				boost += 10;
+			}
+		}
+
+		// Boost general post-related actions when editing any post
+		if ( currentScreen && currentScreen.includes( '-edit' ) ) {
+			if (
+				titleLower.includes( 'publish' ) ||
+				titleLower.includes( 'save' ) ||
+				titleLower.includes( 'preview' ) ||
+				titleLower.includes( 'trash' )
+			) {
+				boost += 8;
+			}
+		}
+	}
+
+	// 2. Admin page context matching (high boost to override priority)
+	if ( adminPage ) {
+		const titleLower = ( command.title || '' ).toLowerCase();
+
+		if ( adminPage.includes( 'plugins' ) && titleLower.includes( 'plugin' ) ) {
+			boost += 150;
+		} else if ( adminPage.includes( 'themes' ) && titleLower.includes( 'theme' ) ) {
+			boost += 150;
+		} else if ( adminPage.includes( 'users' ) && titleLower.includes( 'user' ) ) {
+			boost += 150;
+		} else if ( adminPage.includes( 'options' ) && titleLower.includes( 'settings' ) ) {
+			boost += 150;
+		} else if ( adminPage.includes( 'upload' ) && titleLower.includes( 'media' ) ) {
+			boost += 150;
+		} else if ( adminPage.includes( 'edit-comments' ) && titleLower.includes( 'comment' ) ) {
+			boost += 150;
+		}
+	}
+
+	// 3. Screen context matching
+	if ( currentScreen ) {
+		const titleLower = ( command.title || '' ).toLowerCase();
+		const categoryLower = ( command.category || '' ).toLowerCase();
+
+		// Dashboard screen
+		if ( currentScreen.includes( 'dashboard' ) ) {
+			if ( titleLower.includes( 'dashboard' ) || categoryLower.includes( 'dashboard' ) ) {
+				boost += 10;
+			}
+		}
+
+		// Tools screen
+		if ( currentScreen.includes( 'tools' ) ) {
+			if ( titleLower.includes( 'tools' ) || categoryLower.includes( 'tools' ) ) {
+				boost += 10;
+			}
+		}
+
+		// Settings screens
+		if ( currentScreen.includes( 'settings' ) || currentScreen.includes( 'options' ) ) {
+			if ( titleLower.includes( 'settings' ) || categoryLower.includes( 'settings' ) ) {
+				boost += 10;
+			}
+		}
+	}
+
+	// 4. Block editor context
+	if ( isBlockEditor ) {
+		const titleLower = ( command.title || '' ).toLowerCase();
+		if ( titleLower.includes( 'editor' ) || titleLower.includes( 'block' ) ) {
+			boost += 8;
+		}
+	}
+
+	// Cap maximum context boost at 200 points
+	const finalBoost = Math.min( 200, boost );
+
+	// Debug logging
+	if ( finalBoost > 0 && window.commandifyData?.debug ) {
+		console.log(
+			`[Commandify] Context boost: "${ command.title }" +${ finalBoost } (screen: ${ currentScreen }, postType: ${ postType }, page: ${ adminPage })`
+		);
+	}
+
+	return finalBoost;
+}
+
+/**
  * Search commands with fuzzy matching
  * @param {string} query - Search query
  * @param {Array} commands - Indexed commands with searchData
  * @returns {Array} Filtered and sorted commands
  */
 export function searchCommands( query, commands ) {
-	// Handle empty query: return commands sorted by priority
+	// Phase 8: Get context for context-aware scoring
+	const context = window.commandifyData || {};
+
+	// Handle empty query: return commands sorted by priority + context
 	if ( ! query || query.trim() === '' ) {
 		return commands
 			.filter( ( cmd ) => ! cmd.hide?.() )
+			.map( ( cmd ) => {
+				// Phase 8: Apply context boost even for empty queries
+				const contextBoost = calculateContextBoost( cmd, context );
+				return {
+					...cmd,
+					contextBoost,
+					effectivePriority: ( typeof cmd.priority === 'number' ? cmd.priority : 0 ) + contextBoost,
+				};
+			} )
 			.sort( ( a, b ) => {
-				const priorityA =
-					typeof a.priority === 'number' ? a.priority : 0;
-				const priorityB =
-					typeof b.priority === 'number' ? b.priority : 0;
-
-				if ( priorityA === priorityB ) {
-					return ( a.title || '' ).localeCompare( b.title || '' );
+				// Sort by effective priority (priority + context boost)
+				if ( a.effectivePriority !== b.effectivePriority ) {
+					return b.effectivePriority - a.effectivePriority;
 				}
-				return priorityB - priorityA;
+				// Alphabetically if same priority
+				return ( a.title || '' ).localeCompare( b.title || '' );
 			} );
 	}
 
@@ -67,10 +201,15 @@ export function searchCommands( query, commands ) {
 			);
 
 			if ( wordStartMatch ) {
+				// Phase 8: Apply context boost even for single character queries
+				const contextBoost = calculateContextBoost( command, context );
+				const finalScore = 80 + contextBoost;
+
 				results.push( {
 					...command,
-					matchScore: 80,
+					matchScore: finalScore,
 					matchType: 'word-start',
+					contextBoost, // Store for debugging
 				} );
 			}
 		} );
@@ -101,10 +240,15 @@ export function searchCommands( query, commands ) {
 		const matchResult = calculateMatchScore( queryLower, command );
 
 		if ( matchResult.score > 0 ) {
+			// Phase 8: Apply context boost to matched commands
+			const contextBoost = calculateContextBoost( command, context );
+			const finalScore = matchResult.score + contextBoost;
+
 			results.push( {
 				...command,
-				matchScore: matchResult.score,
+				matchScore: finalScore,
 				matchType: matchResult.type,
+				contextBoost, // Store for debugging
 			} );
 		}
 	} );

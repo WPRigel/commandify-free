@@ -181,7 +181,10 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 
 	useEffect( () => {
 		if ( ! debouncedQuery ) {
-			const commandsToUse = ENABLE_FUZZY_SEARCH ? indexedCommands : sortedCommands;
+			// Phase 8: For empty queries, still use fuzzy search to apply context boost
+			const commandsToUse = ENABLE_FUZZY_SEARCH
+				? fuzzySearchCommands( '', indexedCommands ) // Empty query applies context boost
+				: sortedCommands;
 			setResults( commandsToUse );
 			setSearchTime( 0 );
 			return;

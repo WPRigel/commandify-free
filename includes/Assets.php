@@ -68,6 +68,14 @@ class Assets {
 			// Determine if this is a post-type screen (post, page, custom post type).
 			$is_post_type_screen = $current_screen && 'post' === $current_screen->base;
 
+			// Phase 8: Get current post type for context-aware scoring
+			$post_type = '';
+			if ( $is_post_type_screen && $current_screen ) {
+				$post_type = $current_screen->post_type;
+			} elseif ( 0 < $post_id ) {
+				$post_type = get_post_type( $post_id );
+			}
+
 			// Build more specific screen context.
 			if ( $is_post_type_screen ) {
 				if ( 'post-new.php' === $pagenow || 0 === $post_id ) {
@@ -84,11 +92,16 @@ class Assets {
 			if ( $current_screen && method_exists( $current_screen, 'is_block_editor' ) ) {
 				$is_block_editor = $current_screen->is_block_editor();
 			}
+
+			// Phase 8: Get current admin page for context-aware scoring
+			$admin_page = $pagenow;
 		} else {
 			// Frontend context: Detect page type and current post
 			$screen_id       = '';
 			$post_id         = 0;
+			$post_type       = '';
 			$is_block_editor = false;
+			$admin_page      = '';
 
 			if ( is_singular() ) {
 				// Single post/page/CPT view
@@ -129,6 +142,8 @@ class Assets {
 				'preferences'   => $preferences,
 				'currentScreen' => $screen_id,
 				'postId'        => $post_id,
+				'postType'      => $post_type, // Phase 8: For context-aware scoring
+				'adminPage'     => $admin_page, // Phase 8: Current admin page (e.g., 'plugins.php')
 				'isBlockEditor' => $is_block_editor,
 				'commands'      => $commands,
 				'debug'         => defined( 'WP_DEBUG' ) && WP_DEBUG, // Enable debug logging
