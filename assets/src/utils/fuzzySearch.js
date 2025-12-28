@@ -253,8 +253,20 @@ export function searchCommands( query, commands ) {
 		}
 	} );
 
+	// Debug logging for "new post" search
+	if ( window.commandifyData?.debug && queryLower.includes( 'new' ) && queryLower.includes( 'post' ) ) {
+		console.log( '[Fuzzy Search] Query:', queryLower );
+		console.log( '[Fuzzy Search] Results before sort:', results.slice( 0, 10 ).map( r => ( {
+			title: r.title,
+			matchScore: r.matchScore,
+			matchType: r.matchType,
+			contextBoost: r.contextBoost,
+			priority: r.priority,
+		} ) ) );
+	}
+
 	// Sort by score (highest first), then by priority, then alphabetically
-	return results
+	const sorted = results
 		.sort( ( a, b ) => {
 			if ( b.matchScore !== a.matchScore ) {
 				return b.matchScore - a.matchScore;
@@ -271,11 +283,25 @@ export function searchCommands( query, commands ) {
 			return ( a.title || '' ).localeCompare( b.title || '' );
 		} )
 		.slice( 0, MAX_RESULTS );
+
+	// Debug logging after sort
+	if ( window.commandifyData?.debug && queryLower.includes( 'new' ) && queryLower.includes( 'post' ) ) {
+		console.log( '[Fuzzy Search] Results after sort:', sorted.slice( 0, 10 ).map( r => ( {
+			title: r.title,
+			matchScore: r.matchScore,
+			matchType: r.matchType,
+			contextBoost: r.contextBoost,
+			priority: r.priority,
+		} ) ) );
+	}
+
+	return sorted;
 }
 
 /**
  * Calculate match score for a command against a query
  * Phase 1: Exact, alias, acronym, word start, contains
+ * Phase 9: Multi-word query support - all words must match
  * @param {string} query - Search query (lowercase, trimmed)
  * @param {Object} command - Command object with searchData
  * @returns {{score: number, type: string}} Match result with score and type
@@ -287,6 +313,28 @@ function calculateMatchScore( query, command ) {
 	}
 
 	const { searchData } = command;
+
+	// Phase 9: Split query into words for multi-word search
+	const queryWords = query.split( /\s+/ ).filter( ( w ) => w.length > 0 );
+	const isSingleWord = queryWords.length === 1;
+
+	// For single-word queries, use existing logic
+	if ( isSingleWord ) {
+		return calculateSingleWordMatch( query, command, searchData );
+	}
+
+	// For multi-word queries, all words must match
+	return calculateMultiWordMatch( queryWords, command, searchData, query );
+}
+
+/**
+ * Calculate match score for single-word queries
+ * @param {string} query - Search query (lowercase, trimmed)
+ * @param {Object} command - Command object
+ * @param {Object} searchData - Pre-built search data
+ * @returns {{score: number, type: string}} Match result
+ */
+function calculateSingleWordMatch( query, command, searchData ) {
 	let bestScore = 0;
 	let matchType = 'none';
 
@@ -368,6 +416,25 @@ function calculateMatchScore( query, command ) {
 		matchType = 'contains';
 	}
 
+	// Phase 9: Keywords matching (65 points)
+	// Check if query matches any keywords
+	if ( searchData.keywords && searchData.keywords.length > 0 && 65 > bestScore ) {
+		const keywordExactMatch = searchData.keywords.some( ( k ) => k === query );
+		const keywordStartsWith = searchData.keywords.some( ( k ) => k.startsWith( query ) );
+		const keywordContains = searchData.keywords.some( ( k ) => k.includes( query ) );
+
+		if ( keywordExactMatch ) {
+			bestScore = 65;
+			matchType = 'keyword-exact';
+		} else if ( keywordStartsWith && 64 > bestScore ) {
+			bestScore = 64;
+			matchType = 'keyword-starts';
+		} else if ( keywordContains && 63 > bestScore ) {
+			bestScore = 63;
+			matchType = 'keyword-contains';
+		}
+	}
+
 	// Phase 7: Fuzzy character matching (40-65 points)
 	// Only activate if no good match found yet (score < 70)
 	// This handles typos and partial matches
@@ -408,6 +475,31 @@ function calculateMatchScore( query, command ) {
 		}
 	}
 
+	// Phase 9: Description matching (35 points) - Lowest priority
+	// Only match if nothing better found
+	if ( searchData.descriptionWords && searchData.descriptionWords.length > 0 && 35 > bestScore ) {
+		const descriptionMatch = searchData.descriptionWords.some( ( w ) =>
+			w.includes( query ) || query.includes( w )
+		);
+
+		if ( descriptionMatch ) {
+			bestScore = 35;
+			matchType = 'description';
+		}
+	}
+
+	// Phase 9: Category matching (30 points) - Lowest priority
+	// Only match if nothing better found
+	if ( searchData.category && 30 > bestScore ) {
+		if ( searchData.category === query ) {
+			bestScore = 32;
+			matchType = 'category-exact';
+		} else if ( searchData.category.includes( query ) ) {
+			bestScore = 30;
+			matchType = 'category-contains';
+		}
+	}
+
 	// 8. Boost by command priority (if set) - Only boost non-perfect matches
 	if (
 		bestScore > 0 &&
@@ -419,6 +511,167 @@ function calculateMatchScore( query, command ) {
 	}
 
 	return { score: bestScore, type: matchType };
+}
+
+/**
+ * Calculate match score for multi-word queries
+ * Phase 9: All query words must match somewhere in the command
+ * @param {Array<string>} queryWords - Array of query words
+ * @param {Object} command - Command object
+ * @param {Object} searchData - Pre-built search data
+ * @param {string} fullQuery - Full query string for phrase matching
+ * @returns {{score: number, type: string}} Match result
+ */
+function calculateMultiWordMatch( queryWords, command, searchData, fullQuery ) {
+	// Check if full phrase matches first (highest priority)
+	if ( searchData.titleLower === fullQuery ) {
+		return { score: 100, type: 'exact' };
+	}
+
+	if ( searchData.aliases && searchData.aliases.includes( fullQuery ) ) {
+		return { score: 95, type: 'alias' };
+	}
+
+	// For each word, find where it matches
+	const wordMatches = queryWords.map( ( word ) => {
+		return findWordMatch( word, searchData, command );
+	} );
+
+	// If ANY word doesn't match, exclude this command
+	if ( wordMatches.some( ( m ) => m.score === 0 ) ) {
+		return { score: 0, type: 'none' };
+	}
+
+	// Calculate combined score based on where words matched
+	let totalScore = 0;
+	let matchType = 'multi-word';
+
+	// Count matches by location
+	const titleMatches = wordMatches.filter( ( m ) => m.location === 'title' ).length;
+	const keywordMatches = wordMatches.filter( ( m ) => m.location === 'keyword' ).length;
+	const descriptionMatches = wordMatches.filter( ( m ) => m.location === 'description' ).length;
+
+	// Scoring strategy:
+	// - All words in title: 85 points (high priority)
+	// - Mix of title + keywords: 75 points
+	// - Any word in description: Lower score significantly
+	if ( titleMatches === queryWords.length ) {
+		// All words found in title
+		totalScore = 85;
+		matchType = 'multi-word-title';
+
+		// Bonus if title contains the full phrase
+		if ( searchData.titleLower.includes( fullQuery ) ) {
+			totalScore = 90;
+			matchType = 'multi-word-phrase';
+		}
+
+		// Phase 9: Boost default WordPress post types over custom post types
+		// When searching "new post", prioritize "Posts → Add post" over "Musing → Add new"
+		const titleLower = searchData.titleLower;
+		const isDefaultPostType =
+			titleLower.includes( 'posts →' ) ||
+			titleLower.includes( 'pages →' ) ||
+			titleLower.includes( '→ post' ) ||
+			titleLower.includes( '→ page' );
+
+		if ( isDefaultPostType ) {
+			// Check if query contains default post type keywords
+			const queryHasPostType =
+				queryWords.includes( 'post' ) ||
+				queryWords.includes( 'page' );
+
+			if ( queryHasPostType ) {
+				totalScore += 10; // Boost default post types
+			}
+		}
+	} else if ( titleMatches > 0 && keywordMatches > 0 ) {
+		// Words split between title and keywords
+		totalScore = 75;
+		matchType = 'multi-word-mixed';
+	} else if ( keywordMatches === queryWords.length ) {
+		// All words in keywords
+		totalScore = 70;
+		matchType = 'multi-word-keywords';
+	} else if ( descriptionMatches > 0 ) {
+		// Some words only in description - very low priority
+		totalScore = 38;
+		matchType = 'multi-word-description';
+	} else {
+		// Fallback - at least all words matched somewhere
+		totalScore = 60;
+		matchType = 'multi-word-mixed';
+	}
+
+	// Apply priority boost (small)
+	if (
+		totalScore > 0 &&
+		totalScore < 95 &&
+		typeof command.priority === 'number'
+	) {
+		const priorityBoost = Math.min( 5, command.priority * 0.1 );
+		totalScore = Math.min( 94, totalScore + priorityBoost );
+	}
+
+	return { score: totalScore, type: matchType };
+}
+
+/**
+ * Find best match location for a single word
+ * @param {string} word - Single query word
+ * @param {Object} searchData - Pre-built search data
+ * @param {Object} command - Command object
+ * @returns {{score: number, location: string}} Match info
+ */
+function findWordMatch( word, searchData, command ) {
+	// Check title (highest priority)
+	if ( searchData.titleLower && searchData.titleLower.includes( word ) ) {
+		return { score: 80, location: 'title' };
+	}
+
+	// Check word starts
+	if ( searchData.wordStarts && searchData.wordStarts.some( ( w ) => w.startsWith( word ) ) ) {
+		return { score: 80, location: 'title' };
+	}
+
+	// Phase 9: Check synonyms - if query word is a synonym for any title word
+	// Example: searching "new" should match "Add Post" because "new" is synonym for "add"
+	if ( searchData.wordStarts ) {
+		const synonymMatch = searchData.wordStarts.some( ( titleWord ) => {
+			// Check if this title word has synonyms defined
+			if ( SYNONYM_PATTERNS[ titleWord ] ) {
+				// Check if the query word matches any of the synonyms
+				return SYNONYM_PATTERNS[ titleWord ].includes( word );
+			}
+			return false;
+		} );
+
+		if ( synonymMatch ) {
+			return { score: 75, location: 'title' }; // Slightly lower than exact match
+		}
+	}
+
+	// Check keywords
+	if ( searchData.keywords && searchData.keywords.length > 0 ) {
+		if ( searchData.keywords.some( ( k ) => k === word || k.includes( word ) ) ) {
+			return { score: 65, location: 'keyword' };
+		}
+	}
+
+	// Check description (lowest priority)
+	if ( searchData.descriptionWords && searchData.descriptionWords.length > 0 ) {
+		if ( searchData.descriptionWords.some( ( w ) => w.includes( word ) || word.includes( w ) ) ) {
+			return { score: 35, location: 'description' };
+		}
+	}
+
+	// Check category
+	if ( searchData.category && searchData.category.includes( word ) ) {
+		return { score: 30, location: 'category' };
+	}
+
+	// No match found
+	return { score: 0, location: 'none' };
 }
 
 /**

@@ -52,7 +52,8 @@ export function buildSearchIndex( commands ) {
 /**
  * Generate search data for a command
  * Phase 1: Extracts aliases and synonyms from command object
- * @param {Object} command - Command object with title, aliases, synonyms
+ * Phase 9: Added description, keywords, and category for multi-field search
+ * @param {Object} command - Command object with title, aliases, synonyms, description, keywords, category
  * @returns {Object} Search data object
  */
 function generateSearchData( command ) {
@@ -69,6 +70,18 @@ function generateSearchData( command ) {
 	const synonyms = Array.isArray( command.synonyms )
 		? command.synonyms.map( ( s ) => s.toLowerCase() )
 		: [];
+
+	// Phase 9: Extract description, keywords, and category for multi-field search
+	const description = ( command.description || '' ).toLowerCase();
+	const descriptionWords = description
+		.split( /[\s\-_/,;.!?]+/ )
+		.filter( ( w ) => w.length > 2 ); // Filter short words
+
+	const keywords = Array.isArray( command.keywords )
+		? command.keywords.map( ( k ) => k.toLowerCase() )
+		: [];
+
+	const category = ( command.category || '' ).toLowerCase();
 
 	// Debug logging for posts/pages commands
 	if ( window.commandifyData?.debug && aliases.length > 0 ) {
@@ -90,6 +103,11 @@ function generateSearchData( command ) {
 		synonymsLower: synonyms, // Keep for backward compatibility
 		wordStarts: words.map( ( w ) => w.toLowerCase() ),
 		boundaryPositions: calculateBoundaryPositions( title ),
+		// Phase 9: Multi-field search data
+		description,
+		descriptionWords,
+		keywords,
+		category,
 	};
 }
 
