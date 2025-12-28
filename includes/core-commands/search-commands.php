@@ -4,6 +4,63 @@ namespace WpRigel\Commandify;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Generate search command aliases
+ * Phase 2: Provides quick shortcuts for search commands
+ *
+ * @param string $post_type_name Post type name (post, page, attachment, etc.).
+ * @param string $label Post type label (Posts, Pages, etc.).
+ * @return array Array of aliases
+ */
+function generate_search_aliases( $post_type_name, $label ) {
+	$aliases = array();
+
+	// Add "find" to all search commands (shows all search results)
+	$aliases[] = 'find';
+
+	// Predefined aliases for common post types
+	$search_aliases = array(
+		'post'       => array( 'spo', 'searchposts', 'findposts', 'sp', 'fpo', 'fp' ),
+		'page'       => array( 'spa', 'searchpages', 'findpages', 'fpa' ),
+		'attachment' => array( 'sme', 'searchmedia', 'findmedia', 'sm', 'fme', 'fm' ),
+		'product'    => array( 'spr', 'searchproducts', 'findproducts', 'fpr', 'fproduct' ), // WooCommerce
+	);
+
+	// Add predefined aliases if exists
+	$post_type_lower = strtolower( $post_type_name );
+	if ( isset( $search_aliases[ $post_type_lower ] ) ) {
+		$aliases = array_merge( $aliases, $search_aliases[ $post_type_lower ] );
+	}
+
+	// Generate automatic aliases from post type label
+	$label_lower = strtolower( $label );
+	$label_words = preg_split( '/[\s\-_]+/', $label_lower, -1, PREG_SPLIT_NO_EMPTY );
+
+	// "Search Posts" → "sp" (s + first letter of label)
+	if ( ! empty( $label_words ) ) {
+		$first_letter = substr( $label_words[0], 0, 1 );
+		$auto_alias_s = 's' . $first_letter; // s + p = sp
+		if ( ! in_array( $auto_alias_s, $aliases, true ) ) {
+			$aliases[] = $auto_alias_s;
+		}
+
+		// "Posts" → "fp" (f + first letter of label)
+		$auto_alias_f = 'f' . $first_letter; // f + p = fp
+		if ( ! in_array( $auto_alias_f, $aliases, true ) ) {
+			$aliases[] = $auto_alias_f;
+		}
+
+		// "Posts" → "fpo" (f + first 2 letters of label)
+		$first_two = substr( $label_words[0], 0, 2 );
+		$auto_alias_f2 = 'f' . $first_two; // f + po = fpo
+		if ( ! in_array( $auto_alias_f2, $aliases, true ) ) {
+			$aliases[] = $auto_alias_f2;
+		}
+	}
+
+	return array_unique( $aliases );
+}
+
+/**
  * Register search commands for all post types and other content
  * Hooks into commandify_register_commands at priority 10 (before navigation at 20)
  */
@@ -132,6 +189,9 @@ add_action(
 				// New screen (e.g., post-new)
 			);
 
+			// Generate aliases for this search command
+			$search_aliases = generate_search_aliases( $post_type->name, $label );
+
 			commandify_register_command(
 				array(
 					'id'                               => 'search-' . $post_type->name,
@@ -155,6 +215,8 @@ add_action(
 											'debounce' => 400,
 					// Debounce delay in milliseconds.
 											'context'  => $search_context,
+					'aliases'                          => $search_aliases,
+					// Phase 2: Fuzzy search aliases
 				)
 			);
 		}//end foreach
@@ -178,6 +240,8 @@ add_action(
 												'debounce' => 400,
 				// Debounce delay in milliseconds.
 												'context'  => array( 'users', 'user-edit', 'user-new' ),
+				'aliases'                                  => array( 'find', 'sus', 'searchusers', 'findusers', 'su', 'fus', 'fu' ),
+				// Phase 2: Fuzzy search aliases
 			)
 		);
 
@@ -200,6 +264,8 @@ add_action(
 												'debounce' => 400,
 				// Debounce delay in milliseconds.
 												'context'  => array( 'upload', 'attachment' ),
+				'aliases'                                  => array( 'find', 'sme', 'searchmedia', 'findmedia', 'sm', 'fme', 'fm' ),
+				// Phase 2: Fuzzy search aliases
 			)
 		);
 	},
