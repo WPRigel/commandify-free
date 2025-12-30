@@ -298,18 +298,6 @@ function generate_navigation_aliases( $menu_title, $submenu_title = '' ) {
 	 */
 	$aliases = apply_filters( 'commandify_navigation_aliases', $aliases, $menu_title, $submenu_title );
 
-	// Debug logging (can be disabled in production)
-	if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-		if ( ! empty( $aliases ) && ( strpos( $menu_lower, 'post' ) !== false || strpos( $menu_lower, 'page' ) !== false ) ) {
-			error_log( sprintf(
-				'[Commandify] Aliases generated for "%s%s": %s',
-				$menu_title,
-				$submenu_title ? ' → ' . $submenu_title : '',
-				implode( ', ', $aliases )
-			) );
-		}
-	}
-
 	return array_unique( $aliases );
 }
 
@@ -484,20 +472,28 @@ function commandify_register_navigation_commands() {
 		$menu_slug       = $menu_item[2] ?? '';
 		$menu_icon       = $menu_item[6] ?? 'dashicons-admin-generic';
 
-		// Parse icon from HTML if needed (for plugins like Elementor that use ::before CSS)
+		// Parse icon from HTML if needed (for plugins that use CSS-based icons)
 		if ( is_string( $menu_icon ) && strpos( $menu_icon, '<' ) !== false ) {
-			// Extract all classes from the HTML div
-			if ( preg_match( '/class=["\']([^"\']+)["\']/', $menu_icon, $matches ) ) {
-				$classes = explode( ' ', $matches[1] );
+			// First, try to extract background-image from style attribute (data URIs, SVG, etc.)
+			if ( preg_match( '/background-image:\s*url\s*\(\s*[&"]?([^)"\']+)[&"]?\s*\)/i', $menu_icon, $bg_matches ) ) {
+				// Decode HTML entities (like &quot;) and extract the URL
+				$image_url = html_entity_decode( $bg_matches[1], ENT_QUOTES | ENT_HTML5 );
+				$menu_icon = $image_url;
+			}
 
-				// First, look for icon font classes
-				foreach ( $classes as $class ) {
-					if ( is_icon_font( $class ) ) {
-						$menu_icon = $class;
-						break;
+			// If no background-image, try to extract icon font classes from class attribute
+			if ( strpos( $menu_icon, '<' ) !== false ) {
+				if ( preg_match( '/class=["\']([^"\']+)["\']/', $menu_icon, $matches ) ) {
+					$classes = explode( ' ', $matches[1] );
+
+					// Look for icon font classes
+					foreach ( $classes as $class ) {
+						if ( is_icon_font( $class ) ) {
+							$menu_icon = $class;
+							break;
+						}
 					}
 				}
-
 			}
 		}
 

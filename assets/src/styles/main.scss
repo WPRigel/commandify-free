@@ -327,6 +327,11 @@ $overlay: rgba(0, 0, 0, 0.5);
         i {
             color: #fff !important;
         }
+
+        .commandify-command-icon-img {
+            // Brighten image icons on selected state for visibility on blue background
+            filter: brightness(0) invert(1) !important;
+        }
     }
 
     &.is-disabled {
@@ -420,6 +425,9 @@ $overlay: rgba(0, 0, 0, 0.5);
 			height: 32px !important;
 			border-radius: 4px !important;
 			object-fit: contain !important;
+			// Darken image icons for better visibility on white background
+			filter: brightness(0.6) contrast(1.2) !important;
+			transition: filter 0.2s ease !important;
 		}
 	}
 
