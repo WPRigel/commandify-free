@@ -50,7 +50,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				setFavoriteIds( ids );
 			}
 		} catch ( err ) {
-			console.error( 'Failed to load favorites:', err );
+			// Silent fail - favorites are optional
+			if ( window.commandifyData?.debug ) {
+				// eslint-disable-next-line no-console
+				console.error( '[Commandify] Failed to load favorites:', err );
+			}
 		}
 	}, [] );
 
@@ -265,7 +269,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 					setSearchResults( result.results );
 				}
 			} catch ( err ) {
-				console.error( 'Search error:', err );
+				// Show user-friendly error via toast
+				error( __( 'Search failed. Please try again.', 'commandify' ) );
+				if ( window.commandifyData?.debug ) {
+					// eslint-disable-next-line no-console
+					console.error( '[Commandify] Search error:', err );
+				}
 			} finally {
 				setSearchLoading( false );
 			}
@@ -571,7 +580,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 									await navigator.clipboard.writeText( target );
 									return true;
 								} catch ( err ) {
-									console.error( 'Failed to copy:', err );
+									if ( window.commandifyData?.debug ) {
+										// eslint-disable-next-line no-console
+										console.error( '[Commandify] Failed to copy:', err );
+									}
 									return false;
 								}
 							}
@@ -657,7 +669,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							setPreferences( prefResult.data );
 						}
 					} catch ( error ) {
-						console.error( 'Failed to reload preferences:', error );
+						// Silent fail - preferences reload is optional
+						if ( window.commandifyData?.debug ) {
+							// eslint-disable-next-line no-console
+							console.error( '[Commandify] Failed to reload preferences:', error );
+						}
 					}
 				}
 
@@ -696,7 +712,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 									setSearchResults( result.results );
 								}
 							} catch ( err ) {
-								console.error( 'Search refresh error:', err );
+								// Silent fail - search refresh is optional background task
+								if ( window.commandifyData?.debug ) {
+									// eslint-disable-next-line no-console
+									console.error( '[Commandify] Search refresh error:', err );
+								}
 							}
 						}, 100 );
 					}
@@ -944,7 +964,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				window.dispatchEvent( new CustomEvent( 'commandify-reload-pro' ) );
 			}
 		} catch ( err ) {
-			console.error( 'Failed to toggle favorite:', err );
+			// Show user-friendly error via toast
+			error( __( 'Failed to update favorite. Please try again.', 'commandify' ) );
+			if ( window.commandifyData?.debug ) {
+				// eslint-disable-next-line no-console
+				console.error( '[Commandify] Failed to toggle favorite:', err );
+			}
 		}
 	}, [] ); // No dependencies - uses functional state updates
 

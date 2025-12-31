@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
 import { createPortal } from 'react-dom';
 import CommandPalette from './components/CommandPalette';
+import ErrorBoundary from './components/ErrorBoundary';
 import useKeyboard from './hooks/useKeyboard';
 
 function App() {
@@ -17,13 +18,21 @@ function App() {
 		},
 	}, true );
 
+	const handleErrorReset = () => {
+		setIsOpen( false );
+		// Small delay before reopening to ensure clean reset
+		setTimeout( () => setIsOpen( true ), 100 );
+	};
+
 	return createPortal(
-		<CommandPalette
-			isOpen={isOpen}
-			onClose={() => setIsOpen( false )}
-			preferences={preferences}
-			setPreferences={setPreferences}
-		/>,
+		<ErrorBoundary onReset={handleErrorReset}>
+			<CommandPalette
+				isOpen={isOpen}
+				onClose={() => setIsOpen( false )}
+				preferences={preferences}
+				setPreferences={setPreferences}
+			/>
+		</ErrorBoundary>,
 		document.body,
 	);
 }

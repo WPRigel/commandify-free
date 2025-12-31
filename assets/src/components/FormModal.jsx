@@ -120,8 +120,11 @@ function FormModal( { form, command, onSubmit, onClose, isExecuting, updatedFiel
 				}
 			}
 		} catch ( error ) {
-			// eslint-disable-next-line no-console
-			console.error( 'Failed to fetch states:', error );
+			// Silent fail - state loading is optional
+			if ( window.commandifyData?.debug ) {
+				// eslint-disable-next-line no-console
+				console.error( '[Commandify] Failed to fetch states:', error );
+			}
 		} finally {
 			setLoadingStates( ( prev ) => ( { ...prev, [ targetFieldName ]: false } ) );
 		}

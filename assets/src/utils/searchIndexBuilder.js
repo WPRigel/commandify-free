@@ -34,17 +34,24 @@ export function buildSearchIndex( commands ) {
 					searchData,
 				};
 			} catch ( error ) {
-				// Log warning but continue with other commands
-				console.warn(
-					'Failed to generate search data for command:',
-					command.id,
-					error
-				);
+				// Log warning in debug mode only
+				if ( window.commandifyData?.debug ) {
+					// eslint-disable-next-line no-console
+					console.warn(
+						'[Commandify] Failed to generate search data for command:',
+						command.id,
+						error
+					);
+				}
 				return command; // Return original command if indexing fails
 			}
 		} );
 	} catch ( error ) {
-		console.error( 'Failed to build search index:', error );
+		// Log error in debug mode only
+		if ( window.commandifyData?.debug ) {
+			// eslint-disable-next-line no-console
+			console.error( '[Commandify] Failed to build search index:', error );
+		}
 		return commands; // Fallback to original commands
 	}
 }
