@@ -10,7 +10,7 @@ function formatTime( ms ) {
 	return `${ ms.toFixed( decimals ) }ms`;
 }
 
-function SearchInput( { value, onChange, placeholder, disabled, searchTime } ) {
+function SearchInput( { value, onChange, placeholder, disabled, searchTime, searching } ) {
 	const inputRef = useRef( null );
 
 	useEffect( () => {
@@ -42,9 +42,15 @@ function SearchInput( { value, onChange, placeholder, disabled, searchTime } ) {
 				disabled={disabled}
 				name="commandify-input-name"
 			/>
-			<span className="commandify-search-time" aria-live="polite">
-				{formatTime( searchTime )}
-			</span>
+			{searching ? (
+				<span className="commandify-search-loading" aria-live="polite">
+					<span className="dashicons dashicons-update spin"></span>
+				</span>
+			) : (
+				<span className="commandify-search-time" aria-live="polite">
+					{formatTime( searchTime )}
+				</span>
+			)}
 		</div>
 	);
 }

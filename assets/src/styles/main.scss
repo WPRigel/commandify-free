@@ -11,6 +11,7 @@ $overlay: rgba(0, 0, 0, 0.5);
 // Import components
 @import 'toast';
 @import 'confirm';
+@import 'skeleton';
 
 // Reset and isolation for theme independence
 // This ensures frontend themes don't affect the command palette

@@ -990,6 +990,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							placeholder={searchMode ? searchMode.placeholder : __( 'Type a command or search...', 'commandify' )}
 							disabled={isExecuting || !! formModal}
 							searchTime={! searchMode ? searchTime : 0}
+							searching={searchMode ? searchLoading : searching}
 						/>
 						<CommandList
 							commands={searchMode ? searchResults : results}

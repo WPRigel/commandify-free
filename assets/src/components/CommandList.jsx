@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { useEffect, useRef, useMemo, useCallback, memo } from '@wordpress/element';
 import CommandItem from './CommandItem';
+import SkeletonLoader from './SkeletonLoader';
 
 function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId, onFavoriteToggle, favoriteIds, showFavoriteButton, query } ) {
 	const containerRef = useRef( null );
@@ -71,12 +72,7 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 
 	// Early returns AFTER all hooks
 	if ( loading ) {
-		return (
-			<div className="commandify-loading">
-				<span className="dashicons dashicons-update spin"></span>
-				<span>{__( 'Loading commands...', 'commandify' )}</span>
-			</div>
-		);
+		return <SkeletonLoader count={8} />;
 	}
 
 	if ( commands.length === 0 ) {
