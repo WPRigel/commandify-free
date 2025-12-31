@@ -1,4 +1,6 @@
-// CommandItem component - no hooks needed.
+// CommandItem component - optimized with React.memo
+
+import { memo } from '@wordpress/element';
 
 /**
  * Sanitize HTML to prevent XSS attacks
@@ -30,9 +32,12 @@ function sanitizeHtml( html ) {
 	return div.innerHTML;
 }
 
-function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting, disabled, onFavoriteToggle, isFavorite, showFavoriteButton } ) {
+function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting, disabled, onFavoriteToggle, isFavorite, showFavoriteButton, commandIndex, commandFlatIndex } ) {
 	const isCommandDisabled = command.disabled || disabled;
 	const className = `commandify-command ${ isSelected ? 'is-selected' : '' } ${ isCommandDisabled ? 'is-disabled' : '' } ${ isExecuting ? 'is-executing' : '' }`;
+
+	// Get the index to use (flatIndex for grouped, regular index for non-grouped)
+	const indexToUse = typeof commandFlatIndex !== 'undefined' ? commandFlatIndex : commandIndex;
 
 	// Check if icon is a URL, data URI, or dashicon class
 	const isImageIcon = command.icon && (
@@ -71,11 +76,24 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 		}
 	};
 
+	// Create stable event handlers
+	const handleClick = () => {
+		if ( ! isCommandDisabled ) {
+			onClick( command );
+		}
+	};
+
+	const handleMouseEnter = () => {
+		if ( ! isCommandDisabled ) {
+			onMouseEnter( indexToUse );
+		}
+	};
+
 	return (
 		<div
 			className={`${ className } ${ hasMetadata ? 'has-preview' : '' }`}
-			onClick={isCommandDisabled ? undefined : onClick}
-			onMouseEnter={isCommandDisabled ? undefined : onMouseEnter}
+			onClick={handleClick}
+			onMouseEnter={handleMouseEnter}
 			role="option"
 			aria-selected={isSelected}
 		>
@@ -195,4 +213,55 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 	);
 }
 
-export default CommandItem;
+// Wrap in React.memo to prevent unnecessary re-renders
+// Custom comparison function to handle complex command objects
+const arePropsEqual = ( prevProps, nextProps ) => {
+	// Quick checks for primitive props
+	if (
+		prevProps.isSelected !== nextProps.isSelected ||
+		prevProps.isExecuting !== nextProps.isExecuting ||
+		prevProps.disabled !== nextProps.disabled ||
+		prevProps.isFavorite !== nextProps.isFavorite ||
+		prevProps.showFavoriteButton !== nextProps.showFavoriteButton ||
+		prevProps.commandIndex !== nextProps.commandIndex ||
+		prevProps.commandFlatIndex !== nextProps.commandFlatIndex
+	) {
+		return false;
+	}
+
+	// IMPORTANT: Always check toggle state even if command reference is the same
+	// because useCommands.js mutates the command object in place for toggle updates
+	if (
+		prevProps.command.toggle_state !== nextProps.command.toggle_state ||
+		prevProps.command.state_label !== nextProps.command.state_label
+	) {
+		return false;
+	}
+
+	// Check if setting current_value changed (for setting commands)
+	if (
+		prevProps.command.setting?.current_value !== nextProps.command.setting?.current_value
+	) {
+		return false;
+	}
+
+	// Check if command object changed (compare by reference first, then id)
+	if ( prevProps.command !== nextProps.command ) {
+		if ( prevProps.command.id !== nextProps.command.id ) {
+			return false;
+		}
+		// If same ID, check if relevant properties changed
+		if (
+			prevProps.command.title !== nextProps.command.title ||
+			prevProps.command.description !== nextProps.command.description ||
+			prevProps.command.icon !== nextProps.command.icon
+		) {
+			return false;
+		}
+	}
+
+	// Props are equal - skip re-render
+	return true;
+};
+
+export default memo( CommandItem, arePropsEqual );

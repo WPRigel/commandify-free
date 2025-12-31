@@ -279,13 +279,17 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 		return array();
 	}
 
-	// If query is empty, return 10 recent published posts.
+	// Get all post statuses except trash
+	$all_statuses = get_post_stati( array( 'internal' => false ) );
+	$post_statuses = array_diff( array_keys( $all_statuses ), array( 'trash', 'auto-draft' ) );
+
+	// If query is empty, return 20 recent posts (all statuses except trash).
 	$query = trim( $query );
 	if ( empty( $query ) ) {
 		$args = array(
 			'post_type'      => $post_type_name,
-			'post_status'    => 'publish',
-			'posts_per_page' => 10,
+			'post_status'    => $post_statuses,
+			'posts_per_page' => 20,
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 		);
@@ -293,8 +297,8 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 		$args = array(
 			's'              => sanitize_text_field( $query ),
 			'post_type'      => $post_type_name,
-			'post_status'    => 'any',
-			'posts_per_page' => 10,
+			'post_status'    => $post_statuses,
+			'posts_per_page' => 20,
 			'orderby'        => 'relevance',
 		);
 	}

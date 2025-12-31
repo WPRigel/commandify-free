@@ -194,11 +194,11 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 	// Uses stable index key to prevent rebuilds on toggle/setting updates
 	const commandsIndexKey = useMemo( () => getCommandsIndexKey( sortedCommands ), [ sortedCommands ] );
 
-	// Use ref-based cache for explicit control and to avoid stale closures
-	// Cache stores the stable key and indexed commands to prevent unnecessary rebuilds
-	const indexCacheRef = useRef( {
+	// Use ref-based cache for explicit control and to avoid stale data
+	// Cache stores searchData separately to avoid stale command properties (toggle_state, etc.)
+	const searchDataCacheRef = useRef( {
 		key: null,
-		indexed: null,
+		searchDataMap: null, // Map of command.id -> searchData
 	} );
 
 	const indexedCommands = useMemo( () => {
@@ -210,38 +210,51 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 			return [];
 		}
 
-		// Check if we can reuse cached index
-		// Only check if stable key matches - the key includes all search-relevant properties
-		// (id, title, description, category, aliases, synonyms, keywords)
-		// so we don't need to check sortedCommands reference
+		const start = performance.now();
+		let searchDataMap;
+
+		// Check if we can reuse cached searchData
 		if (
-			indexCacheRef.current.key === commandsIndexKey &&
-			indexCacheRef.current.indexed !== null
+			searchDataCacheRef.current.key === commandsIndexKey &&
+			searchDataCacheRef.current.searchDataMap !== null
 		) {
-			// Cache hit - return cached index without rebuilding
+			// Cache hit - reuse searchData but attach to fresh commands
+			searchDataMap = searchDataCacheRef.current.searchDataMap;
 			if ( window.commandifyData?.debug ) {
 				console.log( `[Commandify] Search index cache hit (key: ${ commandsIndexKey.substring( 0, 20 ) }...)` );
 			}
-			return indexCacheRef.current.indexed;
+		} else {
+			// Cache miss - build new searchData
+			const indexed = buildSearchIndex( sortedCommands );
+			searchDataMap = new Map();
+			indexed.forEach( ( cmd ) => {
+				if ( cmd.id && cmd.searchData ) {
+					searchDataMap.set( cmd.id, cmd.searchData );
+				}
+			} );
+
+			// Update cache
+			searchDataCacheRef.current = {
+				key: commandsIndexKey,
+				searchDataMap,
+			};
+
+			const duration = performance.now() - start;
+			if ( window.commandifyData?.debug ) {
+				console.log( `[Commandify] Search index built in ${ duration.toFixed( 2 ) }ms for ${ sortedCommands.length } commands` );
+			}
 		}
 
-		// Cache miss - rebuild index
-		const start = performance.now();
-		const indexed = buildSearchIndex( sortedCommands );
-		const duration = performance.now() - start;
-
-		// Update cache with stable key and indexed commands
-		indexCacheRef.current = {
-			key: commandsIndexKey,
-			indexed,
-		};
-
-		// Log index build time in development
-		if ( window.commandifyData?.debug ) {
-			console.log( `[Commandify] Search index built in ${ duration.toFixed( 2 ) }ms for ${ indexed.length } commands` );
-		}
-
-		return indexed;
+		// Always attach searchData to the LATEST command objects to avoid stale toggle_state
+		return sortedCommands.map( ( command ) => {
+			const searchData = searchDataMap.get( command.id );
+			if ( searchData ) {
+				return { ...command, searchData };
+			}
+			return command;
+		} );
+		// Note: We intentionally spread command here to create a new reference
+		// This ensures React detects changes when toggle_state is mutated
 		// Depend on both commandsIndexKey and sortedCommands
 		// commandsIndexKey: stable key based on search-relevant properties only
 		// sortedCommands: ensures useMemo triggers to run cache check

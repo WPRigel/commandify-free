@@ -1,11 +1,48 @@
 import { __ } from '@wordpress/i18n';
-import { useEffect, useRef } from '@wordpress/element';
+import { useEffect, useRef, useMemo, useCallback, memo } from '@wordpress/element';
 import CommandItem from './CommandItem';
 
 function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId, onFavoriteToggle, favoriteIds, showFavoriteButton, query } ) {
 	const containerRef = useRef( null );
 
-	const isGrouped = commands.length > 0 && commands[ 0 ].hasOwnProperty( 'group' );
+	// Memoize isGrouped check to avoid recalculation
+	const isGrouped = useMemo( () => {
+		return commands.length > 0 && commands[ 0 ].hasOwnProperty( 'group' );
+	}, [ commands ] );
+
+	// Memoize grouped commands to avoid recalculating on every render
+	// Must be before early returns to follow Rules of Hooks
+	const groupedCommands = useMemo( () => {
+		if ( ! isGrouped ) {
+			return null;
+		}
+
+		const groups = {};
+		let flatIndex = 0;
+
+		commands.forEach( ( command ) => {
+			if ( ! groups[ command.group ] ) {
+				groups[ command.group ] = [];
+			}
+			groups[ command.group ].push( { ...command, flatIndex: flatIndex++ } );
+		} );
+
+		return groups;
+	}, [ commands, isGrouped ] );
+
+	// Stable callbacks to prevent unnecessary re-renders of CommandItem
+	// Must be before early returns to follow Rules of Hooks
+	const handleCommandClick = useCallback( ( command ) => {
+		if ( ! isExecuting ) {
+			onSelect( command );
+		}
+	}, [ isExecuting, onSelect ] );
+
+	const handleCommandHover = useCallback( ( index ) => {
+		if ( ! isExecuting ) {
+			onHover( index );
+		}
+	}, [ isExecuting, onHover ] );
 
 	useEffect( () => {
 		if ( containerRef.current && selectedIndex >= 0 ) {
@@ -31,6 +68,8 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 			}
 		}
 	}, [ selectedIndex ] );
+
+	// Early returns AFTER all hooks
 	if ( loading ) {
 		return (
 			<div className="commandify-loading">
@@ -63,20 +102,10 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 		);
 	}
 
-	if ( isGrouped ) {
-		const groups = {};
-		let flatIndex = 0;
-
-		commands.forEach( ( command ) => {
-			if ( ! groups[ command.group ] ) {
-				groups[ command.group ] = [];
-			}
-			groups[ command.group ].push( { ...command, flatIndex: flatIndex++ } );
-		} );
-
+	if ( isGrouped && groupedCommands ) {
 		return (
 			<div className="commandify-results" role="listbox" ref={containerRef}>
-				{Object.entries( groups ).map( ( [ groupName, groupCommands ] ) => (
+				{Object.entries( groupedCommands ).map( ( [ groupName, groupCommands ] ) => (
 					<div key={groupName} className="commandify-group">
 						<div className="commandify-group-header">
 							<span className="commandify-group-icon">{groupCommands[ 0 ].groupIcon || '📁'}</span>
@@ -88,8 +117,9 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 									key={command.id}
 									command={command}
 									isSelected={command.flatIndex === selectedIndex}
-									onClick={() => ! isExecuting && onSelect( command )}
-									onMouseEnter={() => ! isExecuting && onHover( command.flatIndex )}
+									onClick={handleCommandClick}
+									onMouseEnter={handleCommandHover}
+									commandFlatIndex={command.flatIndex}
 									isExecuting={isExecuting && executingCommandId === command.id}
 									disabled={isExecuting}
 									onFavoriteToggle={onFavoriteToggle}
@@ -111,8 +141,9 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 					key={command.id}
 					command={command}
 					isSelected={index === selectedIndex}
-					onClick={() => ! isExecuting && onSelect( command )}
-					onMouseEnter={() => ! isExecuting && onHover( index )}
+					onClick={handleCommandClick}
+					onMouseEnter={handleCommandHover}
+					commandIndex={index}
 					isExecuting={isExecuting && executingCommandId === command.id}
 					disabled={isExecuting}
 					onFavoriteToggle={onFavoriteToggle}
@@ -124,5 +155,6 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 	);
 }
 
-export default CommandList;
+// Wrap in React.memo to prevent unnecessary re-renders when props haven't changed
+export default memo( CommandList );
 

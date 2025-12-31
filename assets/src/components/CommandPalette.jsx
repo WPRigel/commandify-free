@@ -158,8 +158,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const { toasts, success, error, removeToast } = useToast();
 	const overlayRef = useRef( null );
 
+	// Batch state resets when palette opens to reduce re-renders
 	useEffect( () => {
 		if ( isOpen ) {
+			// React 18 batches these automatically, but we can also use startTransition for lower priority updates
+			// Using flushSync would force synchronous updates - not needed here
 			setQuery( '' );
 			setSelectedIndex( 0 );
 			setSearchMode( null );
@@ -188,18 +191,19 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	};
 
 	const handleBackFromSearch = useCallback( () => {
+		// React 18 automatically batches these setState calls into a single re-render
 		if ( navigationStack.length > 0 ) {
 			// Pop the last state from navigation stack
 			const previousState = navigationStack[ navigationStack.length - 1 ];
 			setNavigationStack( ( prev ) => prev.slice( 0, -1 ) );
 
-			// Restore previous state
+			// Restore previous state (batched automatically)
 			setSearchMode( previousState.searchMode );
 			setSearchResults( previousState.searchResults );
 			setQuery( previousState.query );
 			setSelectedIndex( previousState.selectedIndex );
 		} else {
-			// No previous state, go back to main command list
+			// No previous state, go back to main command list (batched automatically)
 			setSearchMode( null );
 			setQuery( '' );
 			setSearchResults( [] );
@@ -899,19 +903,21 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		}
 	};
 
-	const handleHover = ( index ) => {
+	// Memoize handleHover to prevent CommandList re-renders
+	const handleHover = useCallback( ( index ) => {
 		if ( mouseHoverEnabled ) {
 			setSelectedIndex( index );
 		}
-	};
+	}, [ mouseHoverEnabled ] );
 
-	const handleMouseMove = () => {
+	const handleMouseMove = useCallback( () => {
 		if ( ! mouseHoverEnabled ) {
 			setMouseHoverEnabled( true );
 		}
-	};
+	}, [ mouseHoverEnabled ] );
 
-	const handleFavoriteToggle = async ( commandId ) => {
+	// Memoize handleFavoriteToggle to prevent CommandList re-renders
+	const handleFavoriteToggle = useCallback( async ( commandId ) => {
 		if ( ! window.commandifyPro || ! window.commandifyPro.features || ! window.commandifyPro.features.favorites ) {
 			return;
 		}
@@ -940,7 +946,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		} catch ( err ) {
 			console.error( 'Failed to toggle favorite:', err );
 		}
-	};
+	}, [] ); // No dependencies - uses functional state updates
 
 	const showFavoriteButton = !! ( window.commandifyPro?.features?.favorites );
 
