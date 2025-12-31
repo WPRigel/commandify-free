@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from '@wordpress/element';
+import { useState, useEffect, useMemo, useRef } from '@wordpress/element';
 import useDebounce from './useDebounce';
 import { buildSearchIndex } from '../utils/searchIndexBuilder';
 import { searchCommands as fuzzySearchCommands } from '../utils/fuzzySearch';
@@ -9,6 +9,39 @@ import { searchCommands as fuzzySearchCommands } from '../utils/fuzzySearch';
  * Phase 10: Will be read from user settings
  */
 const ENABLE_FUZZY_SEARCH = true;
+
+/**
+ * Generate stable key for commands based on search-relevant properties only
+ * This prevents unnecessary search index rebuilds when non-search properties change
+ * (e.g., toggle_state, setting.current_value, state_label)
+ *
+ * @param {Array} commands - Commands array
+ * @returns {string} Stable key that only changes when search-relevant properties change
+ */
+function getCommandsIndexKey( commands ) {
+	if ( ! Array.isArray( commands ) || commands.length === 0 ) {
+		return '0';
+	}
+
+	// Create hash from search-relevant properties only:
+	// - id, title, description, category (indexed in searchData)
+	// - aliases, synonyms, keywords (indexed in searchData)
+	// Excludes: toggle_state, state_label, setting.current_value, icon, callback, priority
+	return commands
+		.map( ( cmd ) => {
+			const parts = [
+				cmd.id || '',
+				cmd.title || '',
+				cmd.description || '',
+				cmd.category || '',
+				Array.isArray( cmd.aliases ) ? cmd.aliases.join( ',' ) : '',
+				Array.isArray( cmd.synonyms ) ? cmd.synonyms.join( ',' ) : '',
+				Array.isArray( cmd.keywords ) ? cmd.keywords.join( ',' ) : '',
+			];
+			return parts.join( '|' );
+		} )
+		.join( '::' );
+}
 
 /**
  * Custom lightweight search algorithm
@@ -157,7 +190,17 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 	}, [ commands ] );
 
 	// Build search index for fuzzy search (only when enabled)
-	// Memoized: only rebuilds when commands change
+	// Memoized: only rebuilds when search-relevant properties change
+	// Uses stable index key to prevent rebuilds on toggle/setting updates
+	const commandsIndexKey = useMemo( () => getCommandsIndexKey( sortedCommands ), [ sortedCommands ] );
+
+	// Use ref-based cache for explicit control and to avoid stale closures
+	// Cache stores the stable key and indexed commands to prevent unnecessary rebuilds
+	const indexCacheRef = useRef( {
+		key: null,
+		indexed: null,
+	} );
+
 	const indexedCommands = useMemo( () => {
 		if ( ! ENABLE_FUZZY_SEARCH ) {
 			return sortedCommands;
@@ -167,9 +210,31 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 			return [];
 		}
 
+		// Check if we can reuse cached index
+		// Only check if stable key matches - the key includes all search-relevant properties
+		// (id, title, description, category, aliases, synonyms, keywords)
+		// so we don't need to check sortedCommands reference
+		if (
+			indexCacheRef.current.key === commandsIndexKey &&
+			indexCacheRef.current.indexed !== null
+		) {
+			// Cache hit - return cached index without rebuilding
+			if ( window.commandifyData?.debug ) {
+				console.log( `[Commandify] Search index cache hit (key: ${ commandsIndexKey.substring( 0, 20 ) }...)` );
+			}
+			return indexCacheRef.current.indexed;
+		}
+
+		// Cache miss - rebuild index
 		const start = performance.now();
 		const indexed = buildSearchIndex( sortedCommands );
 		const duration = performance.now() - start;
+
+		// Update cache with stable key and indexed commands
+		indexCacheRef.current = {
+			key: commandsIndexKey,
+			indexed,
+		};
 
 		// Log index build time in development
 		if ( window.commandifyData?.debug ) {
@@ -177,7 +242,11 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 		}
 
 		return indexed;
-	}, [ sortedCommands ] );
+		// Depend on both commandsIndexKey and sortedCommands
+		// commandsIndexKey: stable key based on search-relevant properties only
+		// sortedCommands: ensures useMemo triggers to run cache check
+		// Cache check prevents rebuilds when commandsIndexKey is unchanged (toggle/setting updates)
+	}, [ commandsIndexKey, sortedCommands ] );
 
 	useEffect( () => {
 		if ( ! debouncedQuery ) {
