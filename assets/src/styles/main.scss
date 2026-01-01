@@ -331,13 +331,8 @@ $overlay: rgba(0, 0, 0, 0.5);
             color: #fff !important;
         }
 
-        .commandify-command-icon-img {
-            // Brighten image icons on selected state for visibility on blue background
-            filter: brightness(0) invert(1) !important;
-        }
-
-        // Keep user avatars in full color even when selected
-        .commandify-command-avatar {
+        // Keep all images in full color even when selected
+        img {
             filter: none !important;
         }
     }
@@ -428,24 +423,23 @@ $overlay: rgba(0, 0, 0, 0.5);
 			}
 		}
 
-		&-img {
+		// All image icons (img elements) - no filter, keep original colors
+		img {
 			width: 32px !important;
 			height: 32px !important;
-			border-radius: 4px !important;
 			object-fit: contain !important;
-			// Darken image icons for better visibility on white background
-			filter: brightness(0.6) contrast(1.2) !important;
-			transition: filter 0.2s ease !important;
+			filter: none !important;
 		}
 
-		// User avatars should remain in full color
+		// User avatars - circular shape
 		.commandify-command-avatar {
-			width: 32px !important;
-			height: 32px !important;
 			border-radius: 50% !important;
 			object-fit: cover !important;
-			filter: none !important;
-			transition: none !important;
+		}
+
+		// Regular image icons - rounded corners
+		&-img {
+			border-radius: 4px !important;
 		}
 	}
 
