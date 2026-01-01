@@ -437,7 +437,7 @@ class RestApi {
 	private static function activate_plugin( $slug ) {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 
-		$plugin_file = self::get_plugin_file_by_slug( $slug );
+		$plugin_file = commandify_get_plugin_file( $slug );
 
 		if ( ! $plugin_file ) {
 			return new \WP_Error( 'plugin_not_found', 'Plugin not installed', array( 'status' => 404 ) );
@@ -463,7 +463,7 @@ class RestApi {
 	private static function deactivate_plugin( $slug ) {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 
-		$plugin_file = self::get_plugin_file_by_slug( $slug );
+		$plugin_file = commandify_get_plugin_file( $slug );
 
 		if ( ! $plugin_file ) {
 			return new \WP_Error( 'plugin_not_found', 'Plugin not installed', array( 'status' => 404 ) );
@@ -586,33 +586,6 @@ class RestApi {
 				'message' => sprintf( __( 'Theme "%s" activated successfully!', 'commandify' ), $theme->get( 'Name' ) ),
 			)
 		);
-	}
-
-	private static function get_plugin_file_by_slug( $slug ) {
-		if ( ! function_exists( 'get_plugins' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-
-		$plugins = get_plugins();
-
-		foreach ( $plugins as $plugin_file => $plugin_data ) {
-			if ( strpos( $plugin_file, $slug . '/' ) === 0 || $plugin_file === $slug . '.php' ) {
-				return $plugin_file;
-			}
-		}
-
-		// Check if slug.php exists directly
-		$plugins_dir = commandify_get_plugins_dir();
-		if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '.php' ) ) {
-			return $slug . '.php';
-		}
-
-		// Check if slug/slug.php exists
-		if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '/' . $slug . '.php' ) ) {
-			return $slug . '/' . $slug . '.php';
-		}
-
-		return false;
 	}
 
 	public static function get_preferences() {

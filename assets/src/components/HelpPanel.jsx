@@ -149,6 +149,24 @@ function HelpPanel( { isOpen, onClose } ) {
 		}
 	}, [ searchQuery, filteredSections ] );
 
+	// Handle Escape key to close
+	useEffect( () => {
+		const handleEscape = ( e ) => {
+			if ( e.key === 'Escape' && isOpen ) {
+				onClose();
+			}
+		};
+		window.addEventListener( 'keydown', handleEscape );
+		return () => window.removeEventListener( 'keydown', handleEscape );
+	}, [ isOpen, onClose ] );
+
+	// Reset search when panel closes
+	useEffect( () => {
+		if ( ! isOpen ) {
+			setSearchQuery( '' );
+		}
+	}, [ isOpen ] );
+
 	const toggleSection = ( sectionId ) => {
 		setExpandedSections( ( prev ) =>
 			prev.includes( sectionId )

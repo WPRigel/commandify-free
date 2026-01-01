@@ -230,3 +230,36 @@ function change_post_status_callback( $request = array() ) {
 		'message' => sprintf( __( 'Status changed to %s', 'commandify' ), $status_labels[ $new_status ] ),
 	);
 }
+
+/**
+ * Get plugin file path by slug
+ *
+ * @param string $slug Plugin slug
+ * @return string|false Plugin file path or false if not found
+ */
+function commandify_get_plugin_file( $slug ) {
+	if ( ! function_exists( 'get_plugins' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+
+	$plugins = get_plugins();
+
+	foreach ( $plugins as $plugin_file => $plugin_data ) {
+		if ( strpos( $plugin_file, $slug . '/' ) === 0 || $plugin_file === $slug . '.php' ) {
+			return $plugin_file;
+		}
+	}
+
+	// Check if slug.php exists directly
+	$plugins_dir = commandify_get_plugins_dir();
+	if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '.php' ) ) {
+		return $slug . '.php';
+	}
+
+	// Check if slug/slug.php exists
+	if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '/' . $slug . '.php' ) ) {
+		return $slug . '/' . $slug . '.php';
+	}
+
+	return false;
+}

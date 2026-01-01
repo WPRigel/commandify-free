@@ -150,7 +150,7 @@ function search_plugins_callback( $query ) {
 		$plugin_name = html_entity_decode( $plugin->name, ENT_QUOTES, get_bloginfo( 'charset' ) );
 
 		$is_installed = is_plugin_installed( $plugin->slug );
-		$plugin_file  = $is_installed ? get_plugin_file( $plugin->slug ) : false;
+		$plugin_file  = $is_installed ? commandify_get_plugin_file( $plugin->slug ) : false;
 		$is_active    = $is_installed && $plugin_file && is_plugin_active( $plugin_file );
 
 		$status_text = $is_active ? __( 'Active', 'commandify' ) : ( $is_installed ? __( 'Installed', 'commandify' ) : __( 'Not Installed', 'commandify' ) );
@@ -348,34 +348,7 @@ function is_plugin_installed( $slug ) {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 	}
 
-	$plugin_file = get_plugin_file( $slug );
+	$plugin_file = commandify_get_plugin_file( $slug );
 	$plugins_dir = commandify_get_plugins_dir();
 	return $plugin_file && $plugins_dir && file_exists( $plugins_dir . '/' . $plugin_file );
-}
-
-function get_plugin_file( $slug ) {
-	if ( ! function_exists( 'get_plugins' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
-	}
-
-	$plugins = get_plugins();
-
-	foreach ( $plugins as $plugin_file => $plugin_data ) {
-		if ( strpos( $plugin_file, $slug . '/' ) === 0 || $plugin_file === $slug . '.php' ) {
-			return $plugin_file;
-		}
-	}
-
-	// Check if slug.php exists directly
-	$plugins_dir = commandify_get_plugins_dir();
-	if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '.php' ) ) {
-		return $slug . '.php';
-	}
-
-	// Check if slug/slug.php exists
-	if ( $plugins_dir && file_exists( $plugins_dir . '/' . $slug . '/' . $slug . '.php' ) ) {
-		return $slug . '/' . $slug . '.php';
-	}
-
-	return false;
 }

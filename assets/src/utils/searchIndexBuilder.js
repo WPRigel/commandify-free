@@ -109,7 +109,6 @@ function generateSearchData( command ) {
 		synonyms, // Command-defined synonyms
 		synonymsLower: synonyms, // Keep for backward compatibility
 		wordStarts: words.map( ( w ) => w.toLowerCase() ),
-		boundaryPositions: calculateBoundaryPositions( title ),
 		// Phase 9: Multi-field search data
 		description,
 		descriptionWords,
@@ -155,39 +154,4 @@ function generateAcronyms( words ) {
 	}
 
 	return [ ...new Set( acronyms ) ]; // Remove duplicates
-}
-
-/**
- * Generate synonyms for a title
- * Phase 1: Placeholder - will be implemented in Phase 5
- * @param {string} titleLower - Lowercase title
- * @param {Array} words - Array of words from title
- * @returns {Array} Array of synonym phrases
- */
-function generateSynonyms( titleLower, words ) {
-	// Phase 5: Will implement synonym generation
-	// For now, return empty array
-	return [];
-}
-
-/**
- * Calculate boundary positions in title
- * Phase 1: Basic implementation
- * Phase 7: Will add CamelCase detection
- * @param {string} title - Command title
- * @returns {Array} Array of boundary positions
- */
-function calculateBoundaryPositions( title ) {
-	const positions = [ 0 ]; // First character is always a boundary
-
-	for ( let i = 1; i < title.length; i++ ) {
-		const prevChar = title[ i - 1 ];
-
-		// Space, hyphen, underscore, slash
-		if ( [ ' ', '-', '_', '/' ].includes( prevChar ) ) {
-			positions.push( i );
-		}
-	}
-
-	return positions;
 }
