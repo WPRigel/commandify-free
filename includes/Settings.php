@@ -104,6 +104,19 @@ class Settings {
 			);
 		}
 
+		add_settings_field(
+			'show_recent_commands',
+			__( 'Show Recent Commands', 'commandify' ),
+			array( $this, 'render_checkbox_field' ),
+			'commandify-settings',
+			'commandify_general_section',
+			array(
+				'label_for'   => 'show_recent_commands',
+				'description' => __( 'Show recently used commands in the default view (Pro feature)', 'commandify' ),
+				'default'     => true,
+			)
+		);
+
 		// Allow Pro features to register their own settings.
 		do_action( 'commandify_register_settings', $this );
 
@@ -496,6 +509,8 @@ class Settings {
 
 		$sanitized['disable_wp_command_palette'] = isset( $input['disable_wp_command_palette'] ) ? true : false;
 
+		$sanitized['show_recent_commands'] = isset( $input['show_recent_commands'] ) ? true : false;
+
 		$sanitized['results_per_page'] = isset( $input['results_per_page'] )
 			? absint( $input['results_per_page'] )
 			: 50;
@@ -538,6 +553,7 @@ class Settings {
 			'enable_frontend'             => false,
 			'keyboard_shortcut'           => 'mod+k',
 			'disable_wp_command_palette'  => true,
+			'show_recent_commands'        => true,
 			'results_per_page'            => 50,
 			'debounce_delay'              => 150,
 			'cache_ttl'                   => 1,
@@ -615,10 +631,11 @@ class Settings {
 		$user_prefs      = self::get_user_preferences( $user_id );
 
 		return array(
-			'keyboard_shortcut' => $user_prefs['keyboard_shortcut'] ?? $global_settings['keyboard_shortcut'],
-			'results_per_page'  => $user_prefs['results_per_page'] ?? $global_settings['results_per_page'],
-			'debounce_delay'    => $user_prefs['debounce_delay'] ?? $global_settings['debounce_delay'],
-			'hidden_commands'   => $user_prefs['hidden_commands'] ?? array(),
+			'keyboard_shortcut'    => $user_prefs['keyboard_shortcut'] ?? $global_settings['keyboard_shortcut'],
+			'results_per_page'     => $user_prefs['results_per_page'] ?? $global_settings['results_per_page'],
+			'debounce_delay'       => $user_prefs['debounce_delay'] ?? $global_settings['debounce_delay'],
+			'hidden_commands'      => $user_prefs['hidden_commands'] ?? array(),
+			'show_recent_commands' => $global_settings['show_recent_commands'] ?? true,
 		);
 	}
 }
