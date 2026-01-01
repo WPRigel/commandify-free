@@ -228,6 +228,19 @@ class Settings {
 				'mac'     => __( '⌘ + ⌥ + P', 'commandify' ),
 				'windows' => __( 'Ctrl+Alt+P', 'commandify' ),
 			),
+			// Double-tap shortcuts (press same key twice)
+			'shift+shift' => array(
+				'mac'     => __( '⇧ ⇧ (Double Shift)', 'commandify' ),
+				'windows' => __( 'Shift Shift (Double Shift)', 'commandify' ),
+			),
+			'mod+mod'     => array(
+				'mac'     => __( '⌘ ⌘ (Double Cmd)', 'commandify' ),
+				'windows' => __( 'Ctrl Ctrl (Double Ctrl)', 'commandify' ),
+			),
+			'alt+alt'     => array(
+				'mac'     => __( '⌥ ⌥ (Double Option)', 'commandify' ),
+				'windows' => __( 'Alt Alt (Double Alt)', 'commandify' ),
+			),
 		);
 		?>
 		<div class="commandify-shortcut-field">

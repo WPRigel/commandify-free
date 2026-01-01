@@ -1,6 +1,8 @@
-import { useEffect } from '@wordpress/element';
+import { useEffect, useRef } from '@wordpress/element';
 
 function useKeyboard( bindings, enabled = true ) {
+	const lastKeyPressRef = useRef( {} ); // Track last key press time for double-tap detection
+
 	useEffect( () => {
 		if ( ! enabled ) {
 			return;
@@ -27,8 +29,69 @@ function useKeyboard( bindings, enabled = true ) {
 
 			const isMac = navigator.platform.toUpperCase().indexOf( 'MAC' ) >= 0;
 
+			// Handle double-tap shortcuts (e.g., "shift+shift", "cmd+cmd", "ctrl+ctrl", "alt+alt")
 			for ( const [ combo, handler ] of Object.entries( bindings ) ) {
 				const keys = combo.toLowerCase().split( '+' ).map( k => k.trim() );
+
+				// Check if this is a double-tap shortcut (same key twice)
+				if ( keys.length === 2 && keys[0] === keys[1] ) {
+					const doubleTapKey = keys[0];
+					let isDoubleTap = false;
+					let keyPressed = false;
+
+					// Determine which key was pressed
+					if ( doubleTapKey === 'shift' && event.shiftKey && event.key === 'Shift' ) {
+						keyPressed = true;
+					} else if ( doubleTapKey === 'cmd' && event.metaKey && ( event.key === 'Meta' || event.key === 'OS' ) ) {
+						keyPressed = true;
+					} else if ( doubleTapKey === 'ctrl' && event.ctrlKey && event.key === 'Control' ) {
+						keyPressed = true;
+					} else if ( doubleTapKey === 'alt' && event.altKey && ( event.key === 'Alt' || event.key === 'Option' ) ) {
+						keyPressed = true;
+					} else if ( doubleTapKey === 'mod' ) {
+						// mod = Cmd on Mac, Ctrl on Windows/Linux
+						if ( isMac && event.metaKey && ( event.key === 'Meta' || event.key === 'OS' ) ) {
+							keyPressed = true;
+						} else if ( ! isMac && event.ctrlKey && event.key === 'Control' ) {
+							keyPressed = true;
+						}
+					}
+
+					if ( keyPressed ) {
+						const now = Date.now();
+						const lastPress = lastKeyPressRef.current[ doubleTapKey ];
+						const doubleTapDelay = 400; // 400ms window for double-tap
+
+						if ( lastPress && ( now - lastPress ) < doubleTapDelay ) {
+							// Double-tap detected!
+							isDoubleTap = true;
+							lastKeyPressRef.current[ doubleTapKey ] = 0; // Reset to prevent triple-tap
+						} else {
+							// First tap - record timestamp
+							lastKeyPressRef.current[ doubleTapKey ] = now;
+						}
+
+						if ( isDoubleTap ) {
+							event.preventDefault();
+							event.stopPropagation();
+							event.stopImmediatePropagation();
+							handler( event );
+							return; // Exit early, double-tap handled
+						} else {
+							continue; // Wait for second tap
+						}
+					}
+				}
+			}
+
+			// Handle regular shortcuts
+			for ( const [ combo, handler ] of Object.entries( bindings ) ) {
+				const keys = combo.toLowerCase().split( '+' ).map( k => k.trim() );
+
+				// Skip double-tap shortcuts (already handled above)
+				if ( keys.length === 2 && keys[0] === keys[1] ) {
+					continue;
+				}
 
 				// Separate modifiers from the main key
 				const modifiers = keys.filter( key =>

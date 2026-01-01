@@ -19,6 +19,17 @@ function HelpPanel( { isOpen, onClose } ) {
 		const shortcut = window.commandifyData?.preferences?.keyboard_shortcut || 'mod+k';
 		const isMac = navigator.platform.toUpperCase().indexOf( 'MAC' ) >= 0;
 
+		// Check if this is a double-tap shortcut (e.g., "shift+shift", "mod+mod", "alt+alt")
+		const keys = shortcut.toLowerCase().split( '+' );
+		if ( keys.length === 2 && keys[ 0 ] === keys[ 1 ] ) {
+			// Double-tap shortcut - format as "Key Key (Double Key)"
+			let keyName = keys[ 0 ];
+			keyName = keyName === 'mod' ? ( isMac ? 'Cmd' : 'Ctrl' ) : keyName;
+			keyName = keyName === 'alt' ? ( isMac ? 'Option' : 'Alt' ) : keyName;
+			keyName = keyName.charAt( 0 ).toUpperCase() + keyName.slice( 1 );
+			return `${ keyName } ${ keyName }`;
+		}
+
 		// Convert mod+k format to user-friendly display
 		return shortcut
 			.replace( /mod/gi, isMac ? 'Cmd' : 'Ctrl' )
