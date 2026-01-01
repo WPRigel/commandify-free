@@ -14,8 +14,27 @@ function HelpPanel( { isOpen, onClose } ) {
 	const [ searchQuery, setSearchQuery ] = useState( '' );
 	const [ expandedSections, setExpandedSections ] = useState( [ 'getting-started' ] );
 
+	// Get keyboard shortcut from settings and format for display
+	const getKeyboardShortcut = () => {
+		const shortcut = window.commandifyData?.preferences?.keyboard_shortcut || 'mod+k';
+		const isMac = navigator.platform.toUpperCase().indexOf( 'MAC' ) >= 0;
+
+		// Convert mod+k format to user-friendly display
+		return shortcut
+			.replace( /mod/gi, isMac ? 'Cmd' : 'Ctrl' )
+			.replace( /\+/g, '+' )
+			.split( '+' )
+			.map( ( key ) => key.charAt( 0 ).toUpperCase() + key.slice( 1 ) )
+			.join( '+' );
+	};
+
+	// Get settings URL
+	const settingsUrl = window.commandifyData?.apiUrl?.replace( '/wp-json/commandify/v1', '/wp-admin/options-general.php?page=commandify-settings' ) || 'options-general.php?page=commandify-settings';
+
 	// Get help sections (free + pro via hook)
 	const helpSections = useMemo( () => {
+		const keyboardShortcut = getKeyboardShortcut();
+
 		const baseSections = [
 			{
 				id: 'getting-started',
@@ -24,7 +43,7 @@ function HelpPanel( { isOpen, onClose } ) {
 				items: [
 					{
 						title: __( 'Open Command Palette', 'commandify' ),
-						content: __( 'Press Cmd+K (Mac) or Ctrl+K (Windows/Linux) anywhere in WordPress admin.', 'commandify' ),
+						content: `${ __( 'Press', 'commandify' ) } ${ keyboardShortcut } ${ __( 'anywhere in WordPress admin.', 'commandify' ) } ${ __( 'You can customize this shortcut in', 'commandify' ) } Settings > Commandify.`,
 					},
 					{
 						title: __( 'Search & Navigate', 'commandify' ),
@@ -65,8 +84,8 @@ function HelpPanel( { isOpen, onClose } ) {
 				icon: '⌨️',
 				items: [
 					{
-						title: __( 'Cmd/Ctrl + K', 'commandify' ),
-						content: __( 'Open/close command palette', 'commandify' ),
+						title: keyboardShortcut,
+						content: `${ __( 'Open/close command palette', 'commandify' ) } (${ __( 'customize in', 'commandify' ) } Settings > Commandify)`,
 					},
 					{
 						title: __( 'Enter', 'commandify' ),
@@ -105,7 +124,7 @@ function HelpPanel( { isOpen, onClose } ) {
 					},
 					{
 						title: __( 'Customize Preferences', 'commandify' ),
-						content: __( 'Go to Settings > Commandify to customize keyboard shortcuts, results per page, and more.', 'commandify' ),
+						content: `${ __( 'Visit', 'commandify' ) } Settings > Commandify ${ __( 'to customize keyboard shortcuts, results per page, debounce delay, and cache settings.', 'commandify' ) }`,
 					},
 				],
 			},
