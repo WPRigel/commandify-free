@@ -90,18 +90,6 @@ function generateSearchData( command ) {
 
 	const category = ( command.category || '' ).toLowerCase();
 
-	// Debug logging for posts/pages commands
-	if ( window.commandifyData?.debug && aliases.length > 0 ) {
-		if (
-			title.toLowerCase().includes( 'post' ) ||
-			title.toLowerCase().includes( 'page' )
-		) {
-			console.log( `[Commandify] Indexed: "${ title }"` );
-			console.log( `  - Aliases: ${ aliases.join( ', ' ) }` );
-			console.log( `  - Acronyms: ${ generateAcronyms( words ).join( ', ' ) }` );
-		}
-	}
-
 	return {
 		titleLower,
 		acronyms: generateAcronyms( words ),

@@ -1,14 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from '@wordpress/element';
 import useDebounce from './useDebounce';
 import { buildSearchIndex } from '../utils/searchIndexBuilder';
-import { searchCommands as fuzzySearchCommands } from '../utils/fuzzySearch';
-
-/**
- * Feature flag for fuzzy search
- * Phase 1: Enabled for testing navigation commands
- * Phase 10: Will be read from user settings
- */
-const ENABLE_FUZZY_SEARCH = true;
+import { searchCommands } from '../utils/fuzzySearch';
 
 /**
  * Generate stable key for commands based on search-relevant properties only
@@ -41,130 +34,6 @@ function getCommandsIndexKey( commands ) {
 			return parts.join( '|' );
 		} )
 		.join( '::' );
-}
-
-/**
- * Custom lightweight search algorithm
- * Only matches in title and keywords for accurate results
- * @param commands
- * @param query
- */
-function searchCommands( commands, query ) {
-	const searchQuery = query.toLowerCase().trim();
-	const searchWords = searchQuery.split( /\s+/ ).filter( ( w ) => w.length > 0 );
-
-	// Special handling: if query is exactly "go to" or "navigate", only show navigation commands
-	const isNavigateQuery = searchQuery === 'go to' || searchQuery === 'navigate';
-
-	const scored = commands.map( ( cmd ) => {
-		let score = 0;
-		const title = ( cmd.title || '' ).toLowerCase();
-		const keywords = Array.isArray( cmd.keywords ) ? cmd.keywords.map( ( k ) => k.toLowerCase() ) : [];
-		const category = ( cmd.category || '' ).toLowerCase();
-
-		// Filter for navigate-only queries
-		if ( isNavigateQuery ) {
-			if ( category !== 'navigation' ) {
-				return { cmd, score: 0 };
-			}
-			score += 2000; // Very high priority for navigation category
-		}
-
-		// Split title into words (by space, dash, arrow)
-		const titleWords = title.split( /[\s\-→]+/ ).filter( ( w ) => w.length > 0 );
-
-		// 1. Exact match in title (highest priority)
-		if ( title === searchQuery ) {
-			score += 1000;
-		}
-
-		// 2. Title starts with query (very high priority)
-		if ( title.startsWith( searchQuery ) ) {
-			score += 800;
-		}
-
-		// 3. All search words must match in title or keywords
-		// This is the key change - check if ALL words in the query exist
-		const allWordsMatch = searchWords.every( ( searchWord ) => {
-			// Check if word exists in title words (starts with or exact match)
-			const inTitle = titleWords.some( ( tw ) =>
-				tw === searchWord || tw.startsWith( searchWord ) || title.includes( searchWord ),
-			);
-
-			// Check if word exists in keywords
-			const inKeywords = keywords.some( ( k ) =>
-				k === searchWord || k.startsWith( searchWord ) || k.includes( searchWord ),
-			);
-
-			return inTitle || inKeywords;
-		} );
-
-		// If not all words match, return 0 score (exclude this result)
-		if ( ! allWordsMatch && ! isNavigateQuery ) {
-			return { cmd, score: 0 };
-		}
-
-		// 4. Word boundary matches in title (high priority)
-		// Count how many search words are found at word boundaries
-		let wordBoundaryMatches = 0;
-		searchWords.forEach( ( searchWord ) => {
-			if ( titleWords.some( ( tw ) => tw.startsWith( searchWord ) ) ) {
-				wordBoundaryMatches++;
-				score += 300;
-			}
-		} );
-
-		// 5. Exact word match in title (high priority)
-		searchWords.forEach( ( searchWord ) => {
-			if ( titleWords.some( ( tw ) => tw === searchWord ) ) {
-				score += 250;
-			}
-		} );
-
-		// 6. Title contains full query phrase (medium-high priority)
-		if ( title.includes( searchQuery ) ) {
-			score += 150;
-		}
-
-		// 7. Keyword exact match (medium priority)
-		if ( keywords.some( ( k ) => k === searchQuery ) ) {
-			score += 120;
-		}
-
-		// 8. Keyword starts with query (medium priority)
-		if ( keywords.some( ( k ) => k.startsWith( searchQuery ) ) ) {
-			score += 80;
-		}
-
-		// 9. Keyword contains query words (lower medium priority)
-		searchWords.forEach( ( searchWord ) => {
-			if ( keywords.some( ( k ) => k.includes( searchWord ) ) ) {
-				score += 30;
-			}
-		} );
-
-		// 10. Category match (medium priority)
-		if ( category === searchQuery ) {
-			score += 60;
-		}
-
-		// 11. Bonus for matching more words
-		if ( wordBoundaryMatches === searchWords.length ) {
-			score += 100; // All words matched at boundaries
-		}
-
-		// Boost score by priority if set
-		const priorityBoost = typeof cmd.priority === 'number' ? cmd.priority * 5 : 0;
-		score += priorityBoost;
-
-		return { cmd, score };
-	} );
-
-	// Filter out zero scores and sort by score descending
-	return scored
-		.filter( ( item ) => item.score > 0 )
-		.sort( ( a, b ) => b.score - a.score )
-		.map( ( item ) => item.cmd );
 }
 
 function useSearch( query, commands, debounceDelay = 150 ) {
@@ -202,10 +71,6 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 	} );
 
 	const indexedCommands = useMemo( () => {
-		if ( ! ENABLE_FUZZY_SEARCH ) {
-			return sortedCommands;
-		}
-
 		if ( ! Array.isArray( sortedCommands ) || sortedCommands.length === 0 ) {
 			return [];
 		}
@@ -263,10 +128,8 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 
 	useEffect( () => {
 		if ( ! debouncedQuery ) {
-			// Phase 8: For empty queries, still use fuzzy search to apply context boost
-			const commandsToUse = ENABLE_FUZZY_SEARCH
-				? fuzzySearchCommands( '', indexedCommands ) // Empty query applies context boost
-				: sortedCommands;
+			// For empty queries, still use fuzzy search to apply context boost
+			const commandsToUse = searchCommands( '', indexedCommands ); // Empty query applies context boost
 			setResults( commandsToUse );
 			setSearchTime( 0 );
 			return;
@@ -280,22 +143,15 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 
 		if ( specialQueries.some( Boolean ) ) {
 			// Don't filter - return all commands so filters can process them
-			const commandsToUse = ENABLE_FUZZY_SEARCH ? indexedCommands : sortedCommands;
-			setResults( commandsToUse );
+			setResults( indexedCommands );
 			setSearchTime( 0 );
 			return;
 		}
 
 		const start = performance.now();
-		let filtered;
 
-		if ( ENABLE_FUZZY_SEARCH ) {
-			// Use fuzzy search algorithm
-			filtered = fuzzySearchCommands( debouncedQuery, indexedCommands );
-		} else {
-			// Use existing search algorithm
-			filtered = searchCommands( sortedCommands, debouncedQuery );
-		}
+		// Use fuzzy search algorithm
+		const filtered = searchCommands( debouncedQuery, indexedCommands );
 
 		const duration = performance.now() - start;
 

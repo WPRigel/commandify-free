@@ -126,13 +126,6 @@ export function calculateContextBoost( command, context ) {
 	// Cap maximum context boost at 200 points
 	const finalBoost = Math.min( 200, boost );
 
-	// Debug logging
-	if ( finalBoost > 0 && window.commandifyData?.debug ) {
-		console.log(
-			`[Commandify] Context boost: "${ command.title }" +${ finalBoost } (screen: ${ currentScreen }, postType: ${ postType }, page: ${ adminPage })`
-		);
-	}
-
 	return finalBoost;
 }
 
@@ -253,18 +246,6 @@ export function searchCommands( query, commands ) {
 		}
 	} );
 
-	// Debug logging for "new post" search
-	if ( window.commandifyData?.debug && queryLower.includes( 'new' ) && queryLower.includes( 'post' ) ) {
-		console.log( '[Fuzzy Search] Query:', queryLower );
-		console.log( '[Fuzzy Search] Results before sort:', results.slice( 0, 10 ).map( r => ( {
-			title: r.title,
-			matchScore: r.matchScore,
-			matchType: r.matchType,
-			contextBoost: r.contextBoost,
-			priority: r.priority,
-		} ) ) );
-	}
-
 	// Sort by score (highest first), then by priority, then alphabetically
 	const sorted = results
 		.sort( ( a, b ) => {
@@ -283,17 +264,6 @@ export function searchCommands( query, commands ) {
 			return ( a.title || '' ).localeCompare( b.title || '' );
 		} )
 		.slice( 0, MAX_RESULTS );
-
-	// Debug logging after sort
-	if ( window.commandifyData?.debug && queryLower.includes( 'new' ) && queryLower.includes( 'post' ) ) {
-		console.log( '[Fuzzy Search] Results after sort:', sorted.slice( 0, 10 ).map( r => ( {
-			title: r.title,
-			matchScore: r.matchScore,
-			matchType: r.matchType,
-			contextBoost: r.contextBoost,
-			priority: r.priority,
-		} ) ) );
-	}
 
 	return sorted;
 }
@@ -346,10 +316,6 @@ function calculateSingleWordMatch( query, command, searchData ) {
 	// 2. Command alias match (95 points) - Very high priority
 	// Check if query matches any of the command's defined aliases
 	if ( searchData.aliases && searchData.aliases.includes( query ) ) {
-		// Debug logging
-		if ( window.commandifyData?.debug ) {
-			console.log( `[Commandify] Alias match: "${ query }" → "${ command.title }"` );
-		}
 		return { score: 95, type: 'alias' };
 	}
 
@@ -396,13 +362,6 @@ function calculateSingleWordMatch( query, command, searchData ) {
 		if ( synonymMatch ) {
 			bestScore = 75;
 			matchType = 'synonym';
-
-			// Debug logging
-			if ( window.commandifyData?.debug ) {
-				console.log(
-					`[Commandify] Synonym match: "${ query }" → "${ command.title }"`
-				);
-			}
 		}
 	}
 
@@ -447,15 +406,6 @@ function calculateSingleWordMatch( query, command, searchData ) {
 			if ( fuzzyScore > bestScore ) {
 				bestScore = fuzzyScore;
 				matchType = 'fuzzy';
-
-				// Debug logging
-				if ( window.commandifyData?.debug ) {
-					console.log(
-						`[Commandify] Fuzzy match: "${ query }" → "${ command.title }" (similarity: ${ Math.round(
-							titleSimilarity * 100
-						) }%)`
-					);
-				}
 			}
 		}
 
