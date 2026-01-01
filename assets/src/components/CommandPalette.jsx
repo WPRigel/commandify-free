@@ -6,6 +6,7 @@ import CommandList from './CommandList';
 import ToastContainer from './Toast';
 import ConfirmDialog from './ConfirmDialog';
 import FormModal from './FormModal';
+import HelpPanel from './HelpPanel';
 import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
 import useToast from '../hooks/useToast';
@@ -29,6 +30,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const [ submenuItems, setSubmenuItems ] = useState( [] );
 	const [ formModal, setFormModal ] = useState( null );
 	const [ updatedFieldValues, setUpdatedFieldValues ] = useState( {} );
+	const [ showHelp, setShowHelp ] = useState( false );
 	const { commands, loading } = useCommands();
 
 	const progressTimerRef = useRef( null );
@@ -1048,11 +1050,21 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 									<kbd>Esc</kbd> {__( 'Close', 'commandify' )}
 								</span>
 							</div>
-							{! loading && ! searching && (
-								<div className="commandify-footer-count">
-									{( searchMode ? searchResults : results ).length} {__( 'commands', 'commandify' )}
-								</div>
-							)}
+							<div className="commandify-footer-actions">
+								<button
+									className="commandify-footer-help"
+									onClick={ () => setShowHelp( true ) }
+									title={ __( 'Open help', 'commandify' ) }
+								>
+									<span className="dashicons dashicons-info"></span>
+									{ __( 'Help', 'commandify' ) }
+								</button>
+								{! loading && ! searching && (
+									<div className="commandify-footer-count">
+										{( searchMode ? searchResults : results ).length} {__( 'commands', 'commandify' )}
+									</div>
+								)}
+							</div>
 						</div>
 					</div>
 				</div>
@@ -1068,6 +1080,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				destructive={confirmDialog?.destructive}
 			/>
 			<ToastContainer toasts={toasts} onClose={removeToast} />
+			<HelpPanel isOpen={showHelp} onClose={ () => setShowHelp( false ) } />
 		</>
 	);
 }
