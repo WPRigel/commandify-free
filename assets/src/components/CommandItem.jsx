@@ -18,6 +18,13 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 		command.icon.startsWith( 'data:' )
 	);
 
+	// Check if icon is a Gravatar/avatar URL (should not have filter applied)
+	const isAvatarIcon = isImageIcon && (
+		command.icon.includes( 'gravatar.com' ) ||
+		command.icon.includes( '/avatar/' ) ||
+		command.category === 'users'
+	);
+
 	// Check if icon is a font icon (Elementor eicons, Font Awesome, etc.)
 	// These icon fonts are already loaded by their respective plugins
 	const isFontIcon = command.icon && (
@@ -71,6 +78,8 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 			<div className="commandify-command-icon">
 				{isUserPreview && command.metadata.avatar ? (
 					<img src={command.metadata.avatar} alt="" className="commandify-command-avatar" />
+				) : isAvatarIcon ? (
+					<img src={command.icon} alt="" className="commandify-command-avatar" />
 				) : isImageIcon ? (
 					<img src={command.icon} alt="" className="commandify-command-icon-img" />
 				) : isFontIcon ? (

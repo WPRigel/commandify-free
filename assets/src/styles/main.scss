@@ -335,6 +335,11 @@ $overlay: rgba(0, 0, 0, 0.5);
             // Brighten image icons on selected state for visibility on blue background
             filter: brightness(0) invert(1) !important;
         }
+
+        // Keep user avatars in full color even when selected
+        .commandify-command-avatar {
+            filter: none !important;
+        }
     }
 
     &.is-disabled {
@@ -431,6 +436,16 @@ $overlay: rgba(0, 0, 0, 0.5);
 			// Darken image icons for better visibility on white background
 			filter: brightness(0.6) contrast(1.2) !important;
 			transition: filter 0.2s ease !important;
+		}
+
+		// User avatars should remain in full color
+		.commandify-command-avatar {
+			width: 32px !important;
+			height: 32px !important;
+			border-radius: 50% !important;
+			object-fit: cover !important;
+			filter: none !important;
+			transition: none !important;
 		}
 	}
 
