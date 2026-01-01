@@ -3,7 +3,7 @@ import { useEffect, useRef, useMemo, useCallback, memo } from '@wordpress/elemen
 import CommandItem from './CommandItem';
 import SkeletonLoader from './SkeletonLoader';
 
-function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId, onFavoriteToggle, favoriteIds, showFavoriteButton, query } ) {
+function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId, onFavoriteToggle, favoriteIds, showFavoriteButton, query, modifierKeyPressed } ) {
 	const containerRef = useRef( null );
 
 	// Memoize isGrouped check to avoid recalculation
@@ -33,9 +33,9 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 
 	// Stable callbacks to prevent unnecessary re-renders of CommandItem
 	// Must be before early returns to follow Rules of Hooks
-	const handleCommandClick = useCallback( ( command ) => {
+	const handleCommandClick = useCallback( ( command, event ) => {
 		if ( ! isExecuting ) {
-			onSelect( command );
+			onSelect( command, event );
 		}
 	}, [ isExecuting, onSelect ] );
 
@@ -121,6 +121,7 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 									onFavoriteToggle={onFavoriteToggle}
 									isFavorite={favoriteIds && favoriteIds.includes( command.id )}
 									showFavoriteButton={showFavoriteButton}
+									modifierKeyPressed={modifierKeyPressed}
 								/>
 							) )}
 						</div>
@@ -145,6 +146,7 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 					onFavoriteToggle={onFavoriteToggle}
 					isFavorite={favoriteIds && favoriteIds.includes( command.id )}
 					showFavoriteButton={showFavoriteButton}
+					modifierKeyPressed={modifierKeyPressed}
 				/>
 			) )}
 		</div>

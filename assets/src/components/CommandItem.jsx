@@ -3,7 +3,7 @@
 import { memo } from '@wordpress/element';
 import { sanitizeHtml } from '../utils/htmlSanitizer';
 
-function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting, disabled, onFavoriteToggle, isFavorite, showFavoriteButton, commandIndex, commandFlatIndex } ) {
+function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting, disabled, onFavoriteToggle, isFavorite, showFavoriteButton, commandIndex, commandFlatIndex, modifierKeyPressed } ) {
 	const isCommandDisabled = command.disabled || disabled;
 	const className = `commandify-command ${ isSelected ? 'is-selected' : '' } ${ isCommandDisabled ? 'is-disabled' : '' } ${ isExecuting ? 'is-executing' : '' }`;
 
@@ -47,6 +47,9 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 	const toggleState = command.toggle_state;
 	const stateLabel = command.state_label || ( toggleState ? 'ON' : 'OFF' );
 
+	// Show new tab indicator if modifier key is pressed and this is a navigation command
+	const showNewTabIndicator = modifierKeyPressed && command.type === 'navigation';
+
 	const handleFavoriteClick = ( e ) => {
 		e.stopPropagation(); // Prevent command execution
 		if ( onFavoriteToggle ) {
@@ -55,9 +58,9 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 	};
 
 	// Create stable event handlers
-	const handleClick = () => {
+	const handleClick = ( e ) => {
 		if ( ! isCommandDisabled ) {
-			onClick( command );
+			onClick( command, e );
 		}
 	};
 
@@ -169,6 +172,11 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 									{toggleState ? '🟢' : '🔘'} {stateLabel}
 								</span>
 							)}
+							{showNewTabIndicator && (
+								<span className="commandify-new-tab-indicator" title="Will open in new tab">
+									↗
+								</span>
+							)}
 						</div>
 						{command.description && (
 							<div className="commandify-command-description">{command.description}</div>
@@ -204,7 +212,8 @@ const arePropsEqual = ( prevProps, nextProps ) => {
 		prevProps.isFavorite !== nextProps.isFavorite ||
 		prevProps.showFavoriteButton !== nextProps.showFavoriteButton ||
 		prevProps.commandIndex !== nextProps.commandIndex ||
-		prevProps.commandFlatIndex !== nextProps.commandFlatIndex
+		prevProps.commandFlatIndex !== nextProps.commandFlatIndex ||
+		prevProps.modifierKeyPressed !== nextProps.modifierKeyPressed
 	) {
 		return false;
 	}

@@ -31,6 +31,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const [ formModal, setFormModal ] = useState( null );
 	const [ updatedFieldValues, setUpdatedFieldValues ] = useState( {} );
 	const [ showHelp, setShowHelp ] = useState( false );
+	const [ modifierKeyPressed, setModifierKeyPressed ] = useState( false );
 	const { commands, loading } = useCommands();
 
 	const progressTimerRef = useRef( null );
@@ -755,7 +756,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		}
 	}, [ searchMode, query, success, error, onClose, handleBackFromSearch ] );
 
-	const handleExecute = useCallback( ( command ) => {
+	const handleExecute = useCallback( ( command, event ) => {
 		doAction( 'commandify.beforeExecute', command );
 
 		if ( command.form && command.form.fields ) {
@@ -765,7 +766,13 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		}
 
 		if ( command.type === 'navigation' ) {
-			if ( command.target === '_blank' ) {
+			// Check if Cmd (Mac) or Ctrl (Windows/Linux) key is pressed
+			const modifierKeyPressed = event && ( event.metaKey || event.ctrlKey );
+
+			// Open in new tab if:
+			// 1. Command explicitly has target="_blank", OR
+			// 2. User is holding Cmd/Ctrl key
+			if ( command.target === '_blank' || modifierKeyPressed ) {
 				window.open( command.callback, '_blank' );
 			} else {
 				window.location.href = command.callback;
@@ -907,7 +914,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			} else if ( e.key === 'Enter' ) {
 				e.preventDefault();
 				if ( currentResults && currentResults[ selectedIndex ] ) {
-					handleExecute( currentResults[ selectedIndex ] );
+					handleExecute( currentResults[ selectedIndex ], e );
 				}
 			} else if ( e.key === 'Backspace' && query === '' && searchMode ) {
 				e.preventDefault();
@@ -918,6 +925,41 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		document.addEventListener( 'keydown', handleKeyDown );
 		return () => document.removeEventListener( 'keydown', handleKeyDown );
 	}, [ isOpen, formModal, searchMode, currentResults, selectedIndex, query, onClose, handleExecute, handleBackFromSearch ] );
+
+	// Track modifier key (Cmd on Mac, Ctrl on Windows/Linux) for new tab indicator
+	useEffect( () => {
+		if ( ! isOpen ) {
+			return;
+		}
+
+		const handleModifierKeyDown = ( e ) => {
+			if ( e.metaKey || e.ctrlKey ) {
+				setModifierKeyPressed( true );
+			}
+		};
+
+		const handleModifierKeyUp = ( e ) => {
+			// Check if both metaKey and ctrlKey are released
+			if ( ! e.metaKey && ! e.ctrlKey ) {
+				setModifierKeyPressed( false );
+			}
+		};
+
+		// Reset on window blur (user switches windows while holding key)
+		const handleBlur = () => {
+			setModifierKeyPressed( false );
+		};
+
+		document.addEventListener( 'keydown', handleModifierKeyDown );
+		document.addEventListener( 'keyup', handleModifierKeyUp );
+		window.addEventListener( 'blur', handleBlur );
+
+		return () => {
+			document.removeEventListener( 'keydown', handleModifierKeyDown );
+			document.removeEventListener( 'keyup', handleModifierKeyUp );
+			window.removeEventListener( 'blur', handleBlur );
+		};
+	}, [ isOpen ] );
 
 	const handleOverlayClick = ( e ) => {
 		if ( e.target === overlayRef.current ) {
@@ -1031,6 +1073,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							favoriteIds={favoriteIds}
 							showFavoriteButton={showFavoriteButton}
 							query={query}
+							modifierKeyPressed={modifierKeyPressed}
 						/>
 						{/* Footer helper bar */}
 						<div className="commandify-footer">

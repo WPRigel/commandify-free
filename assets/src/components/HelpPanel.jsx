@@ -103,6 +103,10 @@ function HelpPanel( { isOpen, onClose } ) {
 						content: __( 'Execute selected command', 'commandify' ),
 					},
 					{
+						title: __( 'Cmd/Ctrl + Enter', 'commandify' ),
+						content: __( 'Open navigation links in new tab (also works with Cmd/Ctrl + Click)', 'commandify' ),
+					},
+					{
 						title: __( 'Esc', 'commandify' ),
 						content: __( 'Close palette or go back', 'commandify' ),
 					},

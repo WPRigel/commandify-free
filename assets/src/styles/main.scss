@@ -455,6 +455,8 @@ $overlay: rgba(0, 0, 0, 0.5);
     }
 
     &-title {
+        display: flex !important;
+        align-items: center !important;
         font-size: 14px !important;
         font-weight: 500 !important;
         color: $text-primary !important;
@@ -462,6 +464,7 @@ $overlay: rgba(0, 0, 0, 0.5);
         margin-top: 0 !important;
         padding: 0 !important;
         line-height: 1.4 !important;
+        min-height: 20px !important; // Prevent height changes
     }
 
     &-description {
@@ -544,6 +547,39 @@ $overlay: rgba(0, 0, 0, 0.5);
     &.is-favorite {
         color: #f0c000 !important;
         opacity: 1 !important;
+    }
+}
+
+// New tab indicator (shown when Cmd/Ctrl is pressed on navigation commands)
+.commandify-new-tab-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+	box-sizing: border-box;
+    font-size: 13px;
+    line-height: 1 !important;
+    color: $primary-color;
+    opacity: 0.95;
+    font-weight: 600;
+    vertical-align: middle;
+    animation: newTabFadeIn 0.15s ease-in;
+    flex-shrink: 0;
+}
+
+// Change color when parent command is selected
+.commandify-command.is-selected .commandify-new-tab-indicator {
+    color: #ffffff;
+}
+
+@keyframes newTabFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 0.95;
+        transform: scale(1);
     }
 }
 
