@@ -122,7 +122,7 @@ class Assets {
 			} elseif ( is_404() ) {
 				$screen_id = 'frontend-404';
 			}
-		}
+		}//end if
 
 		// Get all commands filtered by capability.
 		$commands = Registry::get_instance()->get_commands();
@@ -142,11 +142,14 @@ class Assets {
 				'preferences'   => $preferences,
 				'currentScreen' => $screen_id,
 				'postId'        => $post_id,
-				'postType'      => $post_type, // Phase 8: For context-aware scoring
-				'adminPage'     => $admin_page, // Phase 8: Current admin page (e.g., 'plugins.php')
-				'isBlockEditor' => $is_block_editor,
+				'postType'      => $post_type,
+				// Phase 8: For context-aware scoring
+												'adminPage' => $admin_page,
+				// Phase 8: Current admin page (e.g., 'plugins.php')
+												'isBlockEditor' => $is_block_editor,
 				'commands'      => $commands,
-				'debug'         => defined( 'WP_DEBUG' ) && WP_DEBUG, // Enable debug logging
+				'debug'         => defined( 'WP_DEBUG' ) && WP_DEBUG,
+			// Enable debug logging
 			)
 		);
 	}

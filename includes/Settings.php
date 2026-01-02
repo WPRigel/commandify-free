@@ -549,14 +549,14 @@ class Settings {
 
 	public function get_settings() {
 		$defaults = array(
-			'enable_palette'              => true,
-			'enable_frontend'             => false,
-			'keyboard_shortcut'           => 'mod+k',
-			'disable_wp_command_palette'  => true,
-			'show_recent_commands'        => true,
-			'results_per_page'            => 50,
-			'debounce_delay'              => 150,
-			'cache_ttl'                   => 1,
+			'enable_palette'             => true,
+			'enable_frontend'            => false,
+			'keyboard_shortcut'          => 'mod+k',
+			'disable_wp_command_palette' => true,
+			'show_recent_commands'       => true,
+			'results_per_page'           => 50,
+			'debounce_delay'             => 150,
+			'cache_ttl'                  => 1,
 		);
 
 		// Allow Pro features to add their own defaults.

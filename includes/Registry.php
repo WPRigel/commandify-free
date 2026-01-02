@@ -111,7 +111,7 @@ class Registry {
 					if ( is_array( $static_results ) ) {
 						$command['static_results'] = $static_results;
 					}
-				} catch ( \Exception $e ) {
+				} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
 					// If callback fails, just continue normally (will use API).
 					// Exception is intentionally suppressed - system will fall back to API calls.
 				}
@@ -200,7 +200,7 @@ class Registry {
 		// Try to detect theme context.
 		if ( function_exists( 'get_theme_root' ) && function_exists( 'get_stylesheet' ) ) {
 			$current_file = isset( $_SERVER['SCRIPT_FILENAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ) ) : '';
-			if ( $current_file && strpos( $current_file, get_theme_root() ) !== false ) {
+			if ( $current_file && false !== strpos( $current_file, get_theme_root() ) ) {
 				return 'theme-' . get_stylesheet();
 			}
 		}

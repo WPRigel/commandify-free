@@ -22,7 +22,8 @@ function generate_search_aliases( $post_type_name, $label ) {
 		'post'       => array( 'spo', 'searchposts', 'findposts', 'sp', 'fpo', 'fp', 'search posts', 'find posts', 'search post', 'find post' ),
 		'page'       => array( 'spa', 'searchpages', 'findpages', 'fpa', 'search pages', 'find pages', 'search page', 'find page' ),
 		'attachment' => array( 'sme', 'searchmedia', 'findmedia', 'sm', 'fme', 'fm', 'search media', 'find media' ),
-		'product'    => array( 'spr', 'searchproducts', 'findproducts', 'fpr', 'fproduct', 'search products', 'find products', 'search product', 'find product' ), // WooCommerce
+		'product'    => array( 'spr', 'searchproducts', 'findproducts', 'fpr', 'fproduct', 'search products', 'find products', 'search product', 'find product' ),
+	// WooCommerce
 	);
 
 	// Add predefined aliases if exists
@@ -38,24 +39,27 @@ function generate_search_aliases( $post_type_name, $label ) {
 	// "Search Posts" → "sp" (s + first letter of label)
 	if ( ! empty( $label_words ) ) {
 		$first_letter = substr( $label_words[0], 0, 1 );
-		$auto_alias_s = 's' . $first_letter; // s + p = sp
+		$auto_alias_s = 's' . $first_letter;
+		// s + p = sp
 		if ( ! in_array( $auto_alias_s, $aliases, true ) ) {
 			$aliases[] = $auto_alias_s;
 		}
 
 		// "Posts" → "fp" (f + first letter of label)
-		$auto_alias_f = 'f' . $first_letter; // f + p = fp
+		$auto_alias_f = 'f' . $first_letter;
+		// f + p = fp
 		if ( ! in_array( $auto_alias_f, $aliases, true ) ) {
 			$aliases[] = $auto_alias_f;
 		}
 
 		// "Posts" → "fpo" (f + first 2 letters of label)
-		$first_two = substr( $label_words[0], 0, 2 );
-		$auto_alias_f2 = 'f' . $first_two; // f + po = fpo
+		$first_two     = substr( $label_words[0], 0, 2 );
+		$auto_alias_f2 = 'f' . $first_two;
+		// f + po = fpo
 		if ( ! in_array( $auto_alias_f2, $aliases, true ) ) {
 			$aliases[] = $auto_alias_f2;
 		}
-	}
+	}//end if
 
 	return array_unique( $aliases );
 }
@@ -280,7 +284,7 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 	}
 
 	// Get all post statuses except trash
-	$all_statuses = get_post_stati( array( 'internal' => false ) );
+	$all_statuses  = get_post_stati( array( 'internal' => false ) );
 	$post_statuses = array_diff( array_keys( $all_statuses ), array( 'trash', 'auto-draft' ) );
 
 	// If query is empty, return 20 recent posts (all statuses except trash).

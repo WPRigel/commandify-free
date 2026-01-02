@@ -32,22 +32,6 @@ function is_elementor_pro_active() {
 }
 
 /**
- * Get Elementor settings base URL (accounts for Home Screen experiment)
- *
- * @return string Base URL for Elementor settings
- */
-function get_elementor_settings_url() {
-	if ( ! is_elementor_active() ) {
-		return admin_url( 'admin.php?page=elementor' );
-	}
-
-	// Check if Home Screen experiment is active (changes settings URL)
-	$is_home_screen_active = \Elementor\Plugin::$instance->experiments->is_feature_active( 'home_screen' );
-
-	return admin_url( $is_home_screen_active ? 'admin.php?page=elementor-settings' : 'admin.php?page=elementor' );
-}
-
-/**
  * Initialize Elementor integration
  * Only loads if Elementor is active
  */
@@ -60,9 +44,6 @@ function init() {
 	// Add "Edit with Elementor" action to all post types using centralized filter
 	// This works for posts, pages, media, and all custom post types
 	add_filter( 'commandify_post_actions', __NAMESPACE__ . '\add_elementor_edit_action', 10, 3 );
-
-	// Register Elementor commands
-	add_action( 'commandify_register_commands', __NAMESPACE__ . '\register_elementor_commands', 15 );
 
 	// Register frontend contextual "Edit with Elementor" command
 	register_frontend_contextual_command();
@@ -78,9 +59,14 @@ function init() {
  * @param array            $actions Existing actions array
  * @param \WP_Post         $post    Post object
  * @param \WP_REST_Request $request REST request object (optional)
- * @return array Modified actions array
+ * @return array<string, mixed> $actions Array of actions.
  */
-function add_elementor_edit_action( $actions, $post, $request = null ) {
+function add_elementor_edit_action(
+	$actions,
+	$post,
+	// phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
+	$request = null
+): array {
 	// Validate post object
 	if ( ! $post || ! is_a( $post, 'WP_Post' ) ) {
 		return $actions;
@@ -91,7 +77,7 @@ function add_elementor_edit_action( $actions, $post, $request = null ) {
 
 	// Also check Elementor's CPT support setting
 	if ( is_elementor_active() ) {
-		$elementor_cpt_support = get_option( 'elementor_cpt_support', array( 'page', 'post' ) );
+		$elementor_cpt_support     = get_option( 'elementor_cpt_support', array( 'page', 'post' ) );
 		$elementor_supported_types = array_merge( $elementor_supported_types, $elementor_cpt_support );
 		$elementor_supported_types = array_unique( $elementor_supported_types );
 	}
@@ -107,8 +93,8 @@ function add_elementor_edit_action( $actions, $post, $request = null ) {
 	}
 
 	// Check if this post is already built with Elementor (to show it first)
-	$elementor_mode = get_post_meta( $post->ID, '_elementor_edit_mode', true );
-	$is_built_with_elementor = $elementor_mode === 'builder';
+	$elementor_mode          = get_post_meta( $post->ID, '_elementor_edit_mode', true );
+	$is_built_with_elementor = 'builder' === $elementor_mode;
 
 	// Add "Edit with Elementor" action for all supported post types
 	$elementor_action = array(
@@ -128,7 +114,7 @@ function add_elementor_edit_action( $actions, $post, $request = null ) {
 		// Find position of "edit-post" action and insert after it
 		$insert_position = 1;
 		foreach ( $actions as $index => $action ) {
-			if ( isset( $action['id'] ) && strpos( $action['id'], 'edit-post-' ) === 0 ) {
+			if ( isset( $action['id'] ) && 0 === strpos( $action['id'], 'edit-post-' ) ) {
 				$insert_position = $index + 1;
 				break;
 			}
@@ -137,16 +123,6 @@ function add_elementor_edit_action( $actions, $post, $request = null ) {
 	}
 
 	return $actions;
-}
-
-/**
- * Register Elementor-related commands
- * These are free features available to all Elementor users
- */
-function register_elementor_commands() {
-	// Get settings base URL
-	$settings_base_url = get_elementor_settings_url();
-
 }
 
 /**
@@ -167,7 +143,7 @@ function register_frontend_contextual_command() {
 
 			// Also check Elementor's CPT support setting
 			if ( is_elementor_active() ) {
-				$elementor_cpt_support = get_option( 'elementor_cpt_support', array( 'page', 'post' ) );
+				$elementor_cpt_support     = get_option( 'elementor_cpt_support', array( 'page', 'post' ) );
 				$elementor_supported_types = array_merge( $elementor_supported_types, $elementor_cpt_support );
 				$elementor_supported_types = array_unique( $elementor_supported_types );
 			}
@@ -196,7 +172,8 @@ function register_frontend_contextual_command() {
 					'callback'    => $edit_url,
 					'capability'  => 'edit_posts',
 					'context'     => array( $post_type_name ),
-					'priority'    => 3, // Show near top, after "Edit Post".
+					'priority'    => 3,
+				// Show near top, after "Edit Post".
 				)
 			);
 		},
@@ -216,11 +193,16 @@ function register_frontend_contextual_command() {
  * @param array  $menu_item  The menu item data.
  * @return string Modified icon class.
  */
-function filter_elementor_navigation_icon( $icon_class, $command_id, $menu_slug, $menu_item ) {
+function filter_elementor_navigation_icon(
+	$icon_class,
+	$command_id,
+	$menu_slug,
+	$menu_item // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
+): string {
 	// Check if this is an Elementor navigation command
-	if ( strpos( $command_id, 'elementor' ) !== false || strpos( $menu_slug, 'elementor' ) !== false ) {
+	if ( false !== strpos( $command_id, 'elementor' ) || false !== strpos( $menu_slug, 'elementor' ) ) {
 		// If it's still using generic icon, replace with Elementor icon
-		if ( $icon_class === 'dashicons-admin-generic' || strpos( $icon_class, 'dashicons-admin-generic' ) !== false ) {
+		if ( 'dashicons-admin-generic' === $icon_class || false !== strpos( $icon_class, 'dashicons-admin-generic' ) ) {
 			return 'eicon-elementor';
 		}
 	}
@@ -231,4 +213,3 @@ function filter_elementor_navigation_icon( $icon_class, $command_id, $menu_slug,
 // Initialize the integration on WordPress init hook
 // This ensures Elementor is loaded before we check for it
 add_action( 'init', __NAMESPACE__ . '\init', 20 );
-

@@ -112,4 +112,3 @@ abstract class BaseActions {
 		return $sanitized_actions;
 	}
 }
-

@@ -21,8 +21,8 @@ class UserActions extends BaseActions {
 	/**
 	 * Get actions for a user
 	 *
-	 * @param \WP_User          $user    User object
-	 * @param \WP_REST_Request  $request REST request object (optional)
+	 * @param \WP_User         $user    User object
+	 * @param \WP_REST_Request $request REST request object (optional)
 	 * @return array Array of action objects
 	 */
 	public static function get_actions( $user, $request = null ) {
@@ -33,8 +33,8 @@ class UserActions extends BaseActions {
 	/**
 	 * Build actions for a user
 	 *
-	 * @param \WP_User          $user    User object
-	 * @param \WP_REST_Request  $request REST request object (optional)
+	 * @param \WP_User         $user    User object
+	 * @param \WP_REST_Request $request REST request object (optional)
 	 * @return array Array of action objects
 	 */
 	protected function build_actions( $user, $request = null ) {
@@ -82,7 +82,7 @@ class UserActions extends BaseActions {
 					'submit_text' => __( 'Update Role', 'commandify' ),
 				),
 			);
-		}
+		}//end if
 
 		// Update Password action - only if current user can edit this user
 		if ( current_user_can( 'edit_user', $user_id ) ) {
@@ -112,7 +112,7 @@ class UserActions extends BaseActions {
 					'submit_text' => __( 'Update Password', 'commandify' ),
 				),
 			);
-		}
+		}//end if
 
 		// View Posts action - show if user has any posts
 		$post_count = count_user_posts( $user_id );
@@ -154,4 +154,3 @@ class UserActions extends BaseActions {
 		return $this->sanitize_actions( $actions );
 	}
 }
-
