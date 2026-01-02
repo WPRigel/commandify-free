@@ -1,12 +1,26 @@
-import { useState } from '@wordpress/element';
+import { useState, useEffect } from '@wordpress/element';
 import { createPortal } from 'react-dom';
 import CommandPalette from './components/CommandPalette';
 import ErrorBoundary from './components/ErrorBoundary';
 import useKeyboard from './hooks/useKeyboard';
+import useCommands from './hooks/useCommands';
 
 function App() {
 	const [ isOpen, setIsOpen ] = useState( false );
 	const [ preferences, setPreferences ] = useState( window.commandifyData?.preferences || {} );
+	const [ proBundleLoaded, setProBundleLoaded ] = useState( window.commandifyProBundleLoaded || false );
+	const [ proDataReady, setProDataReady ] = useState( window.commandifyProDataReady || false );
+	const { commands, loading: commandsLoading, isReady: commandsReady } = useCommands();
+
+	// Listen for Pro bundle and data becoming ready
+	useEffect( () => {
+		const handleProLoaded = () => {
+			setProBundleLoaded( window.commandifyProBundleLoaded || false );
+			setProDataReady( window.commandifyProDataReady || false );
+		};
+		window.addEventListener( 'commandify-pro-loaded', handleProLoaded );
+		return () => window.removeEventListener( 'commandify-pro-loaded', handleProLoaded );
+	}, [] );
 
 	// Get keyboard shortcut from preferences
 	const keyboardShortcut = preferences.keyboard_shortcut || 'mod+k';
@@ -14,9 +28,11 @@ function App() {
 	useKeyboard( {
 		[ keyboardShortcut ]: ( e ) => {
 			e.preventDefault();
+			// Always allow opening - will show loading state if data not ready
 			setIsOpen( ( prev ) => ! prev );
 		},
 	}, true );
+
 
 	const handleErrorReset = () => {
 		setIsOpen( false );
@@ -31,6 +47,8 @@ function App() {
 				onClose={() => setIsOpen( false )}
 				preferences={preferences}
 				setPreferences={setPreferences}
+				proBundleLoaded={proBundleLoaded}
+				proDataReady={proDataReady}
 			/>
 		</ErrorBoundary>,
 		document.body,

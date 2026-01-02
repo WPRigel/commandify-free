@@ -11,7 +11,7 @@ import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
 import useToast from '../hooks/useToast';
 
-function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
+function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBundleLoaded, proDataReady } ) {
 	const [ query, setQuery ] = useState( '' );
 	const [ selectedIndex, setSelectedIndex ] = useState( 0 );
 	const [ confirmDialog, setConfirmDialog ] = useState( null );
@@ -151,13 +151,14 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 		// Ensure result is always an array
 		return Array.isArray( filteredCommands ) ? filteredCommands : filtered;
-	}, [ filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate ] );
+	}, [ filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate, proDataReady ] );
 
 	// When Pro is available but not yet ready, and we're on the initial default view,
 	// keep showing a loading state instead of flashing the ungrouped free list.
+	// Check BOTH bundle loaded (filters registered) AND data ready (API loaded)
 	const isInitialProLoading = typeof window !== 'undefined'
 		&& !! window.commandifyPro
-		&& ! proReady
+		&& ( ! proBundleLoaded || ! proDataReady )
 		&& isOpen
 		&& ! searchMode
 		&& ! query;
