@@ -17,53 +17,54 @@ $overlay: rgba(0, 0, 0, 0.5);
 
 // Reset and isolation for theme independence
 // This ensures frontend themes don't affect the command palette
-.commandify-overlay,
-.commandify-overlay * {
-    box-sizing: border-box !important;
-    line-height: 1.5 !important;
-    letter-spacing: normal !important;
-    text-transform: none !important;
-    font-style: normal !important;
-    text-decoration: none !important;
+// Using double-class for increased specificity without excessive !important
+.commandify-overlay.commandify-overlay,
+.commandify-overlay.commandify-overlay * {
+    box-sizing: border-box !important; // Critical: prevents theme box model issues
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-transform: none;
+    font-style: normal;
+    text-decoration: none;
 }
 
 // Apply font-family to all elements except dashicons and icon fonts
-.commandify-overlay,
-.commandify-overlay *:not(.dashicons):not([class*="dashicons-"]):not([class*="eicon-"]):not([class*="fa-"]):not([class*="fas-"]):not([class*="far-"]):not([class*="fab-"]):not([class*="ti-"]) {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif !important;
+.commandify-overlay.commandify-overlay,
+.commandify-overlay.commandify-overlay *:not(.dashicons):not([class*="dashicons-"]):not([class*="eicon-"]):not([class*="fa-"]):not([class*="fas-"]):not([class*="far-"]):not([class*="fab-"]):not([class*="ti-"]) {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif !important; // Critical: font consistency
 }
 
 // Ensure dashicons use their proper font
-.commandify-overlay .dashicons,
-.commandify-overlay [class*="dashicons-"] {
-    font-family: dashicons !important;
+.commandify-overlay.commandify-overlay .dashicons,
+.commandify-overlay.commandify-overlay [class*="dashicons-"] {
+    font-family: dashicons !important; // Critical: icon font must not be overridden
     font-style: normal !important;
     font-weight: 400 !important;
-    text-decoration: inherit !important;
-    text-transform: none !important;
-    -webkit-font-smoothing: antialiased !important;
-    -moz-osx-font-smoothing: grayscale !important;
+    text-decoration: inherit;
+    text-transform: none;
+    -webkit-font-smoothing: antialiased !important; // Critical: icon rendering
+    -moz-osx-font-smoothing: grayscale !important; // Critical: icon rendering
 }
 
 // Overlay
-.commandify-overlay {
-    position: fixed !important;
+.commandify-overlay.commandify-overlay {
+    position: fixed !important; // Critical: must be fixed overlay
     top: 0 !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
-    background: $overlay !important;
-    z-index: 100000 !important;
-    display: flex !important;
-    align-items: flex-start !important;
-    justify-content: center !important;
-    padding-top: 20vh !important;
-    animation: fadeIn 0.2s ease-out !important;
-    margin: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    padding-bottom: 0 !important;
-    border: none !important;
+    z-index: 100000 !important; // Critical: must be on top
+    display: flex !important; // Critical: flex layout structure
+    align-items: flex-start;
+    justify-content: center;
+    background: $overlay;
+    padding-top: 20vh;
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    margin: 0;
+    border: none;
+    animation: fadeIn 0.2s ease-out;
 }
 
 @keyframes fadeIn {
@@ -76,22 +77,22 @@ $overlay: rgba(0, 0, 0, 0.5);
 }
 
 // Palette container
-.commandify-palette {
-    background: $background !important;
-    border-radius: 12px !important;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15) !important;
-    width: 600px !important;
-    max-width: calc(100vw - 40px) !important;
-    max-height: 60vh !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
-    animation: slideIn 0.2s ease-out !important;
-    position: relative !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    color: $text-primary !important;
+.commandify-overlay.commandify-overlay .commandify-palette {
+    display: flex !important; // Critical: flex layout structure
+    flex-direction: column !important; // Critical: vertical stack
+    overflow: hidden !important; // Critical: prevent content overflow
+    position: relative;
+    background: $background;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+    width: 600px;
+    max-width: calc(100vw - 40px);
+    max-height: 60vh;
+    margin: 0;
+    padding: 0;
+    border: none;
+    color: $text-primary;
+    animation: slideIn 0.2s ease-out;
 }
 
 @keyframes slideIn {
@@ -148,124 +149,123 @@ $overlay: rgba(0, 0, 0, 0.5);
 }
 
 // Breadcrumb
-.commandify-breadcrumb {
-    display: flex !important;
-    align-items: center !important;
-    padding: 12px 16px !important;
-    border-bottom: 1px solid $border-color !important;
-    border-top: none !important;
-    border-left: none !important;
-    border-right: none !important;
-    background: #f6f7f7 !important;
-    gap: 8px !important;
-    flex-shrink: 0 !important;
-    margin: 0 !important;
+.commandify-overlay.commandify-overlay .commandify-breadcrumb {
+    display: flex !important; // Critical: flex layout
+    align-items: center;
+    flex-shrink: 0 !important; // Critical: prevent shrinking
+    padding: 12px 16px;
+    border-bottom: 1px solid $border-color;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    background: #f6f7f7;
+    gap: 8px;
+    margin: 0;
 }
 
-.commandify-back-button {
-	display: flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-	width: 28px !important;
-	height: 28px !important;
-	padding: 0 !important;
-	background: transparent !important;
-	border: none !important;
-	border-radius: 4px !important;
-	cursor: pointer !important;
-	transition: background 0.2s !important;
-	margin: 0 !important;
+.commandify-overlay.commandify-overlay .commandify-back-button {
+	display: flex !important; // Critical: flex layout
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	margin: 0;
+	background: transparent;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	transition: background 0.2s;
 
 	&:hover {
-		background: rgba(0, 0, 0, 0.05) !important;
+		background: rgba(0, 0, 0, 0.05);
 	}
 
 	.dashicons {
-		font-size: 20px !important;
-		width: 20px !important;
-		height: 20px !important;
-		line-height: 1 !important;
-		color: $text-secondary !important;
-		display: flex !important;
-		align-items: center !important;
-		justify-content: center !important;
+		display: flex !important; // Critical: flex centering
+		align-items: center;
+		justify-content: center;
+		font-size: 20px;
+		width: 20px;
+		height: 20px;
+		line-height: 1;
+		color: $text-secondary;
 
 		&::before {
-			line-height: 1 !important;
-			vertical-align: middle !important;
+			line-height: 1;
+			vertical-align: middle;
 		}
 	}
 }
 
-.commandify-breadcrumb-text {
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    color: $text-primary !important;
-    margin: 0 !important;
-    padding: 0 !important;
+.commandify-overlay.commandify-overlay .commandify-breadcrumb-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: $text-primary;
+    margin: 0;
+    padding: 0;
 }
 
 // Search input
-.commandify-search {
-    display: flex !important;
-    align-items: center !important;
-    padding: 8px 20px !important;
-    border-bottom: 1px solid $border-color !important;
-    border-top: none !important;
-    border-left: none !important;
-    border-right: none !important;
-    height: 60px !important;
-    gap: 12px !important;
-    box-sizing: border-box !important;
-    flex-shrink: 0 !important;
-    background: $background !important;
-    margin: 0 !important;
+.commandify-overlay.commandify-overlay .commandify-search {
+    display: flex !important; // Critical: flex layout
+    align-items: center;
+    flex-shrink: 0 !important; // Critical: prevent shrinking
+    padding: 8px 20px;
+    border-bottom: 1px solid $border-color;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    height: 60px;
+    gap: 12px;
+    background: $background;
+    margin: 0;
 
     .dashicons {
-        color: $text-secondary !important;
-        font-size: 20px !important;
-        width: 20px !important;
-        height: 20px !important;
-        line-height: 1 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        display: flex !important; // Critical: flex centering
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        line-height: 1;
+        color: $text-secondary;
 
         &::before {
-            line-height: 1 !important;
-            vertical-align: middle !important;
+            line-height: 1;
+            vertical-align: middle;
         }
     }
 
     &-input {
-        flex: 1 !important;
-        border: none !important;
-        outline: none !important;
-        font-size: 16px !important;
-        font-weight: 400 !important;
-        color: $text-primary !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        padding: 4px 0 !important;
-        margin: 0 !important;
-        height: auto !important;
-        min-height: auto !important;
-        max-height: none !important;
-        line-height: 1.5 !important;
-        caret-color: $text-primary !important;
-        border-radius: 0 !important;
-        width: auto !important;
-        text-indent: 0 !important;
+        flex: 1 !important; // Critical: fill available space
+        border: none !important; // Critical: remove all borders
+        outline: none !important; // Critical: remove focus outline
+        box-shadow: none !important; // Critical: remove any shadows
+        background: transparent !important; // Critical: transparent bg
+        font-size: 16px;
+        font-weight: 400;
+        color: $text-primary;
+        padding: 4px 0;
+        margin: 0;
+        height: auto;
+        min-height: auto;
+        max-height: none;
+        line-height: 1.5;
+        caret-color: $text-primary;
+        border-radius: 0;
+        width: auto;
+        text-indent: 0;
 
         &::placeholder {
-            color: $text-secondary !important;
-            opacity: 1 !important;
-            font-weight: 400 !important;
+            color: $text-secondary;
+            opacity: 1;
+            font-weight: 400;
         }
 
         &:disabled {
-            opacity: 0.6 !important;
-            cursor: not-allowed !important;
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         &:focus {
@@ -282,255 +282,252 @@ $overlay: rgba(0, 0, 0, 0.5);
     }
 
     &-time {
-        font-size: 12px !important;
-        font-weight: 400 !important;
-        color: $text-secondary !important;
-        min-width: 48px !important;
-        text-align: right !important;
-        font-variant-numeric: tabular-nums !important;
+        font-size: 12px;
+        font-weight: 400;
+        color: $text-secondary;
+        min-width: 48px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
     }
 }
 
 // Results container
-.commandify-results {
-    overflow-y: auto !important;
-    max-height: calc(60vh - 60px) !important;
-    padding: 8px !important;
-    box-sizing: border-box !important;
-    margin: 8px 0 !important;
-    min-height: 100px !important;
-    flex: 1 1 auto !important;
-    background: $background !important;
-    border: none !important;
+.commandify-overlay.commandify-overlay .commandify-results {
+    overflow-y: auto !important; // Critical: scrollable
+    flex: 1 1 auto !important; // Critical: flex grow/shrink
+    max-height: calc(60vh - 60px);
+    min-height: 100px;
+    padding: 8px;
+    margin: 8px 0;
+    background: $background;
+    border: none;
 }
 
 // Command item
-.commandify-command {
-    display: flex !important;
-    align-items: center !important;
-    padding: 12px !important;
-    border-radius: 6px !important;
-    cursor: pointer !important;
-    background: transparent !important;
-    border: none !important;
-    margin: 0 !important;
-    text-align: left !important;
-    width: 100% !important;
+.commandify-overlay.commandify-overlay .commandify-command {
+    display: flex !important; // Critical: flex layout
+    align-items: center;
+    width: 100%;
+    padding: 12px;
+    margin: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
 
     &.is-selected {
-        background: $primary-color !important;
-        color: #fff !important;
+        background: $primary-color;
+        color: #fff;
 
         .commandify-command-description,
         .commandify-command-badge {
-            color: rgba(255, 255, 255, 0.8) !important;
+            color: rgba(255, 255, 255, 0.8);
         }
 
         .dashicons,
         i {
-            color: #fff !important;
+            color: #fff;
         }
 
         // Keep all images in full color even when selected
         img {
-            filter: none !important;
+            filter: none !important; // Critical: prevent filter on images
         }
     }
 
     &.is-disabled {
-        opacity: 0.7 !important;
-        cursor: not-allowed !important;
-        pointer-events: none !important;
+        opacity: 0.7;
+        cursor: not-allowed;
+        pointer-events: none !important; // Critical: prevent clicks
     }
 
     &.is-executing {
-        pointer-events: none !important;
-        cursor: default !important;
-        transition: opacity 0.2s ease, background 0.2s ease !important;
+        pointer-events: none !important; // Critical: prevent clicks
+        cursor: default;
+        transition: opacity 0.2s ease, background 0.2s ease;
 
         .commandify-command-title,
         .commandify-command-description,
         .dashicons {
-            opacity: 0.85 !important;
+            opacity: 0.85;
         }
     }
 
 	&-icon {
-		display: flex !important;
-		align-items: center !important;
-		justify-content: center !important;
-		width: 32px !important;
-		height: 32px !important;
-		margin-right: 12px !important;
-		flex-shrink: 0 !important;
+		display: flex !important; // Critical: flex layout
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0 !important; // Critical: prevent shrinking
+		width: 32px;
+		height: 32px;
+		margin-right: 12px;
 
 		.dashicons {
-			font-size: 20px !important;
-			width: 20px !important;
-			height: 20px !important;
-			line-height: 1 !important;
-			color: $text-secondary !important;
-			display: flex !important;
-			align-items: center !important;
-			justify-content: center !important;
+			display: flex !important; // Critical: flex centering
+			align-items: center;
+			justify-content: center;
+			font-size: 20px;
+			width: 20px;
+			height: 20px;
+			line-height: 1;
+			color: $text-secondary;
 
 			&::before {
-				line-height: 1 !important;
-				vertical-align: middle !important;
+				line-height: 1;
+				vertical-align: middle;
 			}
 		}
 
 		// Icon fonts (Elementor eicons, Font Awesome, etc.)
 		i {
-			font-size: 18px !important;
-			width: 20px !important;
-			height: 20px !important;
-			line-height: 1 !important;
-			color: $text-secondary !important;
-			display: inline-block !important;
-			text-align: center !important;
-			font-style: normal !important;
-			font-weight: normal !important;
-			font-variant: normal !important;
-			text-transform: none !important;
-			-webkit-font-smoothing: antialiased !important;
-			-moz-osx-font-smoothing: grayscale !important;
+			display: inline-block;
+			text-align: center;
+			font-size: 18px;
+			width: 20px;
+			height: 20px;
+			line-height: 1;
+			color: $text-secondary;
+			font-style: normal !important; // Critical: icon font styling
+			font-weight: normal;
+			font-variant: normal;
+			text-transform: none;
+			-webkit-font-smoothing: antialiased !important; // Critical: icon rendering
+			-moz-osx-font-smoothing: grayscale !important; // Critical: icon rendering
 
 			// Elementor icons
 			&[class*="eicon-"] {
-				font-family: eicons !important;
+				font-family: eicons !important; // Critical: icon font
 			}
 
 			// Font Awesome icons
 			&[class*="fa-"] {
-				font-family: "Font Awesome 5 Free" !important;
+				font-family: "Font Awesome 5 Free" !important; // Critical: icon font
 			}
 			&[class*="fas-"] {
-				font-family: "Font Awesome 5 Free" !important;
-				font-weight: 900 !important;
+				font-family: "Font Awesome 5 Free" !important; // Critical: icon font
+				font-weight: 900 !important; // Critical: icon weight
 			}
 			&[class*="far-"] {
-				font-family: "Font Awesome 5 Free" !important;
-				font-weight: 400 !important;
+				font-family: "Font Awesome 5 Free" !important; // Critical: icon font
+				font-weight: 400 !important; // Critical: icon weight
 			}
 			&[class*="fab-"] {
-				font-family: "Font Awesome 5 Brands" !important;
+				font-family: "Font Awesome 5 Brands" !important; // Critical: icon font
 			}
 
 			// Themify icons
 			&[class*="ti-"] {
-				font-family: "themify" !important;
+				font-family: "themify" !important; // Critical: icon font
 			}
 		}
 
 		// All image icons (img elements) - no filter, keep original colors
 		img {
-			width: 32px !important;
-			height: 32px !important;
-			object-fit: contain !important;
-			filter: none !important;
+			width: 32px;
+			height: 32px;
+			object-fit: contain;
+			filter: none !important; // Critical: prevent theme filters
 		}
 
 		// User avatars - circular shape
 		.commandify-command-avatar {
-			border-radius: 50% !important;
-			object-fit: cover !important;
+			border-radius: 50%;
+			object-fit: cover;
 		}
 
 		// Regular image icons - rounded corners
 		&-img {
-			border-radius: 4px !important;
+			border-radius: 4px;
 		}
 	}
 
     &-content {
-        flex: 1 !important;
-        min-width: 0 !important;
+        flex: 1 !important; // Critical: fill available space
+        min-width: 0 !important; // Critical: allow text truncation
     }
 
     &-title {
-        display: flex !important;
-        align-items: center !important;
-        font-size: 14px !important;
-        font-weight: 500 !important;
-        color: $text-primary !important;
-        margin-bottom: 2px !important;
-        margin-top: 0 !important;
-        padding: 0 !important;
-        line-height: 1.4 !important;
-        min-height: 20px !important; // Prevent height changes
+        display: flex !important; // Critical: flex layout
+        align-items: center;
+        font-size: 14px;
+        font-weight: 500;
+        color: $text-primary;
+        line-height: 1.4;
+        min-height: 20px; // Prevent height changes
+        margin-bottom: 2px;
+        margin-top: 0;
+        padding: 0;
     }
 
     &-description {
-        font-size: 12px !important;
-        font-weight: 400 !important;
-        color: $text-secondary !important;
-        white-space: normal !important;
-        overflow: hidden !important;
-        line-height: 1.4 !important;
-        max-height: 2.8em !important;
-        display: -webkit-box !important;
-        -webkit-line-clamp: 2 !important;
-        -webkit-box-orient: vertical !important;
-        margin: 0 !important;
-        padding: 0 !important;
+        display: -webkit-box !important; // Critical: multiline ellipsis
+        -webkit-line-clamp: 2 !important; // Critical: limit lines
+        -webkit-box-orient: vertical !important; // Critical: vertical layout
+        overflow: hidden !important; // Critical: hide overflow
+        font-size: 12px;
+        font-weight: 400;
+        color: $text-secondary;
+        line-height: 1.4;
+        max-height: 2.8em;
+        white-space: normal;
+        margin: 0;
+        padding: 0;
     }
 
     &-badge {
-        font-size: 11px !important;
-        font-weight: 400 !important;
-        color: $text-secondary !important;
-        background: #f0f0f1 !important;
-        padding: 4px 8px !important;
-        border-radius: 4px !important;
-        margin-left: 12px !important;
-        white-space: nowrap !important;
-        text-transform: capitalize !important;
-        border: none !important;
+        font-size: 11px;
+        font-weight: 400;
+        color: $text-secondary;
+        background: #f0f0f1;
+        padding: 4px 8px;
+        border-radius: 4px;
+        margin-left: 12px;
+        white-space: nowrap;
+        text-transform: capitalize;
+        border: none;
     }
 
-    &.is-selected &-title {
-        color: #fff !important;
-    }
+    &.is-selected {
+		.commandify-command-title {
+        	color: #fff !important; // Critical: override hover state
+		}
 
-    // Keep badge text non-white on selection
-    &.is-selected &-badge {
-        color: $text-secondary !important;
-        background: #f0f0f1 !important;
-    }
+		.commandify-command-badge {
+			color: $text-secondary !important; // Critical: override selected state
+			background: #f0f0f1 !important; // Critical: override selected state
+		}
 
-    // Show favorite button on hover or selection
-    &:hover, &.is-selected {
-        .commandify-favorite-btn {
-            opacity: 1 !important;
+		.commandify-favorite-btn {
+            opacity: 1;
         }
     }
 }
 
 // Favorite button
-.commandify-favorite-btn {
-    flex-shrink: 0 !important;
-    width: 32px !important;
-    height: 32px !important;
-    margin-left: 8px !important;
-    border: none !important;
-    background: transparent !important;
-    cursor: pointer !important;
-    opacity: 0 !important;
-    transition: opacity 0.2s !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 22px !important;
-    line-height: 1 !important;
-    color: #d1d5db !important;
-    box-shadow: none !important;
-    outline: none !important;
+.commandify-overlay.commandify-overlay .commandify-favorite-btn {
+    display: flex !important; // Critical: flex layout
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0 !important; // Critical: prevent shrinking
+    width: 32px;
+    height: 32px;
+    margin-left: 8px;
+    padding: 0;
+    border: none !important; // Critical: remove button border
+    outline: none !important; // Critical: remove focus outline
+    box-shadow: none !important; // Critical: remove shadow
+    background: transparent;
+    color: #d1d5db;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
 
     &:hover {
-        color: #f0c000 !important;
-        background: transparent !important;
+        color: #f0c000;
+        background: transparent;
     }
 
     &:focus {
@@ -539,8 +536,8 @@ $overlay: rgba(0, 0, 0, 0.5);
     }
 
     &.is-favorite {
-        color: #f0c000 !important;
-        opacity: 1 !important;
+        color: #f0c000;
+        opacity: 1;
     }
 }
 
@@ -578,47 +575,47 @@ $overlay: rgba(0, 0, 0, 0.5);
 }
 
 // Loading state
-.commandify-loading {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 40px !important;
-    color: $text-secondary !important;
-    background: transparent !important;
+.commandify-overlay.commandify-overlay .commandify-loading {
+    display: flex !important; // Critical: flex layout
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    color: $text-secondary;
+    background: transparent;
 
     .dashicons {
-        font-size: 32px !important;
-        width: 32px !important;
-        height: 32px !important;
-        margin-bottom: 12px !important;
-        color: $text-secondary !important;
-        display: inline-block !important;
+        display: inline-block;
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        margin-bottom: 12px;
+        color: $text-secondary;
 
         &.spin {
-            animation: spin 1s linear infinite !important;
-            transform-origin: center center !important;
+            animation: spin 1s linear infinite;
+            transform-origin: center center;
         }
     }
 
     span:last-child {
-        font-size: 14px !important;
-        font-weight: 400 !important;
-        color: $text-secondary !important;
+        font-size: 14px;
+        font-weight: 400;
+        color: $text-secondary;
     }
 }
 
 // Global spin animation for dashicons
-.commandify-overlay .dashicons.spin,
-.commandify-overlay .spin .dashicons,
+.commandify-overlay.commandify-overlay .dashicons.spin,
+.commandify-overlay.commandify-overlay .spin .dashicons,
 .commandify-searchable-select-loading .dashicons {
-    display: inline-block !important;
-    width: 1em !important;
-    height: 1em !important;
-    line-height: 1 !important;
-    text-align: center !important;
-    transform-origin: center center !important;
-    animation: spin 1s linear infinite !important;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    text-align: center;
+    transform-origin: center center;
+    animation: spin 1s linear infinite;
 }
 
 @keyframes spin {
@@ -631,29 +628,30 @@ $overlay: rgba(0, 0, 0, 0.5);
 }
 
 // Empty state
-.commandify-empty {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 40px !important;
-    color: $text-secondary !important;
-    background: transparent !important;
+.commandify-overlay.commandify-overlay .commandify-empty {
+    display: flex !important; // Critical: flex layout
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+    color: $text-secondary;
+    background: transparent;
 
     .dashicons {
-        font-size: 48px !important;
-        width: 48px !important;
-        height: 48px !important;
-        margin-bottom: 12px !important;
-        opacity: 0.5 !important;
-        color: $text-secondary !important;
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 12px;
+        opacity: 0.5;
+        color: $text-secondary;
     }
 
     p {
-        margin: 0 !important;
-        font-size: 14px !important;
-        font-weight: 400 !important;
-        color: $text-secondary !important;
+        margin: 0;
+        font-size: 14px;
+        font-weight: 400;
+        color: $text-secondary;
     }
 }
 
@@ -711,161 +709,158 @@ $overlay: rgba(0, 0, 0, 0.5);
 }
 
 // Footer helper bar
-.commandify-footer {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    padding: 10px 16px !important;
-    border-top: 1px solid $border-color !important;
-    border-bottom: none !important;
-    border-left: none !important;
-    border-right: none !important;
-    background: #f9fafb !important;
-    font-size: 12px !important;
-    font-weight: 400 !important;
-    color: $text-secondary !important;
-    flex-shrink: 0 !important;
-    margin: 0 !important;
+.commandify-overlay.commandify-overlay .commandify-footer {
+    display: flex !important; // Critical: flex layout
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0 !important; // Critical: prevent shrinking
+    padding: 10px 16px;
+    border-top: 1px solid $border-color;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    background: #f9fafb;
+    font-size: 12px;
+    font-weight: 400;
+    color: $text-secondary;
+    margin: 0;
 
     kbd {
-        display: inline-block !important;
-        background: #fff !important;
-        border: 1px solid #c3c4c7 !important;
-        border-radius: 3px !important;
-        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08) !important;
-        padding: 2px 6px !important;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
-        font-size: 11px !important;
-        line-height: 1.4 !important;
-        margin: 0 2px !important;
-        font-weight: 500 !important;
-        color: $text-primary !important;
-        text-transform: none !important;
+        display: inline-block;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important; // Critical: font
+        background: #fff;
+        border: 1px solid #c3c4c7;
+        border-radius: 3px;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+        padding: 2px 6px;
+        font-size: 11px;
+        line-height: 1.4;
+        margin: 0 2px;
+        font-weight: 500;
+        color: $text-primary;
+        text-transform: none;
     }
 }
 
-.commandify-footer-hints {
-    display: flex !important;
-    gap: 16px !important;
-    align-items: center !important;
+.commandify-overlay.commandify-overlay .commandify-footer-hints {
+    display: flex !important; // Critical: flex layout
+    align-items: center;
+    gap: 16px;
 }
 
-.commandify-footer-hint {
-    display: flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    white-space: nowrap !important;
-    font-weight: 400 !important;
+.commandify-overlay.commandify-overlay .commandify-footer-hint {
+    display: flex !important; // Critical: flex layout
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-weight: 400;
 }
 
-.commandify-footer-actions {
-    display: flex !important;
-    align-items: center !important;
-    gap: 12px !important;
+.commandify-overlay.commandify-overlay .commandify-footer-actions {
+    display: flex !important; // Critical: flex layout
+    align-items: center;
+    gap: 12px;
 }
 
-.commandify-footer-help {
-    display: flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    padding: 4px 10px !important;
-    border: 1px solid #c3c4c7 !important;
-    border-radius: 4px !important;
-    background: #fff !important;
-    color: #2c3338 !important;
-    cursor: pointer !important;
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    transition: all 0.2s !important;
-    line-height: 1 !important;
-    margin: 0 !important;
-    outline: none !important;
-    box-shadow: none !important;
+.commandify-overlay.commandify-overlay .commandify-footer-help {
+    display: flex !important; // Critical: flex layout
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    background: #fff;
+    color: #2c3338;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    margin: 0;
+    outline: none !important; // Critical: remove focus outline
+    box-shadow: none;
+    transition: all 0.2s;
 
     .dashicons {
-        font-size: 16px !important;
-        width: 16px !important;
-        height: 16px !important;
-        color: #50575e !important;
-        line-height: 1 !important;
-        margin: 0 !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        display: inline-flex !important; // Critical: flex layout
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        line-height: 1;
+        color: #50575e;
+        margin: 0;
     }
 
     &:hover {
-        background: #f6f7f7 !important;
-        border-color: #8c8f94 !important;
+        background: #f6f7f7;
+        border-color: #8c8f94;
     }
 
     &:focus {
-        border-color: #2271b1 !important;
-        box-shadow: 0 0 0 1px #2271b1 !important;
+        border-color: #2271b1;
+        box-shadow: 0 0 0 1px #2271b1;
     }
 }
 
-.commandify-footer-count {
-    color: #8c8f94 !important;
-    font-size: 11px !important;
-    font-weight: 500 !important;
+.commandify-overlay.commandify-overlay .commandify-footer-count {
+    color: #8c8f94;
+    font-size: 11px;
+    font-weight: 500;
 }
 
-// Enhanced empty state
-.commandify-empty {
-    text-align: center !important;
-
+// Enhanced empty state - extend the existing .commandify-empty rule
+.commandify-overlay.commandify-overlay .commandify-empty {
     .commandify-empty-title {
-        font-size: 14px !important;
-        font-weight: 500 !important;
-        color: $text-primary !important;
-        margin: 8px 0 16px !important;
+        font-size: 14px;
+        font-weight: 500;
+        color: $text-primary;
+        margin: 8px 0 16px;
     }
 
     .commandify-empty-hint {
-        font-size: 13px !important;
-        font-weight: 400 !important;
-        color: $text-secondary !important;
-        margin: 8px 0 0 !important;
+        font-size: 13px;
+        font-weight: 400;
+        color: $text-secondary;
+        margin: 8px 0 0;
     }
 }
 
-.commandify-empty-suggestions {
-    margin-top: 16px !important;
-    text-align: left !important;
-    max-width: 400px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    padding: 0 20px !important;
+.commandify-overlay.commandify-overlay .commandify-empty-suggestions {
+    margin-top: 16px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: left;
+    max-width: 400px;
+    padding: 0 20px;
 }
 
-.commandify-empty-suggestions-title {
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    color: $text-primary !important;
-    margin-bottom: 8px !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
+.commandify-overlay.commandify-overlay .commandify-empty-suggestions-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-primary;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
-.commandify-empty-suggestions-list {
-    list-style: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
+.commandify-overlay.commandify-overlay .commandify-empty-suggestions-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
 
     li {
-        font-size: 13px !important;
-        font-weight: 400 !important;
-        color: $text-secondary !important;
-        padding: 6px 0 !important;
-        position: relative !important;
-        padding-left: 20px !important;
+        position: relative;
+        font-size: 13px;
+        font-weight: 400;
+        color: $text-secondary;
+        padding: 6px 0 6px 20px;
 
         &::before {
-            content: '💡' !important;
-            position: absolute !important;
-            left: 0 !important;
-            top: 6px !important;
+            content: '💡';
+            position: absolute;
+            left: 0;
+            top: 6px;
         }
     }
 }
@@ -902,44 +897,102 @@ $overlay: rgba(0, 0, 0, 0.5);
 }
 
 // Override WordPress Modal z-index for Commandify forms
-.components-modal__screen-overlay {
-    &.commandify-form-modal {
-        z-index: 100001;
+// Use high specificity to override WordPress core styles
+.components-modal__screen-overlay.commandify-form-modal.commandify-form-modal,
+.commandify-form-modal.commandify-form-modal.components-modal__screen-overlay {
+    z-index: 100001 !important; // Critical: must be above command palette
 
-        .components-modal__frame {
-            z-index: 100001;
-        }
+    .components-modal__frame {
+        z-index: 100001 !important; // Critical: must be above command palette
+        background: $background;
+        border-radius: 8px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
     }
 
     // Modal size variations - applied to the overlay which contains the frame
     &.commandify-form-modal--small .components-modal__frame {
-        width: 400px !important;
-        max-width: 95vw !important;
+        width: 400px;
+        max-width: 95vw;
     }
 
     &.commandify-form-modal--medium .components-modal__frame {
-        width: 520px !important;
-        max-width: 95vw !important;
+        width: 520px;
+        max-width: 95vw;
     }
 
     &.commandify-form-modal--large .components-modal__frame {
-        width: 680px !important;
-        max-width: 95vw !important;
+        width: 680px;
+        max-width: 95vw;
     }
 
     &.commandify-form-modal--xlarge .components-modal__frame {
-        width: 800px !important;
-        max-width: 95vw !important;
+        width: 800px;
+        max-width: 95vw;
+    }
+
+    .components-modal__header {
+        display: flex !important; // Critical: flex layout
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 24px;
+        border-bottom: 1px solid $border-color;
+        background: $background;
+        margin: 0;
+        min-height: auto;
+
+        h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: $text-primary;
+            line-height: 1.3;
+        }
+
+        .components-modal__header-close {
+            display: flex !important; // Critical: flex layout
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            min-height: 24px;
+            margin: 0;
+            padding: 0;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            cursor: pointer;
+            transition: background 0.2s;
+
+            &:hover {
+                background: rgba(0, 0, 0, 0.05);
+            }
+
+            svg {
+                width: 18px;
+                height: 18px;
+                fill: $text-secondary;
+            }
+        }
+    }
+
+    .components-modal__content {
+        overflow-y: auto !important; // Critical: scrollable
+        flex-grow: 1;
+        padding: 24px;
+        background: $background;
     }
 }
 
-// Form modal content styles
-.components-modal__screen-overlay.commandify-form-modal,
-.commandify-form-modal {
+// Form modal content styles - scoped to ensure they apply
+.components-modal__screen-overlay.commandify-form-modal.commandify-form-modal,
+.commandify-form-modal.commandify-form-modal.components-modal__screen-overlay,
+.components-modal__screen-overlay .commandify-form-modal.commandify-form-modal {
     .commandify-form-description {
         margin-bottom: 20px;
         color: $text-secondary;
         font-size: 14px;
+        line-height: 1.5;
     }
 
     .commandify-form-content-html {
@@ -1089,9 +1142,9 @@ $overlay: rgba(0, 0, 0, 0.5);
     }
 
     .commandify-form-actions {
-        display: flex;
-        gap: 12px;
+        display: flex !important; // Critical: flex layout
         justify-content: flex-end;
+        gap: 12px;
         margin-top: 24px;
         padding-top: 20px;
         border-top: 1px solid $border-color;
@@ -1100,9 +1153,32 @@ $overlay: rgba(0, 0, 0, 0.5);
     .components-text-control__input,
     .components-textarea-control__input,
     .components-select-control__input {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 12px;
+        border: 1px solid $border-color;
+        border-radius: 4px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: $text-primary;
+        background: $background;
+        transition: border-color 0.2s;
+
+        &:focus {
+            border-color: $primary-color;
+            box-shadow: 0 0 0 1px $primary-color;
+            outline: none !important; // Critical: remove focus outline
+        }
+
         &.has-error {
             border-color: $error-color;
         }
+    }
+
+    // Specific fix for select dropdown to prevent text cutoff
+    .components-select-control__input {
+        height: 40px;
+        padding: 7px 12px;
     }
 
     // Searchable select (ComboboxControl) styling
@@ -1141,12 +1217,49 @@ $overlay: rgba(0, 0, 0, 0.5);
 
     // Two column layout for address forms
     .commandify-form-row {
-        display: flex;
+        display: flex !important; // Critical: flex layout
         gap: 16px;
 
         > .commandify-form-field-group {
-            flex: 1;
-            min-width: 0;
+            flex: 1 !important; // Critical: equal width columns
+            min-width: 0 !important; // Critical: allow text truncation
+        }
+    }
+
+    // Button styles override
+    .components-button {
+        min-height: 36px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        border-radius: 4px;
+        transition: all 0.2s;
+
+        &.is-primary {
+            background: $primary-color;
+            border-color: $primary-color;
+            color: #fff;
+
+            &:hover:not(:disabled) {
+                background: #135e96;
+                border-color: #135e96;
+            }
+        }
+
+        &.is-secondary {
+            background: transparent;
+            border-color: $border-color;
+            color: $text-primary;
+
+            &:hover:not(:disabled) {
+                background: #f6f7f7;
+                border-color: #8c8f94;
+            }
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
     }
 }

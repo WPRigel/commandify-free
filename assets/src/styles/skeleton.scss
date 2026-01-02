@@ -14,17 +14,17 @@
 }
 
 .commandify-skeleton-container {
-	padding: 8px 0;
+	padding: 8px 0 !important;
 }
 
 .commandify-command.commandify-skeleton {
-	cursor: default;
-	pointer-events: none;
-	background: transparent;
-	border-bottom: 1px solid #f0f0f1;
+	cursor: default !important;
+	pointer-events: none !important;
+	background: transparent !important;
+	border-bottom: 1px solid #f0f0f1 !important;
 
 	&:hover {
-		background: transparent;
+		background: transparent !important;
 	}
 
 	.commandify-skeleton-icon,
@@ -36,46 +36,49 @@
 			#e8e8e9 20%,
 			#f0f0f1 40%,
 			#f0f0f1 100%
-		);
-		background-size: 468px 100%;
-		animation: shimmer 1.2s ease-in-out infinite;
-		border-radius: 4px;
+		) !important;
+		background-size: 468px 100% !important;
+		animation: shimmer 1.2s ease-in-out infinite !important;
+		border-radius: 4px !important;
 	}
 
 	.commandify-skeleton-icon {
-		width: 32px;
-		height: 32px;
-		border-radius: 6px;
+		width: 32px !important;
+		height: 32px !important;
+		border-radius: 6px !important;
+		flex-shrink: 0 !important;
 	}
 
 	.commandify-skeleton-title {
-		height: 16px;
-		margin-bottom: 8px;
-		width: 60%; // Varies width for more realistic look
+		height: 16px !important;
+		margin-bottom: 8px !important;
+		width: 60% !important; // Varies width for more realistic look
+		display: block !important;
 	}
 
 	.commandify-skeleton-description {
-		height: 12px;
-		width: 80%;
+		height: 12px !important;
+		width: 80% !important;
+		display: block !important;
 	}
 }
 
 // Vary widths for more realistic skeleton
 .commandify-skeleton:nth-child(2n) {
 	.commandify-skeleton-title {
-		width: 50%;
+		width: 50% !important;
 	}
 	.commandify-skeleton-description {
-		width: 70%;
+		width: 70% !important;
 	}
 }
 
 .commandify-skeleton:nth-child(3n) {
 	.commandify-skeleton-title {
-		width: 70%;
+		width: 70% !important;
 	}
 	.commandify-skeleton-description {
-		width: 85%;
+		width: 85% !important;
 	}
 }
 
