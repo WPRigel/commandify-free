@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Commandify
  * Plugin URI: https://wprigel.com/commandify
- * Description: Command palette for WordPress admin - keyboard-first navigation and actions
+ * Description: Action-driven command palette for WordPress with contextual commands and deep WooCommerce, Elementor, Bricks, form builders and SEO integrations.
  * Version: 1.0.5
  * Requires at least: 6.2
  * Tested up to: 6.9
