@@ -1,4 +1,4 @@
-=== Commandify – Command Palette, Content Search, Themes Control, Product Edits, Context Actionsm, Dynamic content, Page builders navigation and actions ===
+=== Commandify – Command Palette, Content Search, Themes Control, Product Edits, Context Actions, Dynamic content, Page builders navigation and actions ===
 Contributors: wprigel
 Tags: admin search, navigation tools, instant action, productivity tools, command palette
 Requires at least: 6.2
