@@ -69,7 +69,6 @@ Thumbs.db
 # Other mics files #
 ######################
 *.zip
-assets/src/**
 commandify/
 commandify-tech-spec.md
 commandify-pro.md

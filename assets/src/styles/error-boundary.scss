@@ -1,0 +1,170 @@
+/**
+ * Error Boundary Styles
+ * Professional error display with actions
+ */
+
+.commandify-error-boundary {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 40px 24px;
+	text-align: center;
+	min-height: 300px;
+	background: #fff;
+}
+
+.commandify-error-icon {
+	margin-bottom: 20px;
+
+	.dashicons {
+		font-size: 64px;
+		width: 64px;
+		height: 64px;
+		color: #d63638;
+		opacity: 0.9;
+	}
+}
+
+.commandify-error-title {
+	font-size: 18px;
+	font-weight: 600;
+	color: #1d2327;
+	margin: 0 0 12px;
+	padding: 0;
+}
+
+.commandify-error-message {
+	font-size: 14px;
+	color: #50575e;
+	margin: 0 0 24px;
+	padding: 0;
+	max-width: 400px;
+	line-height: 1.6;
+}
+
+.commandify-error-details {
+	margin: 20px 0;
+	text-align: left;
+	max-width: 500px;
+	width: 100%;
+
+	summary {
+		font-size: 13px;
+		font-weight: 500;
+		color: #50575e;
+		cursor: pointer;
+		padding: 8px 12px;
+		background: #f6f7f7;
+		border-radius: 4px;
+		margin-bottom: 8px;
+
+		&:hover {
+			background: #e8e8e9;
+		}
+	}
+}
+
+.commandify-error-stack {
+	background: #1e1e1e;
+	color: #d4d4d4;
+	padding: 16px;
+	border-radius: 4px;
+	font-size: 12px;
+	font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+	overflow-x: auto;
+	margin: 0;
+	max-height: 200px;
+	overflow-y: auto;
+	white-space: pre-wrap;
+	word-wrap: break-word;
+}
+
+.commandify-error-actions {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: center;
+}
+
+.commandify-error-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 10px 20px;
+	font-size: 14px;
+	font-weight: 500;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+	color: #2c3338;
+	cursor: pointer;
+	transition: all 0.2s;
+	text-decoration: none;
+	box-shadow: none;
+	outline: none;
+
+	&:hover {
+		background: #f6f7f7;
+		border-color: #8c8f94;
+		color: #1d2327;
+	}
+
+	&:focus {
+		border-color: #2271b1;
+		box-shadow: 0 0 0 1px #2271b1;
+		outline: none;
+	}
+
+	&:active {
+		background: #e8e8e9;
+	}
+
+	&-primary {
+		background: #2271b1;
+		border-color: #2271b1;
+		color: #fff;
+
+		&:hover {
+			background: #135e96;
+			border-color: #135e96;
+			color: #fff;
+		}
+
+		&:focus {
+			background: #135e96;
+			border-color: #0a4b78;
+			box-shadow: 0 0 0 1px #0a4b78;
+		}
+
+		&:active {
+			background: #0a4b78;
+			border-color: #0a4b78;
+		}
+	}
+}
+
+// Dark mode support
+body.admin-color-modern,
+body.admin-color-midnight {
+	.commandify-error-boundary {
+		background: #1e1e1e;
+	}
+
+	.commandify-error-title {
+		color: #f0f0f1;
+	}
+
+	.commandify-error-message {
+		color: #c3c4c7;
+	}
+
+	.commandify-error-details summary {
+		background: #2c2c2c;
+		color: #c3c4c7;
+
+		&:hover {
+			background: #3c3c3c;
+		}
+	}
+}

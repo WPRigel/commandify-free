@@ -1,10 +1,10 @@
-=== Commandify – Command Palette, Content Search, Themes Control, Product Edits, Context Actions ===
+=== Commandify – Command Palette, Content Search, Themes Control, Product Edits, Context Actions, Dynamic content, Page builders navigation and actions ===
 Contributors: wprigel
 Tags: admin search, navigation tools, instant action, productivity tools, command palette
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -209,6 +209,35 @@ Full Elementor template and page management:
 - Frontend contextual commands for quick editing
 - Works seamlessly in Elementor editor with enhanced keyboard shortcut handling
 
+#### Fluent Forms Integration
+
+Comprehensive Fluent Forms management directly from the command palette:
+
+**Form Management**
+- Search all Fluent Forms with instant access
+- Edit forms, copy shortcodes, duplicate forms, delete forms
+- View entries for any form
+- Search posts, pages, and custom post types containing FluentForm shortcodes with form-specific actions
+
+**Entry Management**
+- Search all form entries by email, name, or content
+- View entry details with full form data
+- Mark entries as read/unread
+- Move entries to trash or delete permanently
+- Recent entries and unread entries quick access
+
+**Transaction Management (Pro)**
+- Search transactions by order number, customer email, or amount
+- View transaction details with order items, discounts, and totals
+- Full payment information display
+
+**Pattern Recognition**
+- **ffentry:ID** → Open FluentForm entry by ID
+- **ffentry:email@example.com** → Find entry by email address
+- Auto-detects numeric IDs vs email addresses for smart lookup
+
+Perfect for support teams, form managers, and administrators handling high volumes of form submissions and payments.
+
 ### Check more plugins
 
 #### [Pollify](https://wordpress.org/plugins/poll-creator/) – Feedback Polls, Anonymous Polls, Up/down Voting, NPS Surveys, Export data
@@ -272,6 +301,18 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 8. User Preferences – customize palette behavior
 
 == Changelog ==
+
+= 1.0.5 – January 02, 2026 =
+* [New] Fluent Forms Integration (Pro): Search forms, entries, and transactions. Find posts/pages containing FluentForm shortcodes. Pattern recognition for entry lookups (ffentry:ID or email). Full action support for forms, entries, and transactions.
+* [New] Fuzzy Search Implementation: Implemented advanced fuzzy search algorithm with context-aware scoring, synonym matching, and intelligent ranking for better search results.
+* [Improvement] Dynamic Command Loading: Optimized command execution with instant results preloading, static results caching, and improved dynamic action handler system for faster response times.
+* [Improvement] Search Index Performance: Optimized search index memoization to prevent stale data and reduce unnecessary rebuilds.
+* [Improvement] Command Loading: Added retry mechanism and readiness checks to ensure all commands and settings are loaded before palette opens.
+* [Improvement] Error Handling: Added HTTP response validation to all API fetch calls to prevent crashes on network errors.
+* [Improvement] Code Quality: Moved HTML sanitizer to utility file, removed unused Elementor integration functions, fixed variable name conflicts.
+* [Fix] Favorites Feature: Fixed favorites loading when settings are disabled - now properly respects enable_favorites preference.
+* [Fix] Modal Styles: Fixed form modal element styles to ensure consistent appearance across all WordPress themes.
+* [Fix] Smart Default View: Fixed contextual commands display on post list pages - now shows all relevant commands instead of limited set.
 
 = 1.0.4 – December 18, 2025 =
 * [New] Unified Post Actions: "Change Status" action now appears consistently in both search results and dynamic pattern lookups for all post types.

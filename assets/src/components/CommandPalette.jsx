@@ -6,11 +6,12 @@ import CommandList from './CommandList';
 import ToastContainer from './Toast';
 import ConfirmDialog from './ConfirmDialog';
 import FormModal from './FormModal';
+import HelpPanel from './HelpPanel';
 import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
 import useToast from '../hooks/useToast';
 
-function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
+function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBundleLoaded, proDataReady } ) {
 	const [ query, setQuery ] = useState( '' );
 	const [ selectedIndex, setSelectedIndex ] = useState( 0 );
 	const [ confirmDialog, setConfirmDialog ] = useState( null );
@@ -29,6 +30,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const [ submenuItems, setSubmenuItems ] = useState( [] );
 	const [ formModal, setFormModal ] = useState( null );
 	const [ updatedFieldValues, setUpdatedFieldValues ] = useState( {} );
+	const [ showHelp, setShowHelp ] = useState( false );
+	const [ modifierKeyPressed, setModifierKeyPressed ] = useState( false );
 	const { commands, loading } = useCommands();
 
 	const progressTimerRef = useRef( null );
@@ -44,13 +47,22 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 					'X-WP-Nonce': commandifyData.nonce,
 				},
 			} );
+
+			if ( ! response.ok ) {
+				throw new Error( `HTTP error! status: ${ response.status }` );
+			}
+
 			const data = await response.json();
 			if ( data.favorites ) {
 				const ids = data.favorites.map( ( cmd ) => cmd.id );
 				setFavoriteIds( ids );
 			}
 		} catch ( err ) {
-			console.error( 'Failed to load favorites:', err );
+			// Silent fail - favorites are optional
+			if ( window.commandifyData?.debug ) {
+				// eslint-disable-next-line no-console
+				console.error( '[Commandify] Failed to load favorites:', err );
+			}
 		}
 	}, [] );
 
@@ -144,13 +156,14 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 
 		// Ensure result is always an array
 		return Array.isArray( filteredCommands ) ? filteredCommands : filtered;
-	}, [ filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate ] );
+	}, [ filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate, proDataReady ] );
 
 	// When Pro is available but not yet ready, and we're on the initial default view,
 	// keep showing a loading state instead of flashing the ungrouped free list.
+	// Check BOTH bundle loaded (filters registered) AND data ready (API loaded)
 	const isInitialProLoading = typeof window !== 'undefined'
 		&& !! window.commandifyPro
-		&& ! proReady
+		&& ( ! proBundleLoaded || ! proDataReady )
 		&& isOpen
 		&& ! searchMode
 		&& ! query;
@@ -158,8 +171,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	const { toasts, success, error, removeToast } = useToast();
 	const overlayRef = useRef( null );
 
+	// Batch state resets when palette opens to reduce re-renders
 	useEffect( () => {
 		if ( isOpen ) {
+			// React 18 batches these automatically, but we can also use startTransition for lower priority updates
+			// Using flushSync would force synchronous updates - not needed here
 			setQuery( '' );
 			setSelectedIndex( 0 );
 			setSearchMode( null );
@@ -188,18 +204,19 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 	};
 
 	const handleBackFromSearch = useCallback( () => {
+		// React 18 automatically batches these setState calls into a single re-render
 		if ( navigationStack.length > 0 ) {
 			// Pop the last state from navigation stack
 			const previousState = navigationStack[ navigationStack.length - 1 ];
 			setNavigationStack( ( prev ) => prev.slice( 0, -1 ) );
 
-			// Restore previous state
+			// Restore previous state (batched automatically)
 			setSearchMode( previousState.searchMode );
 			setSearchResults( previousState.searchResults );
 			setQuery( previousState.query );
 			setSelectedIndex( previousState.selectedIndex );
 		} else {
-			// No previous state, go back to main command list
+			// No previous state, go back to main command list (batched automatically)
 			setSearchMode( null );
 			setQuery( '' );
 			setSearchResults( [] );
@@ -256,12 +273,21 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 					} ),
 				} );
 
+				if ( ! response.ok ) {
+					throw new Error( `HTTP error! status: ${ response.status }` );
+				}
+
 				const result = await response.json();
 				if ( result.success && result.results ) {
 					setSearchResults( result.results );
 				}
 			} catch ( err ) {
-				console.error( 'Search error:', err );
+				// Show user-friendly error via toast
+				error( __( 'Search failed. Please try again.', 'commandify' ) );
+				if ( window.commandifyData?.debug ) {
+					// eslint-disable-next-line no-console
+					console.error( '[Commandify] Search error:', err );
+				}
 			} finally {
 				setSearchLoading( false );
 			}
@@ -339,6 +365,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				},
 				body: JSON.stringify( requestData ),
 			} );
+
+			if ( ! response.ok ) {
+				throw new Error( `HTTP error! status: ${ response.status }` );
+			}
 
 			const result = await response.json();
 
@@ -460,6 +490,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				body: JSON.stringify( requestData ),
 			} );
 
+			if ( ! response.ok ) {
+				throw new Error( `HTTP error! status: ${ response.status }` );
+			}
+
 			const result = await response.json();
 
 			if ( result.success ) {
@@ -480,6 +514,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							},
 							body: JSON.stringify( batchRequestData ),
 						} );
+
+						if ( ! batchResponse.ok ) {
+							throw new Error( `HTTP error! status: ${ batchResponse.status }` );
+						}
 
 						const batchResult = await batchResponse.json();
 
@@ -567,7 +605,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 									await navigator.clipboard.writeText( target );
 									return true;
 								} catch ( err ) {
-									console.error( 'Failed to copy:', err );
+									if ( window.commandifyData?.debug ) {
+										// eslint-disable-next-line no-console
+										console.error( '[Commandify] Failed to copy:', err );
+									}
 									return false;
 								}
 							}
@@ -648,12 +689,21 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 								'X-WP-Nonce': commandifyData.nonce,
 							},
 						} );
+
+						if ( ! prefResponse.ok ) {
+							throw new Error( `HTTP error! status: ${ prefResponse.status }` );
+						}
+
 						const prefResult = await prefResponse.json();
 						if ( prefResult.success ) {
 							setPreferences( prefResult.data );
 						}
 					} catch ( error ) {
-						console.error( 'Failed to reload preferences:', error );
+						// Silent fail - preferences reload is optional
+						if ( window.commandifyData?.debug ) {
+							// eslint-disable-next-line no-console
+							console.error( '[Commandify] Failed to reload preferences:', error );
+						}
 					}
 				}
 
@@ -687,12 +737,20 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 									} ),
 								} );
 
+								if ( ! response.ok ) {
+									throw new Error( `HTTP error! status: ${ response.status }` );
+								}
+
 								const result = await response.json();
 								if ( result.success && result.results ) {
 									setSearchResults( result.results );
 								}
 							} catch ( err ) {
-								console.error( 'Search refresh error:', err );
+								// Silent fail - search refresh is optional background task
+								if ( window.commandifyData?.debug ) {
+									// eslint-disable-next-line no-console
+									console.error( '[Commandify] Search refresh error:', err );
+								}
 							}
 						}, 100 );
 					}
@@ -729,7 +787,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		}
 	}, [ searchMode, query, success, error, onClose, handleBackFromSearch ] );
 
-	const handleExecute = useCallback( ( command ) => {
+	const handleExecute = useCallback( ( command, event ) => {
 		doAction( 'commandify.beforeExecute', command );
 
 		if ( command.form && command.form.fields ) {
@@ -739,7 +797,13 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		}
 
 		if ( command.type === 'navigation' ) {
-			if ( command.target === '_blank' ) {
+			// Check if Cmd (Mac) or Ctrl (Windows/Linux) key is pressed
+			const modifierKeyPressed = event && ( event.metaKey || event.ctrlKey );
+
+			// Open in new tab if:
+			// 1. Command explicitly has target="_blank", OR
+			// 2. User is holding Cmd/Ctrl key
+			if ( command.target === '_blank' || modifierKeyPressed ) {
 				window.open( command.callback, '_blank' );
 			} else {
 				window.location.href = command.callback;
@@ -881,7 +945,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 			} else if ( e.key === 'Enter' ) {
 				e.preventDefault();
 				if ( currentResults && currentResults[ selectedIndex ] ) {
-					handleExecute( currentResults[ selectedIndex ] );
+					handleExecute( currentResults[ selectedIndex ], e );
 				}
 			} else if ( e.key === 'Backspace' && query === '' && searchMode ) {
 				e.preventDefault();
@@ -893,25 +957,62 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 		return () => document.removeEventListener( 'keydown', handleKeyDown );
 	}, [ isOpen, formModal, searchMode, currentResults, selectedIndex, query, onClose, handleExecute, handleBackFromSearch ] );
 
+	// Track modifier key (Cmd on Mac, Ctrl on Windows/Linux) for new tab indicator
+	useEffect( () => {
+		if ( ! isOpen ) {
+			return;
+		}
+
+		const handleModifierKeyDown = ( e ) => {
+			if ( e.metaKey || e.ctrlKey ) {
+				setModifierKeyPressed( true );
+			}
+		};
+
+		const handleModifierKeyUp = ( e ) => {
+			// Check if both metaKey and ctrlKey are released
+			if ( ! e.metaKey && ! e.ctrlKey ) {
+				setModifierKeyPressed( false );
+			}
+		};
+
+		// Reset on window blur (user switches windows while holding key)
+		const handleBlur = () => {
+			setModifierKeyPressed( false );
+		};
+
+		document.addEventListener( 'keydown', handleModifierKeyDown );
+		document.addEventListener( 'keyup', handleModifierKeyUp );
+		window.addEventListener( 'blur', handleBlur );
+
+		return () => {
+			document.removeEventListener( 'keydown', handleModifierKeyDown );
+			document.removeEventListener( 'keyup', handleModifierKeyUp );
+			window.removeEventListener( 'blur', handleBlur );
+		};
+	}, [ isOpen ] );
+
 	const handleOverlayClick = ( e ) => {
 		if ( e.target === overlayRef.current ) {
 			onClose();
 		}
 	};
 
-	const handleHover = ( index ) => {
+	// Memoize handleHover to prevent CommandList re-renders
+	const handleHover = useCallback( ( index ) => {
 		if ( mouseHoverEnabled ) {
 			setSelectedIndex( index );
 		}
-	};
+	}, [ mouseHoverEnabled ] );
 
-	const handleMouseMove = () => {
+	const handleMouseMove = useCallback( () => {
 		if ( ! mouseHoverEnabled ) {
 			setMouseHoverEnabled( true );
 		}
-	};
+	}, [ mouseHoverEnabled ] );
 
-	const handleFavoriteToggle = async ( commandId ) => {
+	// Memoize handleFavoriteToggle to prevent CommandList re-renders
+	const handleFavoriteToggle = useCallback( async ( commandId ) => {
 		if ( ! window.commandifyPro || ! window.commandifyPro.features || ! window.commandifyPro.features.favorites ) {
 			return;
 		}
@@ -924,6 +1025,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 					'X-WP-Nonce': commandifyData.nonce,
 				},
 			} );
+
+			if ( ! response.ok ) {
+				throw new Error( `HTTP error! status: ${ response.status }` );
+			}
+
 			const data = await response.json();
 
 			if ( data.success ) {
@@ -938,9 +1044,14 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				window.dispatchEvent( new CustomEvent( 'commandify-reload-pro' ) );
 			}
 		} catch ( err ) {
-			console.error( 'Failed to toggle favorite:', err );
+			// Show user-friendly error via toast
+			error( __( 'Failed to update favorite. Please try again.', 'commandify' ) );
+			if ( window.commandifyData?.debug ) {
+				// eslint-disable-next-line no-console
+				console.error( '[Commandify] Failed to toggle favorite:', err );
+			}
 		}
-	};
+	}, [] ); // No dependencies - uses functional state updates
 
 	const showFavoriteButton = !! ( window.commandifyPro?.features?.favorites );
 
@@ -984,6 +1095,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							placeholder={searchMode ? searchMode.placeholder : __( 'Type a command or search...', 'commandify' )}
 							disabled={isExecuting || !! formModal}
 							searchTime={! searchMode ? searchTime : 0}
+							searching={searchMode ? searchLoading : searching}
 						/>
 						<CommandList
 							commands={searchMode ? searchResults : results}
@@ -997,6 +1109,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 							favoriteIds={favoriteIds}
 							showFavoriteButton={showFavoriteButton}
 							query={query}
+							modifierKeyPressed={modifierKeyPressed}
 						/>
 						{/* Footer helper bar */}
 						<div className="commandify-footer">
@@ -1016,11 +1129,21 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 									<kbd>Esc</kbd> {__( 'Close', 'commandify' )}
 								</span>
 							</div>
-							{! loading && ! searching && (
-								<div className="commandify-footer-count">
-									{( searchMode ? searchResults : results ).length} {__( 'commands', 'commandify' )}
-								</div>
-							)}
+							<div className="commandify-footer-actions">
+								<button
+									className="commandify-footer-help"
+									onClick={ () => setShowHelp( true ) }
+									title={ __( 'Open help', 'commandify' ) }
+								>
+									<span className="dashicons dashicons-info"></span>
+									{ __( 'Help', 'commandify' ) }
+								</button>
+								{! loading && ! searching && (
+									<div className="commandify-footer-count">
+										{( searchMode ? searchResults : results ).length} {__( 'commands', 'commandify' )}
+									</div>
+								)}
+							</div>
 						</div>
 					</div>
 				</div>
@@ -1036,6 +1159,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences } ) {
 				destructive={confirmDialog?.destructive}
 			/>
 			<ToastContainer toasts={toasts} onClose={removeToast} />
+			<HelpPanel isOpen={showHelp} onClose={ () => setShowHelp( false ) } />
 		</>
 	);
 }

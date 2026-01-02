@@ -4,6 +4,27 @@ namespace WpRigel\Commandify;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Icon font prefixes for detection
+ * Used to identify icon fonts in menu icons
+ */
+const ICON_FONT_PREFIXES = array( 'eicon-', 'fa-', 'fas-', 'far-', 'fab-', 'ti-' );
+
+/**
+ * Check if a string starts with any icon font prefix
+ *
+ * @param string $icon Icon string to check.
+ * @return bool True if icon starts with any icon font prefix.
+ */
+function is_icon_font( $icon ) {
+	foreach ( ICON_FONT_PREFIXES as $prefix ) {
+		if ( strpos( $icon, $prefix ) === 0 ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Build a minimal WordPress menu programmatically
  * Used when the real menu isn't available (no cache, REST/CLI context)
  */
@@ -141,6 +162,154 @@ add_action(
  * Priority 20 ensures it runs after early commands but before late commands
  */
 /**
+ * Generate navigation command aliases
+ * Phase 1: Provides quick shortcuts for common navigation items
+ *
+ * @param string $menu_title Parent menu title.
+ * @param string $submenu_title Optional submenu title.
+ * @return array Array of aliases
+ */
+function generate_navigation_aliases( $menu_title, $submenu_title = '' ) {
+	$aliases = array();
+
+	// Common single-word aliases for top-level menus
+	// Use lowercase keys for case-insensitive matching
+	$top_level_aliases = array(
+		'dashboard'   => array( 'dp', 'dash', 'home' ),
+		'posts'       => array( 'post' ),
+		'media'       => array( 'med', 'library' ),
+		'pages'       => array( 'page' ),
+		'comments'    => array( 'com', 'comment' ),
+		'plugins'     => array( 'plu', 'plugin' ),
+		'themes'      => array( 'th', 'theme' ),
+		'users'       => array( 'usr', 'user' ),
+		'tools'       => array( 'tool' ),
+		'settings'    => array( 'set', 'setting', 'options' ),
+		'woocommerce' => array( 'wc', 'woo' ),
+		'elementor'   => array( 'elem' ),
+		'bricks'      => array( 'brick' ),
+	);
+
+	// Submenu-specific aliases (lowercase keys)
+	$submenu_aliases = array(
+		'add new'               => array( 'new', 'add', 'create' ),
+		'add post'              => array( 'new', 'add', 'create' ),
+		// WordPress uses "Add Post" not "Add New"
+					'add page'  => array( 'new', 'add', 'create' ),
+		// WordPress uses "Add Page" not "Add New"
+					'all posts' => array(),
+		'all pages'             => array(),
+		'categories'            => array( 'cat', 'category' ),
+		'tags'                  => array( 'tag' ),
+		'library'               => array( 'lib' ),
+		'all users'             => array(),
+		'profile'               => array( 'prof', 'me' ),
+		'general'               => array( 'gen' ),
+		'permalinks'            => array( 'per', 'permalink', 'urls' ),
+		'reading'               => array( 'read' ),
+		'writing'               => array( 'write' ),
+		'discussion'            => array( 'disc', 'comments' ),
+	);
+
+	// Normalize titles for lookup (lowercase)
+	$menu_lower    = strtolower( trim( $menu_title ) );
+	$submenu_lower = ! empty( $submenu_title ) ? strtolower( trim( $submenu_title ) ) : '';
+
+	// Add top-level menu aliases
+	if ( isset( $top_level_aliases[ $menu_lower ] ) ) {
+		$aliases = array_merge( $aliases, $top_level_aliases[ $menu_lower ] );
+	}
+
+	// Add submenu-specific aliases
+	if ( ! empty( $submenu_lower ) && isset( $submenu_aliases[ $submenu_lower ] ) ) {
+		$aliases = array_merge( $aliases, $submenu_aliases[ $submenu_lower ] );
+	}
+
+	// Add combined parent+child acronyms automatically
+	// Example: "Dashboard" + "Home" → "dh", "Settings" + "Permalink" → "sp"
+	if ( ! empty( $submenu_lower ) ) {
+		$parent_words = preg_split( '/[\s\-_]+/', $menu_lower, -1, PREG_SPLIT_NO_EMPTY );
+		$child_words  = preg_split( '/[\s\-_]+/', $submenu_lower, -1, PREG_SPLIT_NO_EMPTY );
+
+		// Generate parent+child first letter combinations
+		if ( ! empty( $parent_words ) && ! empty( $child_words ) ) {
+			// Single letter from each: "Dashboard Home" → "dh"
+			$parent_first     = substr( $parent_words[0], 0, 1 );
+			$child_first      = substr( $child_words[0], 0, 1 );
+			$combined_acronym = $parent_first . $child_first;
+			$aliases[]        = $combined_acronym;
+
+			// Multi-word parent: "General Settings Home" → "gsh"
+			if ( count( $parent_words ) > 1 ) {
+				$parent_acronym = implode(
+					'',
+					array_map(
+						function ( $w ) {
+							return substr( $w, 0, 1 );
+						},
+						$parent_words
+					)
+				);
+				$aliases[]      = $parent_acronym . $child_first;
+			}
+
+			// Multi-word child: "Dashboard All Posts" → "dap"
+			if ( count( $child_words ) > 1 ) {
+				$child_acronym = implode(
+					'',
+					array_map(
+						function ( $w ) {
+							return substr( $w, 0, 1 );
+						},
+						$child_words
+					)
+				);
+				$aliases[]     = $parent_first . $child_acronym;
+			}
+		}//end if
+	}//end if
+
+	// Add combined aliases for common patterns
+	if ( ! empty( $submenu_lower ) ) {
+		if ( 'posts' === $menu_lower && ( 'add post' === $submenu_lower || 'add new' === $submenu_lower ) ) {
+			$aliases = array_merge( $aliases, array( 'newpost', 'createpost', 'np', 'cp', 'addpost' ) );
+		}
+
+		if ( 'pages' === $menu_lower && ( 'add page' === $submenu_lower || 'add new' === $submenu_lower ) ) {
+			$aliases = array_merge( $aliases, array( 'newpage', 'createpage', 'npa', 'cpa', 'addpage' ) );
+		}
+
+		if ( 'media' === $menu_lower && 'add new' === $submenu_lower ) {
+			$aliases = array_merge( $aliases, array( 'newmedia', 'upload', 'uploadmedia' ) );
+		}
+
+		if ( 'users' === $menu_lower && ( 'add new' === $submenu_lower || 'add user' === $submenu_lower ) ) {
+			$aliases = array_merge( $aliases, array( 'newuser', 'createuser', 'adduser' ) );
+		}
+
+		if ( 'posts' === $menu_lower && 'all posts' === $submenu_lower ) {
+			$aliases = array_merge( $aliases, array( 'allposts', 'allpost', 'ap', 'listposts', 'listpost' ) );
+		}
+
+		if ( 'pages' === $menu_lower && 'all pages' === $submenu_lower ) {
+			$aliases = array_merge( $aliases, array( 'allpages', 'allpage', 'listpages', 'listpage' ) );
+		}
+	}//end if
+
+	/**
+	 * Filter navigation command aliases
+	 * Allows developers to add custom aliases or modify existing ones
+	 *
+	 * @param array  $aliases       Generated aliases
+	 * @param string $menu_title    Parent menu title
+	 * @param string $submenu_title Submenu title (if applicable)
+	 */
+	$aliases = apply_filters( 'commandify_navigation_aliases', $aliases, $menu_title, $submenu_title );
+
+	return array_unique( $aliases );
+}
+
+/**
  * Determine if we should wait for the admin menu to be built (to avoid stale caches)
  *
  * @return bool
@@ -238,7 +407,7 @@ function commandify_register_navigation_commands() {
 				'priority'    => 200,
 			)
 		);
-	}
+	}//end if
 
 	global $menu, $submenu;
 
@@ -311,6 +480,31 @@ function commandify_register_navigation_commands() {
 		$menu_slug       = $menu_item[2] ?? '';
 		$menu_icon       = $menu_item[6] ?? 'dashicons-admin-generic';
 
+		// Parse icon from HTML if needed (for plugins that use CSS-based icons)
+		if ( is_string( $menu_icon ) && strpos( $menu_icon, '<' ) !== false ) {
+			// First, try to extract background-image from style attribute (data URIs, SVG, etc.)
+			if ( preg_match( '/background-image:\s*url\s*\(\s*[&"]?([^)"\']+)[&"]?\s*\)/i', $menu_icon, $bg_matches ) ) {
+				// Decode HTML entities (like &quot;) and extract the URL
+				$image_url = html_entity_decode( $bg_matches[1], ENT_QUOTES | ENT_HTML5 );
+				$menu_icon = $image_url;
+			}
+
+			// If no background-image, try to extract icon font classes from class attribute
+			if ( strpos( $menu_icon, '<' ) !== false ) {
+				if ( preg_match( '/class=["\']([^"\']+)["\']/', $menu_icon, $matches ) ) {
+					$classes = explode( ' ', $matches[1] );
+
+					// Look for icon font classes
+					foreach ( $classes as $class ) {
+						if ( is_icon_font( $class ) ) {
+							$menu_icon = $class;
+							break;
+						}
+					}
+				}
+			}
+		}//end if
+
 		// Build menu URL.
 		// menu_page_url() only works for pages registered via add_menu_page().
 		// For direct PHP files (like index.php, edit.php), it returns empty string.
@@ -327,18 +521,35 @@ function commandify_register_navigation_commands() {
 			}
 		}
 
-		// Extract icon class (handle both dashicons and custom icons).
+		// Extract icon class (handle dashicons, icon fonts, and custom icons).
 		if ( strpos( $menu_icon, 'dashicons-' ) === 0 ) {
 			$icon_class = $menu_icon;
 		} elseif ( strpos( $menu_icon, 'data:image' ) === 0 || strpos( $menu_icon, 'http' ) === 0 ) {
 			$icon_class = $menu_icon;
 			// Keep full URL for images
+		} elseif ( is_icon_font( $menu_icon ) ) {
+			$icon_class = $menu_icon;
+			// Keep icon font class as-is
 		} else {
 			$icon_class = 'dashicons-admin-generic';
 		}
 
 		// Generate command ID from slug.
 		$command_id = str_replace( array( '_', ' ' ), '-', 'nav-' . sanitize_title( $menu_slug ) );
+
+		/**
+		 * Filter the icon class for navigation commands.
+		 *
+		 * Allows integrations to modify the icon based on command ID, menu slug, or menu item data.
+		 *
+		 * @since 1.0.5
+		 *
+		 * @param string $icon_class  The icon class (dashicon, icon font, or image URL).
+		 * @param string $command_id  The generated command ID (e.g., 'nav-elementor').
+		 * @param string $menu_slug   The WordPress menu slug.
+		 * @param array  $menu_item   The full menu item array from $menu global.
+		 */
+		$icon_class = apply_filters( 'commandify_navigation_command_icon', $icon_class, $command_id, $menu_slug, $menu_item );
 
 		// Extract keywords from menu title.
 		$title_words = explode( ' ', strtolower( $menu_title ) );
@@ -461,6 +672,9 @@ function commandify_register_navigation_commands() {
 				// Contextual post commands have priority ~10, search has ~8, so we use 5
 				$submenu_priority = ! empty( $submenu_context ) ? 5 : $priority--;
 
+				// Generate aliases for common submenus
+				$submenu_aliases = generate_navigation_aliases( $menu_title, $submenu_title );
+
 				$submenu_command = array(
 					'id'          => $submenu_command_id,
 					'title'       => $hierarchical_title,
@@ -473,6 +687,8 @@ function commandify_register_navigation_commands() {
 					'keywords'    => array_unique( $submenu_keywords ),
 					'capability'  => $submenu_capability,
 					'priority'    => $submenu_priority,
+					'aliases'     => $submenu_aliases,
+				// Phase 1: Fuzzy search aliases
 				);
 
 				// Only add context if it has values (don't add empty arrays).
@@ -506,6 +722,9 @@ function commandify_register_navigation_commands() {
 			// Contextual post commands have priority ~10, search has ~8, so we use 5
 			$menu_priority = ! empty( $menu_context ) ? 5 : $priority--;
 
+			// Generate aliases for top-level menus
+			$menu_aliases = generate_navigation_aliases( $menu_title );
+
 			$menu_command = array(
 				'id'          => $command_id,
 				'title'       => $menu_title,
@@ -518,6 +737,8 @@ function commandify_register_navigation_commands() {
 				'keywords'    => array_unique( $keywords ),
 				'capability'  => $menu_capability,
 				'priority'    => $menu_priority,
+				'aliases'     => $menu_aliases,
+			// Phase 1: Fuzzy search aliases
 			);
 
 			// Only add context if it has values.

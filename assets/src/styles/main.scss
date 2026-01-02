@@ -11,6 +11,9 @@ $overlay: rgba(0, 0, 0, 0.5);
 // Import components
 @import 'toast';
 @import 'confirm';
+@import 'skeleton';
+@import 'error-boundary';
+@import 'help';
 
 // Reset and isolation for theme independence
 // This ensures frontend themes don't affect the command palette
@@ -24,9 +27,9 @@ $overlay: rgba(0, 0, 0, 0.5);
     text-decoration: none !important;
 }
 
-// Apply font-family to all elements except dashicons
+// Apply font-family to all elements except dashicons and icon fonts
 .commandify-overlay,
-.commandify-overlay *:not(.dashicons):not([class*="dashicons-"]) {
+.commandify-overlay *:not(.dashicons):not([class*="dashicons-"]):not([class*="eicon-"]):not([class*="fa-"]):not([class*="fas-"]):not([class*="far-"]):not([class*="fab-"]):not([class*="ti-"]) {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif !important;
 }
 
@@ -323,8 +326,14 @@ $overlay: rgba(0, 0, 0, 0.5);
             color: rgba(255, 255, 255, 0.8) !important;
         }
 
-        .dashicons {
+        .dashicons,
+        i {
             color: #fff !important;
+        }
+
+        // Keep all images in full color even when selected
+        img {
+            filter: none !important;
         }
     }
 
@@ -371,11 +380,66 @@ $overlay: rgba(0, 0, 0, 0.5);
 			}
 		}
 
-		&-img {
+		// Icon fonts (Elementor eicons, Font Awesome, etc.)
+		i {
+			font-size: 18px !important;
+			width: 20px !important;
+			height: 20px !important;
+			line-height: 1 !important;
+			color: $text-secondary !important;
+			display: inline-block !important;
+			text-align: center !important;
+			font-style: normal !important;
+			font-weight: normal !important;
+			font-variant: normal !important;
+			text-transform: none !important;
+			-webkit-font-smoothing: antialiased !important;
+			-moz-osx-font-smoothing: grayscale !important;
+
+			// Elementor icons
+			&[class*="eicon-"] {
+				font-family: eicons !important;
+			}
+
+			// Font Awesome icons
+			&[class*="fa-"] {
+				font-family: "Font Awesome 5 Free" !important;
+			}
+			&[class*="fas-"] {
+				font-family: "Font Awesome 5 Free" !important;
+				font-weight: 900 !important;
+			}
+			&[class*="far-"] {
+				font-family: "Font Awesome 5 Free" !important;
+				font-weight: 400 !important;
+			}
+			&[class*="fab-"] {
+				font-family: "Font Awesome 5 Brands" !important;
+			}
+
+			// Themify icons
+			&[class*="ti-"] {
+				font-family: "themify" !important;
+			}
+		}
+
+		// All image icons (img elements) - no filter, keep original colors
+		img {
 			width: 32px !important;
 			height: 32px !important;
-			border-radius: 4px !important;
 			object-fit: contain !important;
+			filter: none !important;
+		}
+
+		// User avatars - circular shape
+		.commandify-command-avatar {
+			border-radius: 50% !important;
+			object-fit: cover !important;
+		}
+
+		// Regular image icons - rounded corners
+		&-img {
+			border-radius: 4px !important;
 		}
 	}
 
@@ -385,6 +449,8 @@ $overlay: rgba(0, 0, 0, 0.5);
     }
 
     &-title {
+        display: flex !important;
+        align-items: center !important;
         font-size: 14px !important;
         font-weight: 500 !important;
         color: $text-primary !important;
@@ -392,6 +458,7 @@ $overlay: rgba(0, 0, 0, 0.5);
         margin-top: 0 !important;
         padding: 0 !important;
         line-height: 1.4 !important;
+        min-height: 20px !important; // Prevent height changes
     }
 
     &-description {
@@ -474,6 +541,39 @@ $overlay: rgba(0, 0, 0, 0.5);
     &.is-favorite {
         color: #f0c000 !important;
         opacity: 1 !important;
+    }
+}
+
+// New tab indicator (shown when Cmd/Ctrl is pressed on navigation commands)
+.commandify-new-tab-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+	box-sizing: border-box;
+    font-size: 13px;
+    line-height: 1 !important;
+    color: $primary-color;
+    opacity: 0.95;
+    font-weight: 600;
+    vertical-align: middle;
+    animation: newTabFadeIn 0.15s ease-in;
+    flex-shrink: 0;
+}
+
+// Change color when parent command is selected
+.commandify-command.is-selected .commandify-new-tab-indicator {
+    color: #ffffff;
+}
+
+@keyframes newTabFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 0.95;
+        transform: scale(1);
     }
 }
 
@@ -658,6 +758,53 @@ $overlay: rgba(0, 0, 0, 0.5);
     font-weight: 400 !important;
 }
 
+.commandify-footer-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+}
+
+.commandify-footer-help {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 4px 10px !important;
+    border: 1px solid #c3c4c7 !important;
+    border-radius: 4px !important;
+    background: #fff !important;
+    color: #2c3338 !important;
+    cursor: pointer !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    transition: all 0.2s !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+
+    .dashicons {
+        font-size: 16px !important;
+        width: 16px !important;
+        height: 16px !important;
+        color: #50575e !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    &:hover {
+        background: #f6f7f7 !important;
+        border-color: #8c8f94 !important;
+    }
+
+    &:focus {
+        border-color: #2271b1 !important;
+        box-shadow: 0 0 0 1px #2271b1 !important;
+    }
+}
+
 .commandify-footer-count {
     color: #8c8f94 !important;
     font-size: 11px !important;
@@ -744,9 +891,13 @@ $overlay: rgba(0, 0, 0, 0.5);
         gap: 8px;
     }
 
-    .commandify-footer-count {
+    .commandify-footer-actions {
         width: 100%;
-        text-align: center;
+        justify-content: space-between;
+    }
+
+    .commandify-footer-count {
+        text-align: right;
     }
 }
 

@@ -4,6 +4,46 @@ namespace WpRigel\Commandify;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Generate action command aliases
+ * Phase 3: Provides quick shortcuts for action commands
+ *
+ * @param string $command_id Command ID (clear-cache, check-updates, etc.).
+ * @param string $title Command title.
+ * @return array Array of aliases
+ */
+function generate_action_aliases( $command_id, $title ) {
+	$aliases = array();
+
+	// Predefined aliases for each action command
+	$action_aliases = array(
+		'clear-cache'         => array( 'cc', 'clearcache', 'flushcache', 'cache', 'clear cache', 'flush cache' ),
+		'check-updates'       => array( 'cu', 'checkupdates', 'updates', 'update', 'check updates', 'check update' ),
+		'empty-trash'         => array( 'et', 'emptytrash', 'cleantrash', 'trash', 'empty trash', 'clean trash' ),
+		'flush-rewrite-rules' => array( 'frr', 'flushrewrite', 'flushrules', 'permalinks', 'rewrite', 'flush rewrite', 'flush rules', 'flush permalinks' ),
+		'logout'              => array( 'lo', 'exit', 'signout', 'quit', 'log out', 'sign out' ),
+	);
+
+	// Add predefined aliases if exists
+	if ( isset( $action_aliases[ $command_id ] ) ) {
+		$aliases = array_merge( $aliases, $action_aliases[ $command_id ] );
+	}
+
+	// Generate automatic acronym from title (e.g., "Clear Cache" → "cc")
+	$title_words = preg_split( '/[\s\-_]+/', strtolower( $title ), -1, PREG_SPLIT_NO_EMPTY );
+	if ( count( $title_words ) >= 2 ) {
+		$acronym = '';
+		foreach ( $title_words as $word ) {
+			$acronym .= substr( $word, 0, 1 );
+		}
+		if ( ! in_array( $acronym, $aliases, true ) ) {
+			$aliases[] = $acronym;
+		}
+	}
+
+	return array_unique( $aliases );
+}
+
+/**
  * Register action commands
  * Hooks into commandify_register_commands at priority 30 (after search and navigation)
  */
@@ -11,10 +51,13 @@ add_action(
 	'commandify_register_commands',
 	function () {
 		// Clear Cache.
+		$clear_cache_title   = __( 'Clear Cache', 'commandify' );
+		$clear_cache_aliases = generate_action_aliases( 'clear-cache', $clear_cache_title );
+
 		commandify_register_command(
 			array(
 				'id'              => 'clear-cache',
-				'title'           => __( 'Clear Cache', 'commandify' ),
+				'title'           => $clear_cache_title,
 				'description'     => __( 'Clear all WordPress caches', 'commandify' ),
 				'type'            => 'action',
 				'callback'        => function () {
@@ -35,14 +78,19 @@ add_action(
 				'capability'      => 'manage_options',
 				'priority'        => 30,
 				'loading_message' => __( 'Clearing cache...', 'commandify' ),
+				'aliases'         => $clear_cache_aliases,
+				// Phase 3: Fuzzy search aliases
 			)
 		);
 
 		// Check for Updates.
+		$check_updates_title   = __( 'Check for Updates', 'commandify' );
+		$check_updates_aliases = generate_action_aliases( 'check-updates', $check_updates_title );
+
 		commandify_register_command(
 			array(
 				'id'              => 'check-updates',
-				'title'           => __( 'Check for Updates', 'commandify' ),
+				'title'           => $check_updates_title,
 				'description'     => __( 'Check for WordPress, plugin, and theme updates', 'commandify' ),
 				'type'            => 'action',
 				'callback'        => function () {
@@ -97,14 +145,19 @@ add_action(
 				'capability'      => 'update_plugins',
 				'priority'        => 25,
 				'loading_message' => __( 'Checking for updates...', 'commandify' ),
+				'aliases'         => $check_updates_aliases,
+				// Phase 3: Fuzzy search aliases
 			)
 		);
 
 		// Empty Trash.
+		$empty_trash_title   = __( 'Empty Trash', 'commandify' );
+		$empty_trash_aliases = generate_action_aliases( 'empty-trash', $empty_trash_title );
+
 		commandify_register_command(
 			array(
 				'id'              => 'empty-trash',
-				'title'           => __( 'Empty Trash', 'commandify' ),
+				'title'           => $empty_trash_title,
 				'description'     => __( 'Permanently delete all trashed items by post type', 'commandify' ),
 				'type'            => 'action',
 				'callback'        => 'WpRigel\Commandify\empty_trash_callback',
@@ -114,6 +167,8 @@ add_action(
 				'capability'      => 'delete_posts',
 				'priority'        => 20,
 				'loading_message' => __( 'Emptying trash...', 'commandify' ),
+				'aliases'         => $empty_trash_aliases,
+				// Phase 3: Fuzzy search aliases
 				'form'            => array(
 					'title'       => __( 'Empty Trash', 'commandify' ),
 					'description' => __( 'Select a post type to permanently delete all trashed items. This action cannot be undone.', 'commandify' ),
@@ -132,10 +187,13 @@ add_action(
 		);
 
 		// Flush Rewrite Rules.
+		$flush_rewrite_title   = __( 'Flush Rewrite Rules', 'commandify' );
+		$flush_rewrite_aliases = generate_action_aliases( 'flush-rewrite-rules', $flush_rewrite_title );
+
 		commandify_register_command(
 			array(
 				'id'              => 'flush-rewrite-rules',
-				'title'           => __( 'Flush Rewrite Rules', 'commandify' ),
+				'title'           => $flush_rewrite_title,
 				'description'     => __( 'Regenerate permalink rewrite rules', 'commandify' ),
 				'type'            => 'action',
 				'callback'        => function () {
@@ -156,14 +214,19 @@ add_action(
 				'capability'      => 'manage_options',
 				'priority'        => 15,
 				'loading_message' => __( 'Flushing rewrite rules...', 'commandify' ),
+				'aliases'         => $flush_rewrite_aliases,
+				// Phase 3: Fuzzy search aliases
 			)
 		);
 
 		// Logout.
+		$logout_title   = __( 'Logout', 'commandify' );
+		$logout_aliases = generate_action_aliases( 'logout', $logout_title );
+
 		commandify_register_command(
 			array(
 				'id'          => 'logout',
-				'title'       => __( 'Logout', 'commandify' ),
+				'title'       => $logout_title,
 				'description' => __( 'Log out from WordPress', 'commandify' ),
 				'type'        => 'action',
 				'callback'    => function () {
@@ -196,6 +259,8 @@ add_action(
 				'keywords'    => array( 'logout', 'log out', 'sign out', 'exit' ),
 				'capability'  => 'read',
 				'priority'    => 5,
+				'aliases'     => $logout_aliases,
+				// Phase 3: Fuzzy search aliases
 				'confirm'     => array(
 					'message'     => __( 'Are you sure you want to log out?', 'commandify' ),
 					'destructive' => false,

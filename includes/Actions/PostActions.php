@@ -21,8 +21,8 @@ class PostActions extends BaseActions {
 	/**
 	 * Get actions for a post
 	 *
-	 * @param \WP_Post          $post    Post object
-	 * @param \WP_REST_Request  $request REST request object (optional)
+	 * @param \WP_Post         $post    Post object
+	 * @param \WP_REST_Request $request REST request object (optional)
 	 * @return array Array of action objects
 	 */
 	public static function get_actions( $post, $request = null ) {
@@ -33,8 +33,8 @@ class PostActions extends BaseActions {
 	/**
 	 * Build actions for a post
 	 *
-	 * @param \WP_Post          $post    Post object
-	 * @param \WP_REST_Request  $request REST request object (optional)
+	 * @param \WP_Post         $post    Post object
+	 * @param \WP_REST_Request $request REST request object (optional)
 	 * @return array Array of action objects
 	 */
 	protected function build_actions( $post, $request = null ) {
@@ -115,12 +115,12 @@ class PostActions extends BaseActions {
 						'submit_text' => __( 'Change Status', 'commandify' ),
 					),
 				);
-			}
-		}
+			}//end if
+		}//end if
 
 		// Trash action - only if user can delete and post is not already trashed
 		if ( current_user_can( 'delete_post', $post_id ) && 'trash' !== $post->post_status ) {
-			$post_type_obj = get_post_type_object( $post->post_type );
+			$post_type_obj   = get_post_type_object( $post->post_type );
 			$post_type_label = $post_type_obj ? $post_type_obj->labels->singular_name : __( 'Post', 'commandify' );
 
 			$actions[] = array(
@@ -203,4 +203,3 @@ class PostActions extends BaseActions {
 		return $this->sanitize_actions( $actions );
 	}
 }
-
