@@ -47,6 +47,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 					'X-WP-Nonce': commandifyData.nonce,
 				},
 			} );
+
+			if ( ! response.ok ) {
+				throw new Error( `HTTP error! status: ${ response.status }` );
+			}
+
 			const data = await response.json();
 			if ( data.favorites ) {
 				const ids = data.favorites.map( ( cmd ) => cmd.id );
@@ -268,6 +273,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 					} ),
 				} );
 
+				if ( ! response.ok ) {
+					throw new Error( `HTTP error! status: ${ response.status }` );
+				}
+
 				const result = await response.json();
 				if ( result.success && result.results ) {
 					setSearchResults( result.results );
@@ -356,6 +365,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				},
 				body: JSON.stringify( requestData ),
 			} );
+
+			if ( ! response.ok ) {
+				throw new Error( `HTTP error! status: ${ response.status }` );
+			}
 
 			const result = await response.json();
 
@@ -477,6 +490,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				body: JSON.stringify( requestData ),
 			} );
 
+			if ( ! response.ok ) {
+				throw new Error( `HTTP error! status: ${ response.status }` );
+			}
+
 			const result = await response.json();
 
 			if ( result.success ) {
@@ -497,6 +514,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 							},
 							body: JSON.stringify( batchRequestData ),
 						} );
+
+						if ( ! batchResponse.ok ) {
+							throw new Error( `HTTP error! status: ${ batchResponse.status }` );
+						}
 
 						const batchResult = await batchResponse.json();
 
@@ -668,6 +689,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 								'X-WP-Nonce': commandifyData.nonce,
 							},
 						} );
+
+						if ( ! prefResponse.ok ) {
+							throw new Error( `HTTP error! status: ${ prefResponse.status }` );
+						}
+
 						const prefResult = await prefResponse.json();
 						if ( prefResult.success ) {
 							setPreferences( prefResult.data );
@@ -710,6 +736,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 										search_query: query,
 									} ),
 								} );
+
+								if ( ! response.ok ) {
+									throw new Error( `HTTP error! status: ${ response.status }` );
+								}
 
 								const result = await response.json();
 								if ( result.success && result.results ) {
@@ -995,6 +1025,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 					'X-WP-Nonce': commandifyData.nonce,
 				},
 			} );
+
+			if ( ! response.ok ) {
+				throw new Error( `HTTP error! status: ${ response.status }` );
+			}
+
 			const data = await response.json();
 
 			if ( data.success ) {

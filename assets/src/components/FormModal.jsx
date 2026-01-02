@@ -103,6 +103,11 @@ function FormModal( { form, command, onSubmit, onClose, isExecuting, updatedFiel
 					},
 				}
 			);
+
+			if ( ! response.ok ) {
+				throw new Error( `HTTP error! status: ${ response.status }` );
+			}
+
 			const data = await response.json();
 
 			if ( data.success ) {

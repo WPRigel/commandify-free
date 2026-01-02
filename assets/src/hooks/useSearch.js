@@ -86,6 +86,7 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 			// Cache hit - reuse searchData but attach to fresh commands
 			searchDataMap = searchDataCacheRef.current.searchDataMap;
 			if ( window.commandifyData?.debug ) {
+				// eslint-disable-next-line no-console
 				console.log( `[Commandify] Search index cache hit (key: ${ commandsIndexKey.substring( 0, 20 ) }...)` );
 			}
 		} else {
@@ -106,6 +107,7 @@ function useSearch( query, commands, debounceDelay = 150 ) {
 
 			const duration = performance.now() - start;
 			if ( window.commandifyData?.debug ) {
+				// eslint-disable-next-line no-console
 				console.log( `[Commandify] Search index built in ${ duration.toFixed( 2 ) }ms for ${ sortedCommands.length } commands` );
 			}
 		}
