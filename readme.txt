@@ -305,14 +305,22 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 = 1.0.5 – January 02, 2026 =
 * [New] Fluent Forms Integration (Pro): Search forms, entries, and transactions. Find posts/pages containing FluentForm shortcodes. Pattern recognition for entry lookups (ffentry:ID or email). Full action support for forms, entries, and transactions.
 * [New] Fuzzy Search Implementation: Implemented advanced fuzzy search algorithm with context-aware scoring, synonym matching, and intelligent ranking for better search results.
+* [New] Help Panel System: Built-in help documentation accessible via help button from command palette footer - includes keyboard shortcuts reference, command guide, and feature documentation.
+* [New] New Tab Navigation: Navigation commands now show a visual indicator (↗) when Cmd (Mac) or Ctrl (Windows) is pressed - opens links in new tab instead of current window.
+* [New] Alternative Keyboard Shortcuts: Added support for double Shift key press as alternative shortcut to open command palette, providing more flexibility for different workflows.
+* [New] Skeleton Loading State: Added elegant skeleton loader that displays while Pro features are loading on page refresh, preventing "No commands found" flash.
 * [Improvement] Dynamic Command Loading: Optimized command execution with instant results preloading, static results caching, and improved dynamic action handler system for faster response times.
 * [Improvement] Search Index Performance: Optimized search index memoization to prevent stale data and reduce unnecessary rebuilds.
 * [Improvement] Command Loading: Added retry mechanism and readiness checks to ensure all commands and settings are loaded before palette opens.
 * [Improvement] Error Handling: Added HTTP response validation to all API fetch calls to prevent crashes on network errors.
+* [Improvement] CSS Architecture: Refactored stylesheet to reduce !important usage by 77% using double-class specificity technique, improving maintainability and theme compatibility.
+* [Improvement] Form Modal Styling: Improved select field height and spacing for better text visibility and user experience.
 * [Improvement] Code Quality: Moved HTML sanitizer to utility file, removed unused Elementor integration functions, fixed variable name conflicts.
 * [Fix] Favorites Feature: Fixed favorites loading when settings are disabled - now properly respects enable_favorites preference.
 * [Fix] Modal Styles: Fixed form modal element styles to ensure consistent appearance across all WordPress themes.
 * [Fix] Smart Default View: Fixed contextual commands display on post list pages - now shows all relevant commands instead of limited set.
+* [Fix] Command Selection States: Fixed title and badge colors on selected commands - title now stays white and badge maintains dark text for better readability.
+* [Fix] Form Select Fields: Fixed text cutoff issue in select dropdowns by increasing height and improving line spacing.
 
 = 1.0.4 – December 18, 2025 =
 * [New] Unified Post Actions: "Change Status" action now appears consistently in both search results and dynamic pattern lookups for all post types.
