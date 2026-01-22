@@ -480,12 +480,12 @@ $overlay: rgba(0, 0, 0, 0.5);
         align-items: center;
         justify-content: center;
         padding: 0;
-        border-radius: 4px;
         margin-left: 8px;
         border: none;
         flex-shrink: 0;
         width: 24px;
         height: 24px;
+        background: none; // No background box
 
         .dashicons {
             font-size: 18px;
@@ -502,106 +502,56 @@ $overlay: rgba(0, 0, 0, 0.5);
             }
         }
 
-        // Type-specific colors - lighter backgrounds
-        &.commandify-badge-navigation {
-            background-color: rgba(33, 150, 243, 0.08);
-
-            .dashicons {
-                color: #1976d2;
-            }
+        // Type-specific colors - icons only, no background
+        &.commandify-badge-navigation .dashicons {
+            color: #1976d2;
         }
 
-        &.commandify-badge-action {
-            background-color: rgba(255, 152, 0, 0.08);
-
-            .dashicons {
-                color: #f57c00;
-            }
+        &.commandify-badge-action .dashicons {
+            color: #f57c00;
         }
 
-        &.commandify-badge-search {
-            background-color: rgba(156, 39, 176, 0.08);
-
-            .dashicons {
-                color: #7b1fa2;
-            }
+        &.commandify-badge-search .dashicons {
+            color: #7b1fa2;
         }
 
-        &.commandify-badge-submenu {
-            background-color: rgba(76, 175, 80, 0.08);
-
-            .dashicons {
-                color: #388e3c;
-            }
+        &.commandify-badge-submenu .dashicons {
+            color: #388e3c;
         }
 
-        &.commandify-badge-setting {
-            background-color: rgba(255, 193, 7, 0.08);
-
-            .dashicons {
-                color: #f9a825;
-            }
+        &.commandify-badge-setting .dashicons {
+            color: #f9a825;
         }
 
-        &.commandify-badge-pattern {
-            background-color: rgba(233, 30, 99, 0.08);
-
-            .dashicons {
-                color: #c2185b;
-            }
+        &.commandify-badge-pattern .dashicons {
+            color: #c2185b;
         }
 
         // Default for unknown types
-        background-color: rgba(158, 158, 158, 0.08);
-
         .dashicons {
             color: $text-secondary;
         }
     }
 
-    // When command is selected, adjust badge colors for better contrast
+    // When command is selected, adjust badge icon colors for better contrast
     &.is-selected .commandify-command-badge {
-        &.commandify-badge-navigation {
-            background-color: rgba(255, 255, 255, 0.15);
-
-            .dashicons {
-                color: #bbdefb;
-            }
+        &.commandify-badge-navigation .dashicons {
+            color: #bbdefb;
         }
-        &.commandify-badge-action {
-            background-color: rgba(255, 255, 255, 0.15);
-
-            .dashicons {
-                color: #ffcc80;
-            }
+        &.commandify-badge-action .dashicons {
+            color: #ffcc80;
         }
-        &.commandify-badge-search {
-            background-color: rgba(255, 255, 255, 0.15);
-
-            .dashicons {
-                color: #ce93d8;
-            }
+        &.commandify-badge-search .dashicons {
+            color: #ce93d8;
         }
-        &.commandify-badge-submenu {
-            background-color: rgba(255, 255, 255, 0.15);
-
-            .dashicons {
-                color: #a5d6a7;
-            }
+        &.commandify-badge-submenu .dashicons {
+            color: #a5d6a7;
         }
-        &.commandify-badge-setting {
-            background-color: rgba(255, 255, 255, 0.15);
-
-            .dashicons {
-                color: #ffe082;
-            }
+        &.commandify-badge-setting .dashicons {
+            color: #ffe082;
         }
-        &.commandify-badge-pattern {
-            background-color: rgba(255, 255, 255, 0.15);
-
-            .dashicons {
-                color: #f48fb1;
-            }
+        &.commandify-badge-pattern .dashicons {
+            color: #f48fb1;
         }
     }
 

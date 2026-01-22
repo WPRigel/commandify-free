@@ -148,14 +148,16 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 			filtered = [ ...contextual, ...nonContextual ];
 		}
 
-		// Limit results
-		filtered = filtered.slice( 0, resultsPerPage );
-
 		// Apply filters (smart-default-view will handle post status filtering and grouping)
 		const filteredCommands = applyFilters( 'commandify.commands', filtered, { query, searchMode, isOpen, proReady, currentScreen, patternUpdate } );
 
 		// Ensure result is always an array
-		return Array.isArray( filteredCommands ) ? filteredCommands : filtered;
+		let finalCommands = Array.isArray( filteredCommands ) ? filteredCommands : filtered;
+
+		// Limit results AFTER filters to ensure user preference is respected
+		finalCommands = finalCommands.slice( 0, resultsPerPage );
+
+		return finalCommands;
 	}, [ filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate, proDataReady ] );
 
 	// When Pro is available but not yet ready, and we're on the initial default view,

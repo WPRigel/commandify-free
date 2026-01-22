@@ -129,6 +129,33 @@ function get_user_preferences_callback() {
 		),
 	);
 
+	// Clear Cache.
+	$actions[] = array(
+		'id'          => 'clear-user-cache',
+		'title'       => __( 'Clear My Cache', 'commandify' ),
+		'description' => __( 'Clear cache for your user session', 'commandify' ),
+		'category'    => 'settings',
+		'icon'        => 'dashicons-trash',
+		'type'        => 'action',
+		'callback'    => function () {
+			$user_id = get_current_user_id();
+			// Clear user-specific transients.
+			delete_transient( 'commandify_user_cache_' . $user_id );
+
+			// Also clear the main cache if user has permission.
+			if ( current_user_can( 'manage_options' ) ) {
+				Cache::clear();
+				delete_transient( 'commandify_menu_data' );
+			}
+
+			return array(
+				'success' => true,
+				'message' => __( 'Cache cleared successfully', 'commandify' ),
+				'reload'  => true,
+			);
+		},
+	);
+
 	// Reset to defaults.
 	$actions[] = array(
 		'id'          => 'reset-preferences',
@@ -147,6 +174,7 @@ function get_user_preferences_callback() {
 			return array(
 				'success' => true,
 				'message' => __( 'All preferences reset to defaults', 'commandify' ),
+				'reload'  => true,
 			);
 		},
 	);
@@ -159,10 +187,16 @@ function get_user_preferences_callback() {
 /**
  * Register settings command
  * Extends the commandify_register_commands hook
+ * Only shown to super admin (or admin if no super admin exists)
  */
 add_action(
 	'commandify_register_commands',
 	function () {
+		// Only register settings command for users who can manage Commandify settings.
+		if ( ! Settings::user_can_manage_commandify() ) {
+			return;
+		}
+
 		commandify_register_command(
 			array(
 				'id'          => 'open-settings',

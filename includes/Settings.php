@@ -20,9 +20,20 @@ class Settings {
 	private function __construct() {
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+
+		// Add user profile fields.
+		add_action( 'show_user_profile', array( $this, 'render_user_profile_fields' ) );
+		add_action( 'edit_user_profile', array( $this, 'render_user_profile_fields' ) );
+		add_action( 'personal_options_update', array( $this, 'save_user_profile_fields' ) );
+		add_action( 'edit_user_profile_update', array( $this, 'save_user_profile_fields' ) );
 	}
 
 	public function add_settings_page() {
+		// Check if user can manage Commandify settings.
+		if ( ! self::user_can_manage_commandify() ) {
+			return;
+		}
+
 		add_options_page(
 			__( 'Commandify Settings', 'commandify' ),
 			__( 'Commandify', 'commandify' ),
@@ -446,8 +457,12 @@ class Settings {
 	}
 
 	public function render_settings_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
+		if ( ! self::user_can_manage_commandify() ) {
+			wp_die(
+				esc_html__( 'You do not have sufficient permissions to access this page.', 'commandify' ),
+				esc_html__( 'Access Denied', 'commandify' ),
+				array( 'response' => 403 )
+			);
 		}
 
 		// Handle cache clear.
@@ -484,13 +499,12 @@ class Settings {
 			<hr>
 
 			<h2><?php esc_html_e( 'User Preferences', 'commandify' ); ?></h2>
-			<p><?php esc_html_e( 'Users can customize their own preferences by clicking their profile in the command palette.', 'commandify' ); ?></p>
+			<p><?php esc_html_e( 'Users can customize their personal command palette settings on their profile page (Users → Your Profile). These settings will override the global defaults.', 'commandify' ); ?></p>
 			<p><strong><?php esc_html_e( 'Available user preferences:', 'commandify' ); ?></strong></p>
 			<ul style="list-style: disc; margin-left: 2em;">
 				<li><?php esc_html_e( 'Keyboard shortcut override', 'commandify' ); ?></li>
 				<li><?php esc_html_e( 'Results per page', 'commandify' ); ?></li>
-				<li><?php esc_html_e( 'Search debounce delay', 'commandify' ); ?></li>
-				<li><?php esc_html_e( 'Hidden commands list', 'commandify' ); ?></li>
+				<li><?php esc_html_e( 'Clear cache button', 'commandify' ); ?></li>
 			</ul>
 		</div>
 		<?php
@@ -609,20 +623,7 @@ class Settings {
 			$sanitized['results_per_page'] = ( $value >= 10 && $value <= 100 ) ? $value : null;
 		}
 
-		if ( isset( $preferences['debounce_delay'] ) ) {
-			$value                       = absint( $preferences['debounce_delay'] );
-			$sanitized['debounce_delay'] = ( $value >= 0 && $value <= 1000 ) ? $value : null;
-		}
-
-		if ( isset( $preferences['hidden_commands'] ) ) {
-			$sanitized['hidden_commands'] = is_array( $preferences['hidden_commands'] )
-				? array_map( 'sanitize_key', $preferences['hidden_commands'] )
-				: array();
-		}
-
-		$updated_prefs = array_merge( $current_prefs, $sanitized );
-
-		return update_user_meta( $user_id, self::USER_PREFS_KEY, $updated_prefs );
+		return update_user_meta( $user_id, self::USER_PREFS_KEY, $sanitized );
 	}
 
 	public static function get_effective_preferences( $user_id = null ) {
@@ -631,12 +632,398 @@ class Settings {
 		$user_prefs      = self::get_user_preferences( $user_id );
 
 		return array(
-			'keyboard_shortcut'    => $user_prefs['keyboard_shortcut'] ?? $global_settings['keyboard_shortcut'],
-			'results_per_page'     => $user_prefs['results_per_page'] ?? $global_settings['results_per_page'],
-			'debounce_delay'       => $user_prefs['debounce_delay'] ?? $global_settings['debounce_delay'],
+			'keyboard_shortcut'    => $user_prefs['keyboard_shortcut'] !== null ? $user_prefs['keyboard_shortcut'] : $global_settings['keyboard_shortcut'],
+			'results_per_page'     => $user_prefs['results_per_page'] !== null ? $user_prefs['results_per_page'] : $global_settings['results_per_page'],
+			'debounce_delay'       => $user_prefs['debounce_delay'] !== null ? $user_prefs['debounce_delay'] : $global_settings['debounce_delay'],
 			'hidden_commands'      => $user_prefs['hidden_commands'] ?? array(),
 			'show_recent_commands' => $global_settings['show_recent_commands'] ?? true,
 		);
+	}
+
+	/**
+	 * Check if user can manage Commandify settings
+	 * Only super admin (multisite) or admin (if no super admin exists in single-site)
+	 *
+	 * @return bool
+	 */
+	public static function user_can_manage_commandify() {
+		// For multisite, only super admins can manage settings.
+		if ( is_multisite() ) {
+			return is_super_admin();
+		}
+
+		// For single-site, check if current user is super admin.
+		if ( is_super_admin() ) {
+			return true;
+		}
+
+		// If no super admin exists, allow administrators.
+		// Check if there are any super admins in the system.
+		$super_admins = get_super_admins();
+
+		// If no super admins exist, allow administrators.
+		if ( empty( $super_admins ) ) {
+			return current_user_can( 'manage_options' );
+		}
+
+		return false;
+	}
+
+	/**
+	 * Render user profile fields for Commandify preferences
+	 *
+	 * @param \WP_User $user The user object.
+	 */
+	public function render_user_profile_fields( $user ) {
+		$global_settings = $this->get_settings();
+		$user_prefs      = self::get_user_preferences( $user->ID );
+
+		// Keyboard shortcut presets (same as main settings).
+		$presets = array(
+			'mod+k'       => array(
+				'mac'     => __( '⌘ + K', 'commandify' ),
+				'windows' => __( 'Ctrl+K', 'commandify' ),
+			),
+			'mod+p'       => array(
+				'mac'     => __( '⌘ + P', 'commandify' ),
+				'windows' => __( 'Ctrl+P', 'commandify' ),
+			),
+			'mod+e'       => array(
+				'mac'     => __( '⌘ + E', 'commandify' ),
+				'windows' => __( 'Ctrl+E', 'commandify' ),
+			),
+			'mod+shift+k' => array(
+				'mac'     => __( '⌘ + ⇧ + K', 'commandify' ),
+				'windows' => __( 'Ctrl+Shift+K', 'commandify' ),
+			),
+			'alt+space'   => array(
+				'mac'     => __( '⌥Space', 'commandify' ),
+				'windows' => __( 'Alt+Space', 'commandify' ),
+			),
+			'mod+shift+p' => array(
+				'mac'     => __( '⌘ + ⇧ + P', 'commandify' ),
+				'windows' => __( 'Ctrl+Shift+P', 'commandify' ),
+			),
+			'mod+shift+e' => array(
+				'mac'     => __( '⌘ + ⇧ + E', 'commandify' ),
+				'windows' => __( 'Ctrl+Shift+E', 'commandify' ),
+			),
+			'mod+alt+k'   => array(
+				'mac'     => __( '⌘ + ⌥ + K', 'commandify' ),
+				'windows' => __( 'Ctrl+Alt+K', 'commandify' ),
+			),
+			'mod+alt+p'   => array(
+				'mac'     => __( '⌘ + ⌥ + P', 'commandify' ),
+				'windows' => __( 'Ctrl+Alt+P', 'commandify' ),
+			),
+			'shift+shift' => array(
+				'mac'     => __( '⇧ ⇧ (Double Shift)', 'commandify' ),
+				'windows' => __( 'Shift Shift (Double Shift)', 'commandify' ),
+			),
+			'mod+mod'     => array(
+				'mac'     => __( '⌘ ⌘ (Double Cmd)', 'commandify' ),
+				'windows' => __( 'Ctrl Ctrl (Double Ctrl)', 'commandify' ),
+			),
+			'alt+alt'     => array(
+				'mac'     => __( '⌥ ⌥ (Double Option)', 'commandify' ),
+				'windows' => __( 'Alt Alt (Double Alt)', 'commandify' ),
+			),
+		);
+		?>
+		<h2><?php esc_html_e( 'Commandify Preferences', 'commandify' ); ?></h2>
+		<p class="description">
+			<?php esc_html_e( 'Customize your personal command palette settings. These settings will override the global defaults.', 'commandify' ); ?>
+		</p>
+
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row">
+					<label for="commandify_keyboard_shortcut">
+						<?php esc_html_e( 'Keyboard Shortcut', 'commandify' ); ?>
+					</label>
+				</th>
+				<td>
+					<div class="commandify-shortcut-field">
+						<!-- Hidden input for form submission (stores mod format) -->
+						<input
+							type="hidden"
+							id="commandify_keyboard_shortcut"
+							name="commandify_keyboard_shortcut"
+							value="<?php echo esc_attr( $user_prefs['keyboard_shortcut'] ?: '' ); ?>"
+							class="commandify-shortcut-hidden-profile"
+						/>
+						<!-- Visible input for display (shows cmd/Ctrl based on OS) -->
+						<input
+							type="text"
+							class="regular-text commandify-shortcut-input-profile"
+							data-target="commandify_keyboard_shortcut"
+							value=""
+							placeholder="<?php echo esc_attr( $global_settings['keyboard_shortcut'] ); ?>"
+						/>
+
+						<!-- Quick presets -->
+						<div class="commandify-shortcut-presets" style="margin-top: 8px;">
+							<?php foreach ( $presets as $preset_value => $preset_labels ) : ?>
+								<button
+									type="button"
+									class="button button-small commandify-preset-btn-profile <?php echo ( $user_prefs['keyboard_shortcut'] ?: $global_settings['keyboard_shortcut'] ) === $preset_value ? 'button-primary' : ''; ?>"
+									data-shortcut="<?php echo esc_attr( $preset_value ); ?>"
+									data-target="commandify_keyboard_shortcut"
+									data-label-mac="<?php echo esc_attr( $preset_labels['mac'] ); ?>"
+									data-label-windows="<?php echo esc_attr( $preset_labels['windows'] ); ?>"
+									style="margin-right: 5px; margin-bottom: 5px;"
+								>
+									<!-- Label will be set by JavaScript based on OS -->
+								</button>
+							<?php endforeach; ?>
+						</div>
+
+						<p class="description" style="margin-top: 8px;">
+							<?php
+							printf(
+								/* translators: %s: Default keyboard shortcut */
+								esc_html__( 'Leave empty to use global default (%s). Click the field and press your keys, or use the preset buttons above.', 'commandify' ),
+								esc_html( $global_settings['keyboard_shortcut'] )
+							);
+							?>
+						</p>
+					</div>
+				</td>
+			</tr>
+
+			<tr>
+				<th scope="row">
+					<label for="commandify_results_per_page">
+						<?php esc_html_e( 'Results Per Page', 'commandify' ); ?>
+					</label>
+				</th>
+				<td>
+					<input
+						type="number"
+						name="commandify_results_per_page"
+						id="commandify_results_per_page"
+						value="<?php echo esc_attr( $user_prefs['results_per_page'] ?: '' ); ?>"
+						min="10"
+						max="100"
+						class="small-text"
+						placeholder="<?php echo esc_attr( $global_settings['results_per_page'] ); ?>"
+					/>
+					<p class="description">
+						<?php
+						printf(
+							/* translators: %d: Default results per page */
+							esc_html__( 'Leave empty to use global default (%d). Range: 10-100', 'commandify' ),
+							absint( $global_settings['results_per_page'] )
+						);
+						?>
+					</p>
+				</td>
+			</tr>
+
+			<tr>
+				<th scope="row">
+					<?php esc_html_e( 'Clear Cache', 'commandify' ); ?>
+				</th>
+				<td>
+					<button
+						type="button"
+						class="button button-secondary"
+						id="commandify_clear_cache_btn"
+						onclick="commandifyClearUserCache(<?php echo absint( $user->ID ); ?>)"
+					>
+						<?php esc_html_e( 'Clear My Cache', 'commandify' ); ?>
+					</button>
+					<p class="description">
+						<?php esc_html_e( 'Clear cached commands and search results for your user session.', 'commandify' ); ?>
+					</p>
+					<div id="commandify_cache_message" style="margin-top: 10px;"></div>
+				</td>
+			</tr>
+		</table>
+
+		<script type="text/javascript">
+		(function($) {
+			'use strict';
+
+			$(document).ready(function() {
+				// Detect OS
+				const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+
+				// Convert mod to cmd/Ctrl for display
+				function modToDisplay(value) {
+					if (!value) return value;
+					return value.replace(/\bmod\b/g, isMac ? 'cmd' : 'ctrl');
+				}
+
+				// Convert cmd/Ctrl back to mod for storage
+				function displayToMod(value) {
+					if (!value) return value;
+					return value.replace(/\b(cmd|ctrl)\b/gi, 'mod');
+				}
+
+				// Update preset button labels based on OS
+				$('.commandify-preset-btn-profile').each(function() {
+					const label = isMac
+						? $(this).data('label-mac')
+						: $(this).data('label-windows');
+					$(this).text(label);
+				});
+
+				// Convert stored values (mod) to display values (cmd/Ctrl) on page load
+				$('.commandify-shortcut-input-profile').each(function() {
+					const target = $(this).data('target');
+					const hiddenInput = $('#' + target);
+					const storedValue = hiddenInput.val() || '';
+					const displayValue = modToDisplay(storedValue);
+					$(this).val(displayValue);
+
+					// Set placeholder to the global default
+					const placeholderValue = $(this).attr('placeholder');
+					if (placeholderValue) {
+						$(this).attr('placeholder', modToDisplay(placeholderValue));
+					}
+				});
+
+				// Update hidden input when visible input changes (manual typing)
+				$('.commandify-shortcut-input-profile').on('blur', function() {
+					const displayValue = $(this).val();
+					const storedValue = displayToMod(displayValue);
+					const target = $(this).data('target');
+					$('#' + target).val(storedValue);
+				});
+
+				// Update preset buttons based on current value
+				function updatePresetButtons(target, value) {
+					$('.commandify-preset-btn-profile[data-target="' + target + '"]')
+						.removeClass('button-primary')
+						.filter('[data-shortcut="' + value + '"]')
+						.addClass('button-primary');
+				}
+
+				// Initialize preset buttons based on current value
+				$('.commandify-shortcut-input-profile').each(function() {
+					const target = $(this).data('target');
+					const hiddenInput = $('#' + target);
+					const storedValue = hiddenInput.val() || '';
+
+					if (storedValue) {
+						updatePresetButtons(target, storedValue);
+					}
+				});
+
+				// Preset buttons
+				$('.commandify-preset-btn-profile').on('click', function(e) {
+					e.preventDefault();
+					const shortcut = $(this).data('shortcut');
+					const target = $(this).data('target');
+
+					// Store as mod
+					$('#' + target).val(shortcut);
+
+					// Display as cmd/Ctrl
+					const displayValue = modToDisplay(shortcut);
+					$('.commandify-shortcut-input-profile[data-target="' + target + '"]').val(displayValue);
+
+					updatePresetButtons(target, shortcut);
+				});
+
+				// Update preset buttons when manually typing
+				$('.commandify-shortcut-input-profile').on('input', function() {
+					const displayValue = $(this).val();
+					const storedValue = displayToMod(displayValue);
+					const target = $(this).data('target');
+
+					$('#' + target).val(storedValue);
+					updatePresetButtons(target, storedValue);
+				});
+
+				// Ensure hidden input is updated before form submission
+				$('form#your-profile').on('submit', function() {
+					$('.commandify-shortcut-input-profile').each(function() {
+						const displayValue = $(this).val();
+						const storedValue = displayToMod(displayValue);
+						const target = $(this).data('target');
+						$('#' + target).val(storedValue);
+					});
+				});
+			});
+		})(jQuery);
+
+		function commandifyClearUserCache(userId) {
+			const button = document.getElementById('commandify_clear_cache_btn');
+			const messageDiv = document.getElementById('commandify_cache_message');
+
+			button.disabled = true;
+			button.textContent = '<?php echo esc_js( __( 'Clearing...', 'commandify' ) ); ?>';
+
+			fetch('<?php echo esc_url( rest_url( 'commandify/v1/user/clear-cache' ) ); ?>', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'X-WP-Nonce': '<?php echo esc_js( wp_create_nonce( 'wp_rest' ) ); ?>'
+				},
+				body: JSON.stringify({ user_id: userId })
+			})
+			.then(response => response.json())
+			.then(data => {
+				if (data.success) {
+					messageDiv.innerHTML = '<div class="notice notice-success inline"><p>' + data.message + '</p></div>';
+				} else {
+					messageDiv.innerHTML = '<div class="notice notice-error inline"><p>' + (data.message || '<?php echo esc_js( __( 'Failed to clear cache', 'commandify' ) ); ?>') + '</p></div>';
+				}
+			})
+			.catch(error => {
+				messageDiv.innerHTML = '<div class="notice notice-error inline"><p><?php echo esc_js( __( 'Error clearing cache', 'commandify' ) ); ?></p></div>';
+			})
+			.finally(() => {
+				button.disabled = false;
+				button.textContent = '<?php echo esc_js( __( 'Clear My Cache', 'commandify' ) ); ?>';
+				setTimeout(() => {
+					messageDiv.innerHTML = '';
+				}, 3000);
+			});
+		}
+		</script>
+		<?php
+	}
+
+	/**
+	 * Save user profile fields for Commandify preferences
+	 *
+	 * @param int $user_id The user ID.
+	 */
+	public function save_user_profile_fields( $user_id ) {
+		if ( ! current_user_can( 'edit_user', $user_id ) ) {
+			return;
+		}
+
+		$preferences = array();
+
+		// Keyboard Shortcut - only save if not empty.
+		if ( isset( $_POST['commandify_keyboard_shortcut'] ) ) {
+			$shortcut = sanitize_text_field( wp_unslash( $_POST['commandify_keyboard_shortcut'] ) );
+			if ( '' !== $shortcut ) {
+				$preferences['keyboard_shortcut'] = $shortcut;
+			} else {
+				// Empty means reset to global default.
+				$preferences['keyboard_shortcut'] = null;
+			}
+		}
+
+		// Results Per Page - only save if not empty.
+		if ( isset( $_POST['commandify_results_per_page'] ) ) {
+			$results = absint( $_POST['commandify_results_per_page'] );
+			if ( $results > 0 ) {
+				$preferences['results_per_page'] = $results;
+			} else {
+				// Empty or 0 means reset to global default.
+				$preferences['results_per_page'] = null;
+			}
+		}
+
+
+		// Always update preferences to allow resetting to null.
+		self::update_user_preferences( $preferences, $user_id );
 	}
 }
 
