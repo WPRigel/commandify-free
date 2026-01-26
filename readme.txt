@@ -4,7 +4,7 @@ Tags: admin search, navigation tools, instant action, productivity tools, comman
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -334,6 +334,7 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * [Improvement] Command Reload System: Exposed global `window.commandifyReloadCommands` function for external scripts to trigger command list refresh without events.
 * [Improvement] Component Styling: Enhanced CommandItem component with conditional class application using classNames utility for better CSS management.
 * [Fix] WooCommerce Customer Lookup: Fixed customer search issues - improved query performance and result accuracy for large customer databases.
+* [Fix] Update Checking: Resolved issues with WordPress update checks, ensuring accurate detection and display of available core, plugin, and theme updates.
 * [Fix] Dark Mode Event Handling: Fixed `commandify-reload-commands` event not triggering - moved event dispatch outside conditional block to ensure it always fires.
 * [Fix] Theme Initialization: Fixed initial theme detection to properly read from cookie on palette open - ensures theme persists across page loads without delay.
 * [Fix] Overlay Data Attribute: Fixed direct data attribute updates on `.commandify-overlay` element - ensures theme changes reflect immediately in CSS without React state updates.
