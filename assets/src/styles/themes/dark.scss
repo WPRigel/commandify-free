@@ -1,0 +1,666 @@
+/**
+ * Dark Mode Theme for Command Palette
+ *
+ * This dark mode only applies to the command palette overlay itself,
+ * not the entire WordPress admin or frontend site.
+ *
+ * All styles are scoped under [data-commandify-theme="dark"] to allow
+ * dynamic theme switching via JavaScript.
+ */
+
+// Dark mode color variables
+$dark-bg-primary: #1e1e1e;
+$dark-bg-secondary: #2d2d2d;
+$dark-bg-tertiary: #3a3a3a;
+$dark-bg-hover: #404040;
+$dark-text-primary: #e4e4e7;
+$dark-text-secondary: #a1a1aa;
+$dark-border: #3f3f46;
+$dark-overlay: rgba(0, 0, 0, 0.8);
+$dark-primary: #60a5fa;
+$dark-primary-hover: #3b82f6;
+$dark-success: #4ade80;
+$dark-error: #f87171;
+$dark-warning: #fbbf24;
+
+// Dark mode styles - scoped to data attribute with high specificity to override light mode
+[data-commandify-theme="dark"] {
+    // Overlay background
+    &.commandify-overlay.commandify-overlay {
+        background: $dark-overlay;
+        transition: background 0.2s ease;
+    }
+
+    // Palette container - increase specificity to override light mode
+    &.commandify-overlay.commandify-overlay .commandify-palette {
+        background: $dark-bg-primary;
+        color: $dark-text-primary;
+        box-shadow: 0 4px 32px rgba(0, 0, 0, 0.5);
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    // Progress bar
+    &.commandify-overlay.commandify-overlay .commandify-progress-bar {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-progress-bar-fill {
+        background: $dark-primary;
+    }
+
+    // Breadcrumb
+    &.commandify-overlay.commandify-overlay .commandify-breadcrumb {
+        background: $dark-bg-secondary;
+        border-bottom-color: $dark-border;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-back-button {
+        &:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .dashicons {
+            color: $dark-text-secondary;
+        }
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-breadcrumb-text {
+        color: $dark-text-primary;
+    }
+
+    // Search input
+    &.commandify-overlay.commandify-overlay .commandify-search {
+        background: $dark-bg-primary;
+        border-bottom-color: $dark-border;
+        transition: background 0.2s ease, border-color 0.2s ease;
+
+        .dashicons {
+            color: $dark-text-secondary;
+        }
+
+        &-input {
+            color: $dark-text-primary;
+            caret-color: $dark-text-primary;
+
+            &::placeholder {
+                color: $dark-text-secondary;
+            }
+        }
+
+        &-time {
+            color: $dark-text-secondary;
+        }
+    }
+
+    // Search loading indicator
+    &.commandify-overlay.commandify-overlay .commandify-search-loading {
+        color: $dark-text-secondary;
+
+        .dashicons {
+            color: $dark-text-secondary;
+        }
+    }
+
+    // Results container
+    &.commandify-overlay.commandify-overlay .commandify-results {
+        background: $dark-bg-primary;
+        transition: background 0.2s ease;
+    }
+
+    // Command group header
+    &.commandify-overlay.commandify-overlay .commandify-group-header {
+        background: $dark-bg-secondary;
+        border: 1px solid $dark-border;
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-group-title {
+        color: $dark-text-secondary;
+    }
+
+    // Skeleton loader
+    &.commandify-overlay.commandify-overlay .commandify-command.commandify-skeleton {
+        border-bottom-color: $dark-border !important;
+
+        .commandify-skeleton-icon,
+        .commandify-skeleton-title,
+        .commandify-skeleton-description {
+            background: linear-gradient(
+                90deg,
+                $dark-bg-secondary 0%,
+                $dark-bg-tertiary 20%,
+                $dark-bg-secondary 40%,
+                $dark-bg-secondary 100%
+            ) !important;
+        }
+    }
+
+    // Command items
+    &.commandify-overlay.commandify-overlay .commandify-command {
+        &.is-selected {
+            background: #4a5568;
+            color: #fff;
+
+            .commandify-command-description,
+            .commandify-command-badge {
+                color: rgba(255, 255, 255, 0.9);
+            }
+
+            .dashicons,
+            i {
+                color: #fff;
+            }
+        }
+
+        &:hover:not(.is-selected):not(.is-disabled) {
+            background: $dark-bg-hover;
+        }
+
+        &-title {
+            color: $dark-text-primary;
+        }
+
+        &-description {
+            color: $dark-text-secondary;
+        }
+
+        &-icon {
+            .dashicons,
+            i {
+                color: $dark-text-secondary;
+            }
+        }
+
+        // Badge colors for dark mode
+        &-badge {
+            &.commandify-badge-navigation .dashicons {
+                color: #60a5fa;
+            }
+
+            &.commandify-badge-action .dashicons {
+                color: #fb923c;
+            }
+
+            &.commandify-badge-search .dashicons {
+                color: #c084fc;
+            }
+
+            &.commandify-badge-submenu .dashicons {
+                color: #4ade80;
+            }
+
+            &.commandify-badge-setting .dashicons {
+                color: #fbbf24;
+            }
+
+            &.commandify-badge-pattern .dashicons {
+                color: #f472b6;
+            }
+        }
+
+        // When selected, lighten badge colors
+        &.is-selected .commandify-command-badge {
+            &.commandify-badge-navigation .dashicons {
+                color: #dbeafe;
+            }
+            &.commandify-badge-action .dashicons {
+                color: #fed7aa;
+            }
+            &.commandify-badge-search .dashicons {
+                color: #e9d5ff;
+            }
+            &.commandify-badge-submenu .dashicons {
+                color: #bbf7d0;
+            }
+            &.commandify-badge-setting .dashicons {
+                color: #fef3c7;
+            }
+            &.commandify-badge-pattern .dashicons {
+                color: #fbcfe8;
+            }
+        }
+    }
+
+    // Favorite button
+    &.commandify-overlay.commandify-overlay .commandify-favorite-btn {
+        color: #6b7280;
+
+        &:hover {
+            color: #fbbf24;
+        }
+
+        &.is-favorite {
+            color: #fbbf24;
+        }
+    }
+
+    // Enter indicator
+    &.commandify-overlay.commandify-overlay .commandify-enter-indicator {
+        color: $dark-text-secondary;
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-command.is-selected .commandify-enter-indicator {
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    // New tab indicator
+    &.commandify-overlay.commandify-overlay .commandify-new-tab-indicator {
+        color: $dark-primary;
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-command.is-selected .commandify-new-tab-indicator {
+        color: #ffffff;
+    }
+
+    // Loading state
+    &.commandify-overlay.commandify-overlay .commandify-loading {
+        color: $dark-text-secondary;
+
+        .dashicons {
+            color: $dark-text-secondary;
+        }
+
+        span:last-child {
+            color: $dark-text-secondary;
+        }
+    }
+
+    // Empty state
+    &.commandify-overlay.commandify-overlay .commandify-empty {
+        color: $dark-text-secondary;
+
+        .dashicons {
+            color: $dark-text-secondary;
+        }
+
+        p {
+            color: $dark-text-secondary;
+        }
+
+        .commandify-empty-title {
+            color: $dark-text-primary;
+        }
+
+        .commandify-empty-hint {
+            color: $dark-text-secondary;
+        }
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-empty-suggestions-title {
+        color: $dark-text-primary;
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-empty-suggestions-list li {
+        color: $dark-text-secondary;
+    }
+
+    // Footer
+    &.commandify-overlay.commandify-overlay .commandify-footer {
+        background: $dark-bg-secondary;
+        border-top-color: $dark-border;
+        color: $dark-text-secondary;
+        transition: background 0.2s ease, border-color 0.2s ease;
+
+        kbd {
+            background: $dark-bg-tertiary;
+            border-color: $dark-border;
+            color: $dark-text-primary;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-footer-help {
+        background: $dark-bg-tertiary;
+        border-color: $dark-border;
+        color: $dark-text-primary;
+
+        .dashicons {
+            color: $dark-text-secondary;
+        }
+
+        &:hover {
+            background: $dark-bg-hover;
+            border-color: #52525b;
+        }
+
+        &:focus {
+            border-color: $dark-primary;
+            box-shadow: 0 0 0 1px $dark-primary;
+        }
+    }
+
+    &.commandify-overlay.commandify-overlay .commandify-footer-count {
+        color: $dark-text-secondary;
+    }
+
+    // Custom preview
+    .commandify-preview-custom {
+        .preview-meta {
+            color: $dark-text-secondary;
+        }
+    }
+
+    // Toast notifications (if present)
+    .commandify-toast {
+        background: $dark-bg-secondary;
+        color: $dark-text-primary;
+        border-color: $dark-border;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+
+        &--success {
+            background: rgba(74, 222, 128, 0.15);
+            border-color: $dark-success;
+            color: $dark-success;
+        }
+
+        &--error {
+            background: rgba(248, 113, 113, 0.15);
+            border-color: $dark-error;
+            color: $dark-error;
+        }
+
+        &--warning {
+            background: rgba(251, 191, 36, 0.15);
+            border-color: $dark-warning;
+            color: $dark-warning;
+        }
+
+        &-close {
+            color: $dark-text-secondary;
+
+            &:hover {
+                color: $dark-text-primary;
+            }
+        }
+    }
+
+    // Confirm dialog
+    .commandify-confirm-overlay {
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .commandify-confirm-dialog {
+        background: $dark-bg-primary;
+        border-color: $dark-border;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+        .commandify-confirm-title {
+            color: $dark-text-primary;
+        }
+
+        .commandify-confirm-message {
+            color: $dark-text-secondary;
+        }
+
+        .commandify-confirm-button {
+            &--primary {
+                background: $dark-primary;
+                border-color: $dark-primary;
+                color: #fff;
+
+                &:hover {
+                    background: $dark-primary-hover;
+                    border-color: $dark-primary-hover;
+                }
+            }
+
+            &--danger {
+                background: $dark-error;
+                border-color: $dark-error;
+
+                &:hover {
+                    background: #ef4444;
+                    border-color: #ef4444;
+                }
+            }
+
+            &--secondary {
+                background: transparent;
+                border-color: $dark-border;
+                color: $dark-text-primary;
+
+                &:hover {
+                    background: $dark-bg-hover;
+                    border-color: #52525b;
+                }
+            }
+        }
+    }
+
+    // Form modals
+    &.components-modal__screen-overlay.commandify-form-modal.commandify-form-modal,
+    .commandify-form-modal.commandify-form-modal.components-modal__screen-overlay {
+        background: rgba(0, 0, 0, 0.7);
+
+        .components-modal__frame {
+            background: $dark-bg-primary;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .components-modal__header {
+            background: $dark-bg-primary;
+            border-bottom-color: $dark-border;
+
+            h1 {
+                color: $dark-text-primary;
+            }
+
+            .components-modal__header-close {
+                &:hover {
+                    background: rgba(255, 255, 255, 0.1);
+                }
+
+                svg {
+                    fill: $dark-text-secondary;
+                }
+            }
+        }
+
+        .components-modal__content {
+            background: $dark-bg-primary;
+        }
+
+        .commandify-form-description {
+            color: $dark-text-secondary;
+        }
+
+        .commandify-form-content-html {
+            .commandify-address-section {
+                background: $dark-bg-secondary;
+                border-color: $dark-border;
+
+                h4 {
+                    color: $dark-text-primary;
+
+                    .dashicons {
+                        color: $dark-text-secondary;
+                    }
+                }
+
+                p {
+                    color: $dark-text-primary;
+                }
+
+                .empty-address {
+                    color: $dark-text-secondary;
+                }
+            }
+
+            .commandify-address-table {
+                th {
+                    color: $dark-text-secondary;
+                }
+
+                td {
+                    color: $dark-text-primary;
+                }
+
+                tr {
+                    border-bottom-color: rgba(255, 255, 255, 0.05);
+                }
+            }
+
+            table:not(.commandify-address-table) {
+                th, td {
+                    border-bottom-color: $dark-border;
+                }
+
+                th {
+                    background: $dark-bg-secondary;
+                }
+            }
+
+            a {
+                color: $dark-primary;
+            }
+        }
+
+        .commandify-form-field-label {
+            color: $dark-text-primary;
+        }
+
+        .commandify-form-required {
+            color: $dark-error;
+        }
+
+        .commandify-form-field-error {
+            color: $dark-error;
+        }
+
+        .commandify-form-field-help {
+            color: $dark-text-secondary;
+        }
+
+        // Radio button group dark mode styles
+        .commandify-radio-option {
+            border-color: $dark-border;
+            background: $dark-bg-secondary;
+
+            &:hover {
+                border-color: $dark-primary;
+                background: rgba(83, 155, 245, 0.1);
+            }
+
+            &.is-selected {
+                border-color: $dark-primary;
+                background: rgba(83, 155, 245, 0.15);
+                box-shadow: 0 0 0 1px $dark-primary;
+            }
+
+            .commandify-radio-label {
+                color: $dark-text-primary;
+            }
+        }
+
+        .commandify-form-actions {
+            border-top-color: $dark-border;
+        }
+
+        .components-text-control__input,
+        .components-textarea-control__input,
+        .components-select-control__input {
+            background: $dark-bg-secondary;
+            border-color: $dark-border;
+            color: $dark-text-primary;
+
+            &:focus {
+                border-color: $dark-primary;
+                box-shadow: 0 0 0 1px $dark-primary;
+            }
+
+            &.has-error {
+                border-color: $dark-error;
+            }
+        }
+
+        .components-button {
+            &.is-primary {
+                background: $dark-primary;
+                border-color: $dark-primary;
+                color: #fff;
+
+                &:hover:not(:disabled) {
+                    background: $dark-primary-hover;
+                    border-color: $dark-primary-hover;
+                }
+            }
+
+            &.is-secondary {
+                background: transparent;
+                border-color: $dark-border;
+                color: $dark-text-primary;
+
+                &:hover:not(:disabled) {
+                    background: $dark-bg-hover;
+                    border-color: #52525b;
+                }
+            }
+        }
+    }
+
+    // Help modal
+    .commandify-help-modal {
+        background: $dark-bg-primary;
+
+        .commandify-help-header {
+            background: $dark-bg-primary;
+            border-bottom-color: $dark-border;
+            color: $dark-text-primary;
+        }
+
+        .commandify-help-content {
+            color: $dark-text-secondary;
+        }
+
+        .commandify-help-section-title {
+            color: $dark-text-primary;
+        }
+
+        kbd {
+            background: $dark-bg-tertiary;
+            border-color: $dark-border;
+            color: $dark-text-primary;
+        }
+
+        .commandify-help-shortcut {
+            border-bottom-color: $dark-border;
+        }
+    }
+
+    // Error boundary
+    .commandify-error-boundary {
+        background: $dark-bg-primary;
+        color: $dark-text-primary;
+
+        .commandify-error-title {
+            color: $dark-error;
+        }
+
+        .commandify-error-message {
+            background: $dark-bg-secondary;
+            border-color: $dark-border;
+            color: $dark-text-secondary;
+        }
+
+        .commandify-error-button {
+            background: $dark-primary;
+            border-color: $dark-primary;
+
+            &:hover {
+                background: $dark-primary-hover;
+                border-color: $dark-primary-hover;
+            }
+        }
+    }
+
+    // Skeleton loader
+    .commandify-skeleton {
+        background: linear-gradient(
+            90deg,
+            $dark-bg-secondary 25%,
+            $dark-bg-tertiary 50%,
+            $dark-bg-secondary 75%
+        );
+        background-size: 200% 100%;
+    }
+}

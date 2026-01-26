@@ -305,6 +305,52 @@ function FormModal( { form, command, onSubmit, onClose, isExecuting, updatedFiel
 				/>
 			);
 
+		case 'radio': {
+			let options = [];
+
+			if ( Array.isArray( field.options ) ) {
+				options = field.options.map( ( option ) => {
+					if ( typeof option === 'object' && option !== null ) {
+						return {
+							label: option.label ?? option.value ?? '',
+							value: option.value ?? option.label ?? '',
+						};
+					}
+
+					return {
+						label: option,
+						value: option,
+					};
+				} );
+			} else if ( field.options && typeof field.options === 'object' ) {
+				options = Object.entries( field.options ).map( ( [ optionValue, optionLabel ] ) => ( {
+					label: optionLabel,
+					value: optionValue,
+				} ) );
+			}
+
+			return (
+				<div className="commandify-radio-group">
+					{options.map( ( option ) => (
+						<label
+							key={option.value}
+							className={`commandify-radio-option ${ value === option.value ? 'is-selected' : '' }`}
+						>
+							<input
+								type="radio"
+								name={field.name}
+								value={option.value}
+								checked={value === option.value}
+								onChange={( e ) => handleFieldChange( field.name, e.target.value )}
+								disabled={isExecuting}
+							/>
+							<span className="commandify-radio-label">{option.label}</span>
+						</label>
+					) )}
+				</div>
+			);
+		}
+
 		case 'select': {
 			let options = [];
 

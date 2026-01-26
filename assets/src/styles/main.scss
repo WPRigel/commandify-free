@@ -15,6 +15,9 @@ $overlay: rgba(0, 0, 0, 0.5);
 @import 'error-boundary';
 @import 'help';
 
+// Import themes
+@import 'themes/dark';
+
 // Reset and isolation for theme independence
 // This ensures frontend themes don't affect the command palette
 // Using double-class for increased specificity without excessive !important
@@ -301,6 +304,42 @@ $overlay: rgba(0, 0, 0, 0.5);
     margin: 8px 0;
     background: $background;
     border: none;
+}
+
+// Command group
+.commandify-overlay.commandify-overlay .commandify-group {
+    margin-bottom: 8px;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.commandify-overlay.commandify-overlay .commandify-group-header {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f6f7f7;
+    border-radius: 4px;
+    margin-bottom: 4px;
+}
+
+.commandify-overlay.commandify-overlay .commandify-group-icon {
+    margin-right: 8px;
+    font-size: 14px;
+}
+
+.commandify-overlay.commandify-overlay .commandify-group-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: $text-secondary;
+}
+
+.commandify-overlay.commandify-overlay .commandify-group-items {
+    display: flex;
+    flex-direction: column;
 }
 
 // Command item
@@ -1231,6 +1270,50 @@ $overlay: rgba(0, 0, 0, 0.5);
         font-size: 12px;
         color: $text-secondary;
         font-style: italic;
+    }
+
+    // Radio button group styles
+    .commandify-radio-group {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px;
+    }
+
+    .commandify-radio-option {
+        display: flex !important;
+        align-items: flex-start;
+        padding: 12px 16px;
+        border: 1px solid $border-color;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        background: $background;
+
+        &:hover {
+            border-color: $primary-color;
+            background: rgba(34, 113, 177, 0.04);
+        }
+
+        &.is-selected {
+            border-color: $primary-color;
+            background: rgba(34, 113, 177, 0.08);
+            box-shadow: 0 0 0 1px $primary-color;
+        }
+
+        input[type="radio"] {
+            margin-top: 2px;
+            margin-right: 12px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .commandify-radio-label {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.5;
+            color: $text-primary;
+            cursor: pointer;
+        }
     }
 
     .commandify-form-actions {

@@ -149,27 +149,33 @@ class Assets {
 		// Allow Pro features to enrich commands (add metadata, state, etc.)
 		$commands = apply_filters( 'commandify_get_commands', $commands );
 
+		// Build localized data array
+		$localized_data = array(
+			'nonce'         => wp_create_nonce( 'wp_rest' ),
+			'apiUrl'        => rest_url( 'commandify/v1' ),
+			'userId'        => get_current_user_id(),
+			'isRTL'         => is_rtl(),
+			'isAdmin'       => $is_admin,
+			'preferences'   => $preferences,
+			'currentScreen' => $screen_id,
+			'postId'        => $post_id,
+			'postType'      => $post_type,
+			// Phase 8: For context-aware scoring
+			'adminPage'     => $admin_page,
+			// Phase 8: Current admin page (e.g., 'plugins.php')
+			'isBlockEditor' => $is_block_editor,
+			'commands'      => $commands,
+			'debug'         => defined( 'WP_DEBUG' ) && WP_DEBUG,
+			// Enable debug logging
+		);
+
+		// Allow Pro features to add data to localized script
+		$localized_data = apply_filters( 'commandify_localize_data', $localized_data );
+
 		wp_localize_script(
 			'commandify',
 			'commandifyData',
-			array(
-				'nonce'         => wp_create_nonce( 'wp_rest' ),
-				'apiUrl'        => rest_url( 'commandify/v1' ),
-				'userId'        => get_current_user_id(),
-				'isRTL'         => is_rtl(),
-				'isAdmin'       => $is_admin,
-				'preferences'   => $preferences,
-				'currentScreen' => $screen_id,
-				'postId'        => $post_id,
-				'postType'      => $post_type,
-				// Phase 8: For context-aware scoring
-												'adminPage' => $admin_page,
-				// Phase 8: Current admin page (e.g., 'plugins.php')
-												'isBlockEditor' => $is_block_editor,
-				'commands'      => $commands,
-				'debug'         => defined( 'WP_DEBUG' ) && WP_DEBUG,
-			// Enable debug logging
-			)
+			$localized_data
 		);
 	}
 
