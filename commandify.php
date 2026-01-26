@@ -99,7 +99,6 @@ function load_command_files() {
 	require_once COMMANDIFY_PATH . 'includes/core-commands/search-commands.php';
 	require_once COMMANDIFY_PATH . 'includes/core-commands/installation-commands.php';
 	require_once COMMANDIFY_PATH . 'includes/core-commands/plugin-theme-commands.php';
-	require_once COMMANDIFY_PATH . 'includes/core-commands/user-commands.php';
 }
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\load_command_files', 2 );
 

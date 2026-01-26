@@ -135,6 +135,45 @@ function FormModal( { form, command, onSubmit, onClose, isExecuting, updatedFiel
 		}
 	}, [] );
 
+	// Apply dark mode to modal overlay
+	useEffect( () => {
+		const applyDarkMode = () => {
+			// Find the modal overlay created by WordPress Modal component
+			const modalOverlay = document.querySelector( '.components-modal__screen-overlay' );
+			const paletteOverlay = document.querySelector( '.commandify-overlay' );
+
+			if ( modalOverlay && paletteOverlay ) {
+				const theme = paletteOverlay.getAttribute( 'data-commandify-theme' );
+				if ( theme ) {
+					modalOverlay.setAttribute( 'data-commandify-theme', theme );
+				}
+			}
+		};
+
+		// Apply immediately
+		const timer = setTimeout( applyDarkMode, 10 );
+
+		// Also watch for theme changes on the palette
+		const observer = new MutationObserver( ( mutations ) => {
+			mutations.forEach( ( mutation ) => {
+				if ( mutation.type === 'attributes' && mutation.attributeName === 'data-commandify-theme' ) {
+					applyDarkMode();
+				}
+			} );
+		} );
+
+		const paletteOverlay = document.querySelector( '.commandify-overlay' );
+		if ( paletteOverlay ) {
+			observer.observe( paletteOverlay, { attributes: true } );
+		}
+
+		return () => {
+			clearTimeout( timer );
+			observer.disconnect();
+		};
+	}, [] );
+
+	// Focus first input
 	useEffect( () => {
 		const timer = setTimeout( () => {
 			const firstInput = document.querySelector( '.commandify-form-modal input, .commandify-form-modal textarea, .commandify-form-modal select' );

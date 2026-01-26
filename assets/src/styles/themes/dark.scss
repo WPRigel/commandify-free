@@ -427,173 +427,427 @@ $dark-warning: #fbbf24;
         }
     }
 
-    // Form modals
-    &.components-modal__screen-overlay.commandify-form-modal.commandify-form-modal,
-    .commandify-form-modal.commandify-form-modal.components-modal__screen-overlay {
-        background: rgba(0, 0, 0, 0.7);
-
-        .components-modal__frame {
-            background: $dark-bg-primary;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-        }
-
-        .components-modal__header {
-            background: $dark-bg-primary;
-            border-bottom-color: $dark-border;
-
-            h1 {
-                color: $dark-text-primary;
-            }
-
-            .components-modal__header-close {
-                &:hover {
-                    background: rgba(255, 255, 255, 0.1);
-                }
-
-                svg {
-                    fill: $dark-text-secondary;
-                }
-            }
-        }
-
-        .components-modal__content {
-            background: $dark-bg-primary;
-        }
-
-        .commandify-form-description {
+    // Custom preview
+    .commandify-preview-custom {
+        .preview-meta {
             color: $dark-text-secondary;
         }
+    }
 
-        .commandify-form-content-html {
-            .commandify-address-section {
-                background: $dark-bg-secondary;
-                border-color: $dark-border;
+    // Toast notifications (if present)
+    .commandify-toast {
+        background: $dark-bg-secondary;
+        color: $dark-text-primary;
+        border-color: $dark-border;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
 
-                h4 {
-                    color: $dark-text-primary;
-
-                    .dashicons {
-                        color: $dark-text-secondary;
-                    }
-                }
-
-                p {
-                    color: $dark-text-primary;
-                }
-
-                .empty-address {
-                    color: $dark-text-secondary;
-                }
-            }
-
-            .commandify-address-table {
-                th {
-                    color: $dark-text-secondary;
-                }
-
-                td {
-                    color: $dark-text-primary;
-                }
-
-                tr {
-                    border-bottom-color: rgba(255, 255, 255, 0.05);
-                }
-            }
-
-            table:not(.commandify-address-table) {
-                th, td {
-                    border-bottom-color: $dark-border;
-                }
-
-                th {
-                    background: $dark-bg-secondary;
-                }
-            }
-
-            a {
-                color: $dark-primary;
-            }
+        &--success {
+            background: rgba(74, 222, 128, 0.15);
+            border-color: $dark-success;
+            color: $dark-success;
         }
 
-        .commandify-form-field-label {
-            color: $dark-text-primary;
-        }
-
-        .commandify-form-required {
+        &--error {
+            background: rgba(248, 113, 113, 0.15);
+            border-color: $dark-error;
             color: $dark-error;
         }
 
-        .commandify-form-field-error {
-            color: $dark-error;
+        &--warning {
+            background: rgba(251, 191, 36, 0.15);
+            border-color: $dark-warning;
+            color: $dark-warning;
         }
 
-        .commandify-form-field-help {
+        &-close {
             color: $dark-text-secondary;
-        }
-
-        // Radio button group dark mode styles
-        .commandify-radio-option {
-            border-color: $dark-border;
-            background: $dark-bg-secondary;
 
             &:hover {
-                border-color: $dark-primary;
-                background: rgba(83, 155, 245, 0.1);
-            }
-
-            &.is-selected {
-                border-color: $dark-primary;
-                background: rgba(83, 155, 245, 0.15);
-                box-shadow: 0 0 0 1px $dark-primary;
-            }
-
-            .commandify-radio-label {
                 color: $dark-text-primary;
             }
         }
+    }
 
-        .commandify-form-actions {
-            border-top-color: $dark-border;
-        }
+    // Confirm dialog
+    .commandify-confirm-overlay {
+        background: rgba(0, 0, 0, 0.7);
+    }
 
-        .components-text-control__input,
-        .components-textarea-control__input,
-        .components-select-control__input {
-            background: $dark-bg-secondary;
-            border-color: $dark-border;
+    .commandify-confirm-dialog {
+        background: $dark-bg-primary;
+        border-color: $dark-border;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+        .commandify-confirm-title {
             color: $dark-text-primary;
-
-            &:focus {
-                border-color: $dark-primary;
-                box-shadow: 0 0 0 1px $dark-primary;
-            }
-
-            &.has-error {
-                border-color: $dark-error;
-            }
         }
 
-        .components-button {
-            &.is-primary {
+        .commandify-confirm-message {
+            color: $dark-text-secondary;
+        }
+
+        .commandify-confirm-button {
+            &--primary {
                 background: $dark-primary;
                 border-color: $dark-primary;
                 color: #fff;
 
-                &:hover:not(:disabled) {
+                &:hover {
                     background: $dark-primary-hover;
                     border-color: $dark-primary-hover;
                 }
             }
 
-            &.is-secondary {
+            &--danger {
+                background: $dark-error;
+                border-color: $dark-error;
+
+                &:hover {
+                    background: #ef4444;
+                    border-color: #ef4444;
+                }
+            }
+
+            &--secondary {
                 background: transparent;
                 border-color: $dark-border;
                 color: $dark-text-primary;
 
-                &:hover:not(:disabled) {
+                &:hover {
                     background: $dark-bg-hover;
                     border-color: #52525b;
                 }
+            }
+        }
+    }
+}
+
+// Form modal dark mode (separate overlay element - WordPress creates a separate overlay)
+// Modal receives data-commandify-theme attribute via JavaScript
+// Apply to ALL WordPress modals when dark mode is active
+.components-modal__screen-overlay[data-commandify-theme="dark"] {
+    background: rgba(0, 0, 0, 0.7);
+
+    // Override WordPress popover component (for ComboboxControl dropdowns)
+    .components-popover {
+        z-index: 1000000 !important;
+    }
+
+    .components-modal__frame {
+        background: $dark-bg-primary !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+        // Override any white/light backgrounds
+        * {
+            &[style*="background: #fff"],
+            &[style*="background: white"],
+            &[style*="background-color: #fff"],
+            &[style*="background-color: white"],
+            &[style*="background: rgb(255, 255, 255)"] {
+                background: $dark-bg-primary !important;
+            }
+        }
+    }
+
+    .components-modal__header {
+        background: $dark-bg-primary;
+        border-bottom-color: $dark-border;
+
+        h1 {
+            color: $dark-text-primary;
+        }
+
+        .components-modal__header-close {
+            &:hover {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+            svg {
+                fill: $dark-text-secondary;
+            }
+        }
+    }
+
+    .components-modal__content {
+        background: $dark-bg-primary !important;
+        color: $dark-text-primary !important;
+
+        // Override any light backgrounds in content
+        * {
+            &:not(input):not(select):not(textarea):not(button) {
+                background-color: transparent;
+            }
+        }
+
+        // Specific overrides for common light backgrounds
+        section, article, aside, div[class*="section"], div[class*="box"] {
+            background: transparent !important;
+            color: $dark-text-primary !important;
+        }
+    }
+
+    // All text elements in modal
+    p, span, div, strong, em, label {
+        color: $dark-text-primary !important;
+    }
+
+    .commandify-form-description {
+        color: $dark-text-secondary !important;
+    }
+
+    .commandify-form-content-html {
+        background: transparent !important;
+
+        .commandify-address-section {
+            background: $dark-bg-secondary !important;
+            border-color: $dark-border !important;
+
+            h4 {
+                color: $dark-text-primary !important;
+
+                .dashicons {
+                    color: $dark-text-secondary !important;
+                }
+            }
+
+            p {
+                color: $dark-text-primary !important;
+            }
+
+            .empty-address {
+                color: $dark-text-secondary !important;
+            }
+
+            // Address table inside section
+            table, th, td, tr {
+                background: transparent !important;
+                color: $dark-text-primary !important;
+            }
+        }
+
+        .commandify-address-table {
+            background: transparent !important;
+
+            th {
+                background: transparent !important;
+                color: $dark-text-secondary !important;
+            }
+
+            td {
+                background: transparent !important;
+                color: $dark-text-primary !important;
+            }
+
+            tr {
+                background: transparent !important;
+                border-bottom-color: rgba(255, 255, 255, 0.05) !important;
+            }
+        }
+
+        table:not(.commandify-address-table) {
+            background: transparent !important;
+
+            th, td {
+                background: transparent !important;
+                border-bottom-color: $dark-border !important;
+                color: $dark-text-primary !important;
+            }
+
+            th {
+                background: $dark-bg-secondary !important;
+                color: $dark-text-secondary !important;
+            }
+        }
+
+        a {
+            color: $dark-primary;
+        }
+    }
+
+    .commandify-form-field-label {
+        color: $dark-text-primary;
+    }
+
+    .commandify-form-required {
+        color: $dark-error;
+    }
+
+    .commandify-form-field-error {
+        color: $dark-error;
+    }
+
+    .commandify-form-field-help {
+        color: $dark-text-secondary;
+    }
+
+    // Radio button group dark mode styles
+    .commandify-radio-option {
+        border-color: $dark-border !important;
+        background: $dark-bg-secondary !important;
+
+        &:hover {
+            border-color: $dark-primary !important;
+            background: rgba(83, 155, 245, 0.1) !important;
+        }
+
+        &.is-selected {
+            border-color: $dark-primary !important;
+            background: rgba(83, 155, 245, 0.15) !important;
+            box-shadow: 0 0 0 1px $dark-primary !important;
+        }
+
+        .commandify-radio-label {
+            color: $dark-text-primary !important;
+        }
+    }
+
+    .commandify-form-actions {
+        border-top-color: $dark-border;
+    }
+
+    // Input fields - need high specificity to override WordPress defaults
+    .components-text-control__input,
+    .components-textarea-control__input,
+    .components-select-control__input,
+    .components-combobox-control__input,
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+        background: $dark-bg-secondary !important;
+        background-color: $dark-bg-secondary !important;
+        border-color: $dark-border !important;
+        color: $dark-text-primary !important;
+
+        &:focus {
+            border-color: $dark-primary !important;
+            box-shadow: 0 0 0 1px $dark-primary !important;
+        }
+
+        &.has-error {
+            border-color: $dark-error !important;
+        }
+    }
+
+    // ComboboxControl dropdown - needs high specificity
+    .components-popover__content {
+        background: $dark-bg-secondary !important;
+        border-color: $dark-border !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .components-combobox-control__suggestions-container {
+        background: $dark-bg-secondary !important;
+        border-color: $dark-border !important;
+    }
+
+    .components-combobox-control__option {
+        background: $dark-bg-secondary !important;
+        color: $dark-text-primary !important;
+
+        &:hover,
+        &:focus {
+            background: $dark-bg-hover !important;
+            color: $dark-text-primary !important;
+        }
+
+        &[aria-selected="true"] {
+            background: $dark-primary !important;
+            color: #fff !important;
+        }
+    }
+
+	.components-form-token-field__suggestion {
+		background: $dark-bg-secondary !important;
+		color: $dark-text-primary !important;
+
+		&:hover {
+			background: $dark-bg-hover !important;
+			color: $dark-text-primary !important;
+		}
+	}
+
+    // CheckboxControl
+    .components-checkbox-control__input[type="checkbox"] {
+        border-color: $dark-border;
+        background: $dark-bg-secondary;
+
+        &:checked {
+            background: $dark-primary;
+            border-color: $dark-primary;
+        }
+
+        &:focus {
+            border-color: $dark-primary;
+            box-shadow: 0 0 0 1px $dark-primary;
+        }
+    }
+
+    // Labels and helper text
+    .components-checkbox-control__label,
+    .components-base-control__label,
+    label {
+        color: $dark-text-primary !important;
+    }
+
+    .components-base-control__help {
+        color: $dark-text-secondary !important;
+    }
+
+    // Select dropdown options
+    select option {
+        background: $dark-bg-secondary !important;
+        color: $dark-text-primary !important;
+    }
+
+    // Placeholder text
+    ::placeholder {
+        color: $dark-text-secondary !important;
+        opacity: 0.7;
+    }
+
+    // Buttons - need high specificity to override WordPress defaults
+    .components-button,
+    button {
+        &.is-primary {
+            background: $dark-primary !important;
+            background-color: $dark-primary !important;
+            border-color: $dark-primary !important;
+            color: #fff !important;
+
+            &:hover:not(:disabled),
+            &:focus:not(:disabled) {
+                background: $dark-primary-hover !important;
+                background-color: $dark-primary-hover !important;
+                border-color: $dark-primary-hover !important;
+            }
+        }
+
+        &.is-secondary {
+            background: transparent !important;
+            background-color: transparent !important;
+            border: 1px solid $dark-border !important;
+            border-color: $dark-border !important;
+            color: $dark-text-primary !important;
+
+            &:hover:not(:disabled),
+            &:focus:not(:disabled) {
+                background: $dark-bg-hover !important;
+                background-color: $dark-bg-hover !important;
+                border-color: #52525b !important;
+            }
+        }
+
+        // Default button style (no variant class)
+        &:not(.is-primary):not(.is-secondary):not(.is-tertiary):not(.is-link) {
+            background: transparent !important;
+            border: 1px solid $dark-border !important;
+            color: $dark-text-primary !important;
+
+            &:hover:not(:disabled) {
+                background: $dark-bg-hover !important;
             }
         }
     }
