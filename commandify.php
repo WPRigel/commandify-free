@@ -3,7 +3,7 @@
  * Plugin Name: Commandify
  * Plugin URI: https://wprigel.com/commandify
  * Description: Action-driven command palette for WordPress with contextual commands and deep WooCommerce, Elementor, Bricks, form builders and SEO integrations.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Requires at least: 6.2
  * Tested up to: 6.9
  * Requires PHP: 7.4
@@ -23,7 +23,7 @@ namespace WpRigel\Commandify;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'COMMANDIFY_VERSION', '1.0.5' );
+define( 'COMMANDIFY_VERSION', '1.0.6' );
 define( 'COMMANDIFY_FILE', __FILE__ );
 define( 'COMMANDIFY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COMMANDIFY_URL', plugin_dir_url( __FILE__ ) );
