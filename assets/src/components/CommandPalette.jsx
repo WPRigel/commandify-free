@@ -587,7 +587,61 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 						const action = actionParts[ 0 ];
 						const target = actionParts.slice( 1 ).join( ':' ); // Handle URLs with colons
 
-						if ( action === 'click' ) {
+						if ( action === 'api' ) {
+							// Handle API calls: api:METHOD:URL
+							// Example: api:POST:/commandify/v1/bricks/regenerate-css
+							const apiParts = singleAction.split( ':' );
+							if ( apiParts.length < 3 ) {
+								if ( window.commandifyData?.debug ) {
+									// eslint-disable-next-line no-console
+									console.error( '[Commandify] Invalid API action format:', singleAction );
+								}
+								return false;
+							}
+
+							const method = apiParts[ 1 ]; // POST, GET, etc.
+							const url = apiParts.slice( 2 ).join( ':' ); // URL (may contain colons)
+							const fullUrl = url.startsWith( 'http' ) ? url : commandifyData.apiUrl + url.replace( '/commandify/v1', '' );
+
+							try {
+								const apiResponse = await fetch( fullUrl, {
+									method: method,
+									headers: {
+										'Content-Type': 'application/json',
+										'X-WP-Nonce': commandifyData.nonce,
+									},
+								} );
+
+								if ( ! apiResponse.ok ) {
+									throw new Error( `HTTP error! status: ${ apiResponse.status }` );
+								}
+
+								const apiResult = await apiResponse.json();
+
+								// Show success or error message
+								if ( apiResult.success ) {
+									success( apiResult.message || __( 'Action completed successfully', 'commandify' ) );
+
+									// Handle reload if requested
+									if ( apiResult.reload ) {
+										setTimeout( () => {
+											window.location.reload();
+										}, 1000 );
+									}
+								} else {
+									error( apiResult.message || __( 'Action failed', 'commandify' ) );
+								}
+
+								return true;
+							} catch ( err ) {
+								error( __( 'Failed to execute action', 'commandify' ) );
+								if ( window.commandifyData?.debug ) {
+									// eslint-disable-next-line no-console
+									console.error( '[Commandify] API action error:', err );
+								}
+								return false;
+							}
+						} else if ( action === 'click' ) {
 							const element = document.querySelector( target );
 							if ( element ) {
 								element.click();

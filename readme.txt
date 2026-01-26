@@ -52,6 +52,8 @@ Advanced features designed for power users, agencies, and WooCommerce stores.
 - **Advanced Settings Forms** (site title, timezone, discussion, more)
 - **Toggle Commands** including maintenance mode
 - **Beacon-powered Smooth UX** for consistent palette state
+- **Dark Mode Support** with three appearance options (Always Dark, Always Light, Follow System)
+- **WP Dark Mode Plugin Integration** - Automatic detection and compatibility with popular WP Dark Mode plugin
 
 ### Why Use Commandify?
 
@@ -192,6 +194,9 @@ Seamlessly integrate Bricks Builder into your workflow:
 
 - **Edit with Bricks** action appears on all Bricks-enabled post types (respects Bricks settings)
 - Search and manage Bricks templates
+- **Regenerate Code Signatures** - Security command to regenerate code signatures for all executable code in Bricks templates with confirmation dialog and proper safety checks
+- Regenerate CSS files and clear cache
+- Create new templates (all types: headers, footers, sections, popups, etc.)
 - Dynamic support for all post types enabled in Bricks settings
 - Consistent action system integrated with Commandify's unified post actions
 
@@ -235,6 +240,17 @@ Comprehensive Fluent Forms management directly from the command palette:
 - **ffentry:ID** → Open FluentForm entry by ID
 - **ffentry:email@example.com** → Find entry by email address
 - Auto-detects numeric IDs vs email addresses for smart lookup
+
+#### WP Dark Mode Integration
+
+Full-featured dark mode toggle and appearance management:
+
+- Universal **Dark Mode Toggle** and **Match System** command (works everywhere in admin and frontend)
+- Quick toggle for dark, light, or system-matched appearance
+- Remembers your preference across devices and browsers
+- Command palette can switch appearance instantly, including via keyboard shortcut
+- Supports both admin dashboard and frontend, with automatic context detection
+- Appearance badge in results for visual clarity (dark, light, system)
 
 Perfect for support teams, form managers, and administrators handling high volumes of form submissions and payments.
 
@@ -308,6 +324,7 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * [New] Dark Mode Support (Pro): Added native dark mode for command palette with three appearance options - Always Dark, Always Light, and Follow System preference.
 * [New] Command Palette Appearance (Pro): New "Command Palette Appearance" command with form modal to customize palette theme - accessible via search or settings.
 * [New] WP Dark Mode Integration (Pro): Automatic detection of WP Dark Mode plugin - disables native dark mode when WP Dark Mode is active to prevent conflicts.
+* [New] Bricks Code Signatures (Pro): Added "Bricks: Regenerate Code Signatures" command with confirmation dialog - regenerates security signatures for all executable code in Bricks templates with proper safety checks.
 * [New] classNames Utility: Implemented utility function for conditional CSS class management - improves code readability and maintainability across components.
 * [Improvement] Global Command Execution Event: Added `commandify-command-executed` event system for extensible post-execution handling - enables Pro features and third-party integrations to hook into command lifecycle.
 * [Improvement] Dark Mode Architecture: Simplified dark mode implementation with direct DOM manipulation for instant updates - removed complex event chains in favor of global reload function.
@@ -425,9 +442,6 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
-
-= 1.0.6 =
-Pro users get native dark mode support with three appearance options! Features instant theme switching, WP Dark Mode integration, system preference detection, and cookie-based persistence. Also includes WooCommerce customer lookup improvements and architectural enhancements.
 
 = 1.0.4 =
 Enhanced WooCommerce customer management with address viewing and updating, improved Elementor editor compatibility, and WordPress 6.9 command palette conflict resolution. Includes frontend styling improvements and various bug fixes.
