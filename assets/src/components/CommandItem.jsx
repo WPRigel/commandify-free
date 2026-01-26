@@ -254,6 +254,14 @@ const arePropsEqual = ( prevProps, nextProps ) => {
 		return false;
 	}
 
+	// IMPORTANT: Always check description even if command reference is the same
+	// because dark-mode.js and other scripts mutate the command object in place
+	if (
+		prevProps.command.description !== nextProps.command.description
+	) {
+		return false;
+	}
+
 	// Check if command object changed (compare by reference first, then id)
 	if ( prevProps.command !== nextProps.command ) {
 		if ( prevProps.command.id !== nextProps.command.id ) {

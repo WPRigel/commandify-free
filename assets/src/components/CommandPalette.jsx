@@ -10,6 +10,7 @@ import HelpPanel from './HelpPanel';
 import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
 import useToast from '../hooks/useToast';
+import useDarkMode from '../hooks/useDarkMode';
 
 function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBundleLoaded, proDataReady } ) {
 	const [ query, setQuery ] = useState( '' );
@@ -32,7 +33,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	const [ updatedFieldValues, setUpdatedFieldValues ] = useState( {} );
 	const [ showHelp, setShowHelp ] = useState( false );
 	const [ modifierKeyPressed, setModifierKeyPressed ] = useState( false );
-	const [ currentTheme, setCurrentTheme ] = useState( 'light' );
+
+	// Use dark mode hook - pass isOpen to re-read cookie when palette opens
+	const { currentTheme } = useDarkMode( isOpen );
+
 	const { commands, loading } = useCommands();
 
 	const progressTimerRef = useRef( null );
@@ -97,110 +101,6 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 		window.addEventListener( 'commandify-pattern-updated', handlePatternUpdated );
 
 		return () => window.removeEventListener( 'commandify-pattern-updated', handlePatternUpdated );
-	}, [] );
-
-	// Dark mode detection and application
-	useEffect( () => {
-		const applyDarkMode = () => {
-			// Get dark mode configuration from window.commandifyData
-			const darkModeConfig = window.commandifyData?.darkMode;
-
-			// Debug logging
-			if ( window.commandifyData?.debug ) {
-				// eslint-disable-next-line no-console
-				console.log( '[Commandify Dark Mode] darkModeConfig:', darkModeConfig );
-			}
-
-			// If dark mode is not enabled (WP Dark Mode plugin is active), don't apply
-			if ( ! darkModeConfig || ! darkModeConfig.enabled ) {
-				if ( window.commandifyData?.debug ) {
-					// eslint-disable-next-line no-console
-					console.log( '[Commandify Dark Mode] Dark mode not enabled or config missing' );
-				}
-				setCurrentTheme( 'light' );
-				return;
-			}
-
-			const preference = darkModeConfig.preference || 'system';
-			let theme = 'light';
-
-			if ( window.commandifyData?.debug ) {
-				// eslint-disable-next-line no-console
-				console.log( '[Commandify Dark Mode] Preference:', preference );
-			}
-
-			if ( preference === 'dark' ) {
-				theme = 'dark';
-			} else if ( preference === 'light' ) {
-				theme = 'light';
-			} else if ( preference === 'system' ) {
-				// Detect system preference
-				const prefersDark = window.matchMedia && window.matchMedia( '(prefers-color-scheme: dark)' ).matches;
-				theme = prefersDark ? 'dark' : 'light';
-			}
-
-			if ( window.commandifyData?.debug ) {
-				// eslint-disable-next-line no-console
-				console.log( '[Commandify Dark Mode] Applying theme:', theme );
-			}
-
-			setCurrentTheme( theme );
-		};
-
-		// Apply on mount
-		applyDarkMode();
-
-		// Listen for system preference changes (only if user preference is 'system')
-		const darkModeConfig = window.commandifyData?.darkMode;
-		if ( darkModeConfig && darkModeConfig.preference === 'system' ) {
-			const mediaQuery = window.matchMedia( '(prefers-color-scheme: dark)' );
-			const handleChange = ( e ) => {
-				setCurrentTheme( e.matches ? 'dark' : 'light' );
-			};
-
-			// Modern browsers
-			if ( mediaQuery.addEventListener ) {
-				mediaQuery.addEventListener( 'change', handleChange );
-			} else {
-				// Older browsers
-				mediaQuery.addListener( handleChange );
-			}
-
-			return () => {
-				if ( mediaQuery.removeEventListener ) {
-					mediaQuery.removeEventListener( 'change', handleChange );
-				} else {
-					mediaQuery.removeListener( handleChange );
-				}
-			};
-		}
-	}, [] );
-
-	// Listen for dark mode preference changes
-	useEffect( () => {
-		const handleDarkModeChange = ( event ) => {
-			if ( window.commandifyData?.darkMode ) {
-				window.commandifyData.darkMode.preference = event.detail.preference;
-			}
-
-			const preference = event.detail.preference;
-			let theme = 'light';
-
-			if ( preference === 'dark' ) {
-				theme = 'dark';
-			} else if ( preference === 'light' ) {
-				theme = 'light';
-			} else if ( preference === 'system' ) {
-				const prefersDark = window.matchMedia && window.matchMedia( '(prefers-color-scheme: dark)' ).matches;
-				theme = prefersDark ? 'dark' : 'light';
-			}
-
-			setCurrentTheme( theme );
-		};
-
-		window.addEventListener( 'commandify-dark-mode-changed', handleDarkModeChange );
-
-		return () => window.removeEventListener( 'commandify-dark-mode-changed', handleDarkModeChange );
 	}, [] );
 
 	// Use preferences for debounce delay and results limit
@@ -494,42 +394,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				setProgressComplete( true );
 				setTimeout( () => setProgressComplete( false ), 300 );
 
-				// Handle dark mode preference change
-				if ( command.id === 'palette-appearance' && formData.preference ) {
-					// Update window.commandifyData for future reference
-					if ( window.commandifyData?.darkMode ) {
-						window.commandifyData.darkMode.preference = formData.preference;
-					}
-
-					// Dispatch event to update the theme immediately
-					const event = new CustomEvent( 'commandify-dark-mode-changed', {
-						detail: { preference: formData.preference },
-					} );
-					window.dispatchEvent( event );
-
-					// Reload commands to update the description with new preference
-					try {
-						const commandsResponse = await fetch( commandifyData.apiUrl + '/commands', {
-							method: 'GET',
-							headers: {
-								'X-WP-Nonce': commandifyData.nonce,
-							},
-						} );
-
-						if ( commandsResponse.ok ) {
-							const commandsResult = await commandsResponse.json();
-							if ( commandsResult.success && commandsResult.data ) {
-								setCommands( commandsResult.data );
-							}
-						}
-					} catch ( err ) {
-						// Silent fail - command refresh is optional
-						if ( window.commandifyData?.debug ) {
-							// eslint-disable-next-line no-console
-							console.error( '[Commandify] Failed to reload commands:', err );
-						}
-					}
-				}
+				// Dispatch command executed event for external handlers
+				const executedEvent = new CustomEvent( 'commandify-command-executed', {
+					detail: { command, formData, result },
+				} );
+				window.dispatchEvent( executedEvent );
 
 				// Handle redirect response (e.g., after duplicate post)
 				if ( result.redirect ) {
