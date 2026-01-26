@@ -302,6 +302,25 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 
 == Changelog ==
 
+= 1.0.6 – January 26, 2026 =
+
+* [New] New palette design: Introduced an updated palette interface with improved indicators and enhanced user experience.
+* [New] Dark Mode Support (Pro): Added native dark mode for command palette with three appearance options - Always Dark, Always Light, and Follow System preference.
+* [New] Command Palette Appearance (Pro): New "Command Palette Appearance" command with form modal to customize palette theme - accessible via search or settings.
+* [New] WP Dark Mode Integration (Pro): Automatic detection of WP Dark Mode plugin - disables native dark mode when WP Dark Mode is active to prevent conflicts.
+* [New] classNames Utility: Implemented utility function for conditional CSS class management - improves code readability and maintainability across components.
+* [Improvement] Global Command Execution Event: Added `commandify-command-executed` event system for extensible post-execution handling - enables Pro features and third-party integrations to hook into command lifecycle.
+* [Improvement] Dark Mode Architecture: Simplified dark mode implementation with direct DOM manipulation for instant updates - removed complex event chains in favor of global reload function.
+* [Improvement] Form Modal State Persistence: Form default values now update when preferences change - modal shows correct current state when reopened.
+* [Improvement] Cookie Security: Dark mode preference cookie set with proper security flags (HttpOnly, SameSite) and 1-year expiration for persistent preference storage.
+* [Improvement] Keep Palette Open: Preference change commands now keep palette open by default - allows users to see immediate visual feedback and try different options.
+* [Improvement] Command Reload System: Exposed global `window.commandifyReloadCommands` function for external scripts to trigger command list refresh without events.
+* [Improvement] Component Styling: Enhanced CommandItem component with conditional class application using classNames utility for better CSS management.
+* [Fix] WooCommerce Customer Lookup: Fixed customer search issues - improved query performance and result accuracy for large customer databases.
+* [Fix] Dark Mode Event Handling: Fixed `commandify-reload-commands` event not triggering - moved event dispatch outside conditional block to ensure it always fires.
+* [Fix] Theme Initialization: Fixed initial theme detection to properly read from cookie on palette open - ensures theme persists across page loads without delay.
+* [Fix] Overlay Data Attribute: Fixed direct data attribute updates on `.commandify-overlay` element - ensures theme changes reflect immediately in CSS without React state updates.
+
 = 1.0.5 – January 02, 2026 =
 * [New] Fluent Forms Integration (Pro): Search forms, entries, and transactions. Find posts/pages containing FluentForm shortcodes. Pattern recognition for entry lookups (ffentry:ID or email). Full action support for forms, entries, and transactions.
 * [New] Fuzzy Search Implementation: Implemented advanced fuzzy search algorithm with context-aware scoring, synonym matching, and intelligent ranking for better search results.
@@ -406,6 +425,9 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
+
+= 1.0.6 =
+Pro users get native dark mode support with three appearance options! Features instant theme switching, WP Dark Mode integration, system preference detection, and cookie-based persistence. Also includes WooCommerce customer lookup improvements and architectural enhancements.
 
 = 1.0.4 =
 Enhanced WooCommerce customer management with address viewing and updating, improved Elementor editor compatibility, and WordPress 6.9 command palette conflict resolution. Includes frontend styling improvements and various bug fixes.
