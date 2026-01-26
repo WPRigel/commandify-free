@@ -60,6 +60,24 @@ class RestApi {
 				),
 			)
 		);
+
+		// POST clear user cache.
+		register_rest_route(
+			self::$namespace,
+			'/user/clear-cache',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'clear_user_cache' ),
+				'permission_callback' => array( __CLASS__, 'verify_nonce' ),
+				'args'                => array(
+					'user_id' => array(
+						'required'          => true,
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+					),
+				),
+			)
+		);
 	}
 
 	// Removed get_commands() and search_commands() - commands now passed via wp_localize_script.
@@ -619,5 +637,30 @@ class RestApi {
 		}
 
 		return new \WP_Error( 'update_failed', 'Failed to update preferences', array( 'status' => 500 ) );
+	}
+
+	public static function clear_user_cache( $request ) {
+		$user_id = $request->get_param( 'user_id' );
+
+		// Verify user has permission to edit this user.
+		if ( ! current_user_can( 'edit_user', $user_id ) ) {
+			return new \WP_Error( 'insufficient_permissions', 'You do not have permission to clear this user\'s cache', array( 'status' => 403 ) );
+		}
+
+		// Clear user-specific transients.
+		delete_transient( 'commandify_user_cache_' . $user_id );
+
+		// Also clear the main cache if user has permission.
+		if ( current_user_can( 'manage_options' ) ) {
+			Cache::clear();
+			delete_transient( 'commandify_menu_data' );
+		}
+
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'message' => __( 'Cache cleared successfully', 'commandify' ),
+			)
+		);
 	}
 }

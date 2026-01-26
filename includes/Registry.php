@@ -159,9 +159,9 @@ class Registry {
 		}
 
 		// Validate type.
-		$valid_types = array( 'navigation', 'action', 'search', 'toggle', 'pattern', 'setting' );
+		$valid_types = array( 'navigation', 'action', 'search', 'toggle', 'pattern', 'setting', 'submenu' );
 		if ( ! in_array( $command['type'], $valid_types, true ) ) {
-			return new \WP_Error( 'invalid_type', 'Command type must be navigation, action, search, toggle, pattern, or setting' );
+			return new \WP_Error( 'invalid_type', 'Command type must be navigation, action, search, toggle, pattern, setting, or submenu' );
 		}
 
 		// Validate ID format.

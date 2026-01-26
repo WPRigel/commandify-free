@@ -2,19 +2,19 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Commandify 1.0.5\n"
+"Project-Id-Version: Commandify 1.0.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commandify\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-01-02T10:40:46+00:00\n"
+"POT-Creation-Date: 2026-01-26T16:59:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.9.0\n"
 
 #. Plugin Name of the plugin
-#: includes/Settings.php:28
+#: includes/Settings.php:39
 msgid "Commandify"
 msgstr ""
 
@@ -99,10 +99,10 @@ msgid "New Status"
 msgstr ""
 
 #: includes/Actions/PostActions.php:124
-#: includes/core-commands/action-commands.php:601
-#: includes/core-commands/action-commands.php:641
-#: includes/core-commands/action-commands.php:691
-#: includes/core-commands/action-commands.php:790
+#: includes/core-commands/action-commands.php:616
+#: includes/core-commands/action-commands.php:656
+#: includes/core-commands/action-commands.php:706
+#: includes/core-commands/action-commands.php:805
 msgid "Post"
 msgstr ""
 
@@ -246,7 +246,8 @@ msgid "Send Email"
 msgstr ""
 
 #: includes/core-commands/action-commands.php:54
-#: includes/Settings.php:480
+#: includes/Settings.php:495
+#: includes/Settings.php:825
 msgid "Clear Cache"
 msgstr ""
 
@@ -271,197 +272,197 @@ msgid "Check for WordPress, plugin, and theme updates"
 msgstr ""
 
 #. translators: %d: Number of WordPress updates
-#: includes/core-commands/action-commands.php:114
+#: includes/core-commands/action-commands.php:129
 msgid "%d WordPress update"
 msgstr ""
 
 #. translators: %d: Number of plugin updates
-#: includes/core-commands/action-commands.php:118
+#: includes/core-commands/action-commands.php:133
 msgid "%d plugin update(s)"
 msgstr ""
 
 #. translators: %d: Number of theme updates
-#: includes/core-commands/action-commands.php:122
+#: includes/core-commands/action-commands.php:137
 msgid "%d theme update(s)"
 msgstr ""
 
 #. translators: %s: List of available updates
-#: includes/core-commands/action-commands.php:127
+#: includes/core-commands/action-commands.php:142
 msgid "Found: %s"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:128
+#: includes/core-commands/action-commands.php:143
 msgid "Everything is up to date!"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:147
+#: includes/core-commands/action-commands.php:162
 msgid "Checking for updates..."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:154
-#: includes/core-commands/action-commands.php:173
-#: includes/core-commands/action-commands.php:184
+#: includes/core-commands/action-commands.php:169
+#: includes/core-commands/action-commands.php:188
+#: includes/core-commands/action-commands.php:199
 msgid "Empty Trash"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:161
+#: includes/core-commands/action-commands.php:176
 msgid "Permanently delete all trashed items by post type"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:169
+#: includes/core-commands/action-commands.php:184
 msgid "Emptying trash..."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:174
+#: includes/core-commands/action-commands.php:189
 msgid "Select a post type to permanently delete all trashed items. This action cannot be undone."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:178
+#: includes/core-commands/action-commands.php:193
 msgid "Post Type"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:190
+#: includes/core-commands/action-commands.php:205
 msgid "Flush Rewrite Rules"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:197
+#: includes/core-commands/action-commands.php:212
 msgid "Regenerate permalink rewrite rules"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:204
+#: includes/core-commands/action-commands.php:219
 msgid "Rewrite rules flushed successfully! Permalink structure has been regenerated."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:216
+#: includes/core-commands/action-commands.php:231
 msgid "Flushing rewrite rules..."
 msgstr ""
 
-#: includes/core-commands/action-commands.php:223
+#: includes/core-commands/action-commands.php:238
 msgid "Logout"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:230
+#: includes/core-commands/action-commands.php:245
 msgid "Log out from WordPress"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:253
+#: includes/core-commands/action-commands.php:268
 msgid "Logged out successfully"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:265
+#: includes/core-commands/action-commands.php:280
 msgid "Are you sure you want to log out?"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:331
+#: includes/core-commands/action-commands.php:346
 msgid "Post type is required"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:340
+#: includes/core-commands/action-commands.php:355
 msgid "Invalid post type"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:348
+#: includes/core-commands/action-commands.php:363
 msgid "You do not have permission to delete posts of this type"
 msgstr ""
 
 #. translators: %s: Post type label
-#: includes/core-commands/action-commands.php:368
-#: includes/core-commands/action-commands.php:415
-#: includes/core-commands/action-commands.php:484
+#: includes/core-commands/action-commands.php:383
+#: includes/core-commands/action-commands.php:430
+#: includes/core-commands/action-commands.php:499
 msgid "No trashed %s found"
 msgstr ""
 
 #. translators: %1$d: Number deleted, %2$s: Post type label
-#: includes/core-commands/action-commands.php:413
+#: includes/core-commands/action-commands.php:428
 msgid "Successfully deleted %1$d trashed %2$s"
 msgstr ""
 
 #. translators: %1$d: Number deleted, %3$s: Post type label
-#: includes/core-commands/action-commands.php:478
+#: includes/core-commands/action-commands.php:493
 msgid "Deleted %1$d trashed %3$s"
 msgstr ""
 
 #. translators: %d: Number remaining
-#: includes/core-commands/action-commands.php:478
-#: pro/src/Features/ActionCommands.php:222
-#: pro/src/Features/ActionCommands.php:442
-#: pro/src/Features/ActionCommands.php:633
+#: includes/core-commands/action-commands.php:493
+#: pro/src/Features/ActionCommands.php:332
+#: pro/src/Features/ActionCommands.php:552
+#: pro/src/Features/ActionCommands.php:743
 msgid "%d remaining"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:562
-#: includes/core-commands/action-commands.php:620
-#: includes/core-commands/action-commands.php:670
-#: includes/core-commands/action-commands.php:769
+#: includes/core-commands/action-commands.php:577
+#: includes/core-commands/action-commands.php:635
+#: includes/core-commands/action-commands.php:685
+#: includes/core-commands/action-commands.php:784
 #: pro/src/Features/DynamicPatterns.php:320
 msgid "Invalid post ID"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:570
-#: includes/core-commands/action-commands.php:628
-#: includes/core-commands/action-commands.php:678
-#: includes/core-commands/action-commands.php:777
+#: includes/core-commands/action-commands.php:585
+#: includes/core-commands/action-commands.php:643
+#: includes/core-commands/action-commands.php:693
+#: includes/core-commands/action-commands.php:792
 #: includes/functions.php:182
 #: pro/src/Integration/Bricks/commands/TemplateCommands.php:276
 msgid "Post not found"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:578
+#: includes/core-commands/action-commands.php:593
 msgid "You do not have permission to restore this post"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:586
+#: includes/core-commands/action-commands.php:601
 msgid "This post is not in trash"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:596
+#: includes/core-commands/action-commands.php:611
 msgid "Failed to restore post"
 msgstr ""
 
 #. translators: %s: Post type label
-#: includes/core-commands/action-commands.php:606
+#: includes/core-commands/action-commands.php:621
 msgid "%s restored successfully"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:636
+#: includes/core-commands/action-commands.php:651
 msgid "You do not have permission to delete this post"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:649
+#: includes/core-commands/action-commands.php:664
 msgid "Failed to delete post"
 msgstr ""
 
 #. translators: %s: Post type label
-#: includes/core-commands/action-commands.php:656
-#: includes/RestApi.php:255
+#: includes/core-commands/action-commands.php:671
+#: includes/RestApi.php:273
 msgid "%s deleted permanently"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:687
+#: includes/core-commands/action-commands.php:702
 msgid "You do not have permission to duplicate this post"
 msgstr ""
 
 #. translators: %s: Original post title
-#: includes/core-commands/action-commands.php:697
+#: includes/core-commands/action-commands.php:712
 msgid "%s (Copy)"
 msgstr ""
 
 #. translators: %s: Post type label
-#: includes/core-commands/action-commands.php:754
+#: includes/core-commands/action-commands.php:769
 msgid "%s duplicated successfully"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:785
+#: includes/core-commands/action-commands.php:800
 msgid "You do not have permission to trash this post"
 msgstr ""
 
-#: includes/core-commands/action-commands.php:798
+#: includes/core-commands/action-commands.php:813
 msgid "Failed to move post to trash"
 msgstr ""
 
 #. translators: %s: Post type label
-#: includes/core-commands/action-commands.php:805
-#: includes/RestApi.php:264
+#: includes/core-commands/action-commands.php:820
+#: includes/RestApi.php:282
 msgid "%s moved to trash"
 msgstr ""
 
@@ -526,8 +527,8 @@ msgstr ""
 
 #: includes/core-commands/installation-commands.php:183
 #: includes/core-commands/installation-commands.php:308
-#: includes/RestApi.php:410
-#: includes/RestApi.php:534
+#: includes/RestApi.php:428
+#: includes/RestApi.php:552
 #: pro/src/Integration/FluentForm/commands/FormCommands.php:248
 msgid "Activate"
 msgstr ""
@@ -626,8 +627,8 @@ msgstr ""
 #. translators: %s: Theme name
 #: includes/core-commands/plugin-theme-commands.php:176
 #: includes/core-commands/plugin-theme-commands.php:292
-#: includes/RestApi.php:415
-#: includes/RestApi.php:539
+#: includes/RestApi.php:433
+#: includes/RestApi.php:557
 msgid "Activating %s..."
 msgstr ""
 
@@ -698,99 +699,6 @@ msgstr ""
 msgid "Permanently delete this media file?"
 msgstr ""
 
-#: includes/core-commands/user-commands.php:16
-#: includes/Settings.php:486
-msgid "User Preferences"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:17
-msgid "Customize your command palette preferences"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:39
-msgid "Change Keyboard Shortcut"
-msgstr ""
-
-#. translators: 1: Current keyboard shortcut, 2: Default keyboard shortcut
-#: includes/core-commands/user-commands.php:42
-msgid "Current: %1$s (Default: %2$s)"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:52
-msgid "Feature coming soon: Interactive keyboard shortcut picker"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:60
-msgid "Change Results Per Page"
-msgstr ""
-
-#. translators: 1: Current results per page, 2: Default results per page
-#: includes/core-commands/user-commands.php:63
-msgid "Current: %1$d (Default: %2$d)"
-msgstr ""
-
-#. translators: %d: Number of results to show
-#: includes/core-commands/user-commands.php:75
-msgid "Show %d results"
-msgstr ""
-
-#. translators: %d: Number of results
-#: includes/core-commands/user-commands.php:85
-msgid "Results per page set to %d"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:97
-msgid "Change Search Debounce Delay"
-msgstr ""
-
-#. translators: 1: Current debounce delay in milliseconds, 2: Default debounce delay
-#: includes/core-commands/user-commands.php:100
-msgid "Current: %1$dms (Default: %2$dms)"
-msgstr ""
-
-#. translators: %d: Delay in milliseconds
-#: includes/core-commands/user-commands.php:110
-msgid "Instant"
-msgstr ""
-
-#. translators: %d: Delay in milliseconds
-#: includes/core-commands/user-commands.php:110
-msgid "%dms delay"
-msgstr ""
-
-#. translators: %d: Delay in milliseconds
-#: includes/core-commands/user-commands.php:123
-msgid "Debounce delay set to %dms"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:135
-msgid "Reset to Default Settings"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:136
-msgid "Reset all your preferences to global defaults"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:141
-msgid "Reset Preferences?"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:142
-msgid "This will reset all your preferences to the global defaults. This action cannot be undone."
-msgstr ""
-
-#: includes/core-commands/user-commands.php:149
-msgid "All preferences reset to defaults"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:169
-msgid "Plugin Settings"
-msgstr ""
-
-#: includes/core-commands/user-commands.php:170
-msgid "Open Commandify plugin settings page"
-msgstr ""
-
 #: includes/functions.php:162
 msgid "Invalid command format"
 msgstr ""
@@ -823,271 +731,348 @@ msgstr ""
 msgid "Open this page in Elementor builder"
 msgstr ""
 
-#: includes/RestApi.php:280
+#: includes/RestApi.php:298
 msgid "Media deleted permanently"
 msgstr ""
 
-#: includes/RestApi.php:419
+#: includes/RestApi.php:437
 msgid "View in Plugins"
 msgstr ""
 
 #. translators: %s: Plugin name
-#: includes/RestApi.php:430
+#: includes/RestApi.php:448
 msgid "Plugin \"%s\" installed successfully!"
 msgstr ""
 
-#: includes/RestApi.php:458
+#: includes/RestApi.php:476
 msgid "Plugin activated successfully!"
 msgstr ""
 
-#: includes/RestApi.php:480
+#: includes/RestApi.php:498
 msgid "Plugin deactivated successfully!"
 msgstr ""
 
-#: includes/RestApi.php:543
+#: includes/RestApi.php:561
 msgid "Customize"
 msgstr ""
 
-#: includes/RestApi.php:550
+#: includes/RestApi.php:568
 msgid "View in Themes"
 msgstr ""
 
 #. translators: %s: Theme name
-#: includes/RestApi.php:561
+#: includes/RestApi.php:579
 msgid "Theme \"%s\" installed successfully!"
 msgstr ""
 
 #. translators: %s: Theme name
-#: includes/RestApi.php:586
+#: includes/RestApi.php:604
 msgid "Theme \"%s\" activated successfully!"
 msgstr ""
 
-#: includes/RestApi.php:615
+#: includes/RestApi.php:633
 msgid "Preferences updated successfully"
 msgstr ""
 
-#: includes/Settings.php:27
+#: includes/RestApi.php:662
+msgid "Cache cleared successfully"
+msgstr ""
+
+#: includes/Settings.php:38
 msgid "Commandify Settings"
 msgstr ""
 
-#: includes/Settings.php:47
+#: includes/Settings.php:58
 msgid "General Settings"
 msgstr ""
 
-#: includes/Settings.php:54
+#: includes/Settings.php:65
 msgid "Enable Command Palette"
 msgstr ""
 
-#: includes/Settings.php:60
+#: includes/Settings.php:71
 msgid "Enable the command palette in WordPress admin"
 msgstr ""
 
-#: includes/Settings.php:67
+#: includes/Settings.php:78
 msgid "Enable on Frontend"
 msgstr ""
 
-#: includes/Settings.php:73
+#: includes/Settings.php:84
 msgid "Enable command palette on frontend for administrators only (recommended for admin convenience)"
 msgstr ""
 
-#: includes/Settings.php:80
+#: includes/Settings.php:91
+#: includes/Settings.php:742
 msgid "Keyboard Shortcut"
 msgstr ""
 
-#: includes/Settings.php:86
+#: includes/Settings.php:97
 msgid "Default keyboard shortcut to open the command palette"
 msgstr ""
 
-#: includes/Settings.php:95
+#: includes/Settings.php:106
 msgid "WordPress Command Palette"
 msgstr ""
 
-#: includes/Settings.php:101
+#: includes/Settings.php:112
 msgid "Disable the default WordPress command palette (Cmd/Ctrl+K) to prevent conflicts with Commandify"
 msgstr ""
 
-#: includes/Settings.php:109
+#: includes/Settings.php:120
 msgid "Show Recent Commands"
 msgstr ""
 
-#: includes/Settings.php:115
+#: includes/Settings.php:126
 msgid "Show recently used commands in the default view (Pro feature)"
 msgstr ""
 
-#: includes/Settings.php:126
+#: includes/Settings.php:137
 msgid "Performance Settings"
 msgstr ""
 
-#: includes/Settings.php:133
+#: includes/Settings.php:144
+#: includes/Settings.php:797
 msgid "Results Per Page"
 msgstr ""
 
-#: includes/Settings.php:139
+#: includes/Settings.php:150
 msgid "Maximum number of results to display at once"
 msgstr ""
 
-#: includes/Settings.php:148
+#: includes/Settings.php:159
 msgid "Search Debounce Delay (ms)"
 msgstr ""
 
-#: includes/Settings.php:154
+#: includes/Settings.php:165
 msgid "Delay before search starts while typing (milliseconds)"
 msgstr ""
 
-#: includes/Settings.php:163
+#: includes/Settings.php:174
 msgid "Cache Duration (hours)"
 msgstr ""
 
-#: includes/Settings.php:169
+#: includes/Settings.php:180
 msgid "How long to cache commands and search results"
 msgstr ""
 
-#: includes/Settings.php:178
+#: includes/Settings.php:189
 msgid "Configure the basic behavior of the command palette."
 msgstr ""
 
-#: includes/Settings.php:182
+#: includes/Settings.php:193
 msgid "Optimize the performance and responsiveness of the command palette."
 msgstr ""
 
-#: includes/Settings.php:209
+#: includes/Settings.php:220
+#: includes/Settings.php:684
 msgid "⌘ + K"
 msgstr ""
 
-#: includes/Settings.php:210
+#: includes/Settings.php:221
+#: includes/Settings.php:685
 msgid "Ctrl+K"
 msgstr ""
 
-#: includes/Settings.php:213
+#: includes/Settings.php:224
+#: includes/Settings.php:688
 msgid "⌘ + P"
 msgstr ""
 
-#: includes/Settings.php:214
+#: includes/Settings.php:225
+#: includes/Settings.php:689
 msgid "Ctrl+P"
 msgstr ""
 
-#: includes/Settings.php:217
+#: includes/Settings.php:228
+#: includes/Settings.php:692
 msgid "⌘ + E"
 msgstr ""
 
-#: includes/Settings.php:218
+#: includes/Settings.php:229
+#: includes/Settings.php:693
 msgid "Ctrl+E"
 msgstr ""
 
-#: includes/Settings.php:221
+#: includes/Settings.php:232
+#: includes/Settings.php:696
 msgid "⌘ + ⇧ + K"
 msgstr ""
 
-#: includes/Settings.php:222
+#: includes/Settings.php:233
+#: includes/Settings.php:697
 msgid "Ctrl+Shift+K"
 msgstr ""
 
-#: includes/Settings.php:225
+#: includes/Settings.php:236
+#: includes/Settings.php:700
 msgid "⌥Space"
 msgstr ""
 
-#: includes/Settings.php:226
+#: includes/Settings.php:237
+#: includes/Settings.php:701
 msgid "Alt+Space"
 msgstr ""
 
-#: includes/Settings.php:229
+#: includes/Settings.php:240
+#: includes/Settings.php:704
 msgid "⌘ + ⇧ + P"
 msgstr ""
 
-#: includes/Settings.php:230
+#: includes/Settings.php:241
+#: includes/Settings.php:705
 msgid "Ctrl+Shift+P"
 msgstr ""
 
-#: includes/Settings.php:233
+#: includes/Settings.php:244
+#: includes/Settings.php:708
 msgid "⌘ + ⇧ + E"
 msgstr ""
 
-#: includes/Settings.php:234
+#: includes/Settings.php:245
+#: includes/Settings.php:709
 msgid "Ctrl+Shift+E"
 msgstr ""
 
-#: includes/Settings.php:237
+#: includes/Settings.php:248
+#: includes/Settings.php:712
 msgid "⌘ + ⌥ + K"
 msgstr ""
 
-#: includes/Settings.php:238
+#: includes/Settings.php:249
+#: includes/Settings.php:713
 msgid "Ctrl+Alt+K"
 msgstr ""
 
-#: includes/Settings.php:241
+#: includes/Settings.php:252
+#: includes/Settings.php:716
 msgid "⌘ + ⌥ + P"
 msgstr ""
 
-#: includes/Settings.php:242
+#: includes/Settings.php:253
+#: includes/Settings.php:717
 msgid "Ctrl+Alt+P"
 msgstr ""
 
-#: includes/Settings.php:246
+#: includes/Settings.php:257
+#: includes/Settings.php:720
 msgid "⇧ ⇧ (Double Shift)"
 msgstr ""
 
-#: includes/Settings.php:247
+#: includes/Settings.php:258
+#: includes/Settings.php:721
 msgid "Shift Shift (Double Shift)"
 msgstr ""
 
-#: includes/Settings.php:250
+#: includes/Settings.php:261
+#: includes/Settings.php:724
 msgid "⌘ ⌘ (Double Cmd)"
 msgstr ""
 
-#: includes/Settings.php:251
+#: includes/Settings.php:262
+#: includes/Settings.php:725
 msgid "Ctrl Ctrl (Double Ctrl)"
 msgstr ""
 
-#: includes/Settings.php:254
+#: includes/Settings.php:265
+#: includes/Settings.php:728
 msgid "⌥ ⌥ (Double Option)"
 msgstr ""
 
-#: includes/Settings.php:255
+#: includes/Settings.php:266
+#: includes/Settings.php:729
 msgid "Alt Alt (Double Alt)"
 msgstr ""
 
-#: includes/Settings.php:295
+#: includes/Settings.php:306
 msgid "Click the field and press your keys, or use the preset buttons above."
 msgstr ""
 
-#: includes/Settings.php:458
+#: includes/Settings.php:462
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: includes/Settings.php:463
+msgid "Access Denied"
+msgstr ""
+
+#: includes/Settings.php:473
 msgid "Cache cleared successfully!"
 msgstr ""
 
-#: includes/Settings.php:469
+#: includes/Settings.php:484
 msgid "Save Settings"
 msgstr ""
 
-#: includes/Settings.php:475
+#: includes/Settings.php:490
 msgid "Cache Management"
 msgstr ""
 
-#: includes/Settings.php:476
+#: includes/Settings.php:491
 msgid "Clear all cached commands and search results."
 msgstr ""
 
-#: includes/Settings.php:487
-msgid "Users can customize their own preferences by clicking their profile in the command palette."
+#: includes/Settings.php:501
+msgid "User Preferences"
 msgstr ""
 
-#: includes/Settings.php:488
+#: includes/Settings.php:502
+msgid "Users can customize their personal command palette settings on their profile page (Users → Your Profile). These settings will override the global defaults."
+msgstr ""
+
+#: includes/Settings.php:503
 msgid "Available user preferences:"
 msgstr ""
 
-#: includes/Settings.php:490
+#: includes/Settings.php:505
 msgid "Keyboard shortcut override"
 msgstr ""
 
-#: includes/Settings.php:491
+#: includes/Settings.php:506
 msgid "Results per page"
 msgstr ""
 
-#: includes/Settings.php:492
-msgid "Search debounce delay"
+#: includes/Settings.php:507
+msgid "Clear cache button"
 msgstr ""
 
-#: includes/Settings.php:493
-msgid "Hidden commands list"
+#: includes/Settings.php:733
+msgid "Commandify Preferences"
+msgstr ""
+
+#: includes/Settings.php:735
+msgid "Customize your personal command palette settings. These settings will override the global defaults."
+msgstr ""
+
+#. translators: %s: Default keyboard shortcut
+#: includes/Settings.php:785
+msgid "Leave empty to use global default (%s). Click the field and press your keys, or use the preset buttons above."
+msgstr ""
+
+#. translators: %d: Default results per page
+#: includes/Settings.php:815
+msgid "Leave empty to use global default (%d). Range: 10-100"
+msgstr ""
+
+#: includes/Settings.php:834
+#: includes/Settings.php:980
+msgid "Clear My Cache"
+msgstr ""
+
+#: includes/Settings.php:837
+msgid "Clear cached commands and search results for your user session."
+msgstr ""
+
+#: includes/Settings.php:957
+msgid "Clearing..."
+msgstr ""
+
+#: includes/Settings.php:972
+msgid "Failed to clear cache"
+msgstr ""
+
+#: includes/Settings.php:976
+msgid "Error clearing cache"
 msgstr ""
 
 #: pro/src/ContextualCommands/PostCommands.php:37
@@ -1165,10 +1150,11 @@ msgstr ""
 
 #: pro/src/ContextualCommands/PostCommands.php:323
 #: pro/src/Features/ActionCommands.php:85
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:181
 #: pro/src/Integration/WooCommerce/WooCommerce.php:451
-#: assets/src/components/CommandPalette.jsx:898
+#: assets/src/components/CommandPalette.jsx:978
 #: assets/src/components/ConfirmDialog.jsx:43
-#: assets/src/components/FormModal.jsx:497
+#: assets/src/components/FormModal.jsx:582
 msgid "Cancel"
 msgstr ""
 
@@ -1225,68 +1211,210 @@ msgstr ""
 msgid "Delete Spam"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:125
-#: pro/src/Features/ActionCommands.php:153
-#: pro/src/Features/ActionCommands.php:226
+#: pro/src/Features/ActionCommands.php:100
+msgid "Not Available"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:105
+msgid "From WP Dark Mode Plugin"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:111
+msgid "Always Dark (Default)"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:112
+msgid "Always Light (Default)"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:113
+msgid "Follow System (Default)"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:133
+msgid "Dark mode controlled by WP Dark Mode plugin"
+msgstr ""
+
+#. translators: %s: Preference type (dark, light, or system)
+#: pro/src/Features/ActionCommands.php:138
+msgid "Default dark mode • Current preference: %s"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:143
+msgid "Dark mode not available"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:148
+msgid "Dark Mode"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:159
+msgid "WordPress Version"
+msgstr ""
+
+#. translators: %s: WordPress version
+#: pro/src/Features/ActionCommands.php:162
+msgid "Running WordPress %s"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:173
+msgid "PHP Version"
+msgstr ""
+
+#. translators: %s: PHP version
+#: pro/src/Features/ActionCommands.php:176
+msgid "Running PHP %s"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:188
+msgid "PHP Memory Limit"
+msgstr ""
+
+#. translators: %s: Memory limit
+#: pro/src/Features/ActionCommands.php:191
+msgid "Current limit: %s"
+msgstr ""
+
+#: pro/src/Features/ActionCommands.php:235
+#: pro/src/Features/ActionCommands.php:263
+#: pro/src/Features/ActionCommands.php:336
 msgid "No transients found to delete"
 msgstr ""
 
 #. translators: %d: Number of transients deleted
-#: pro/src/Features/ActionCommands.php:152
+#: pro/src/Features/ActionCommands.php:262
 msgid "Successfully deleted %d transients"
 msgstr ""
 
 #. translators: %1$d: Number deleted
-#: pro/src/Features/ActionCommands.php:222
+#: pro/src/Features/ActionCommands.php:332
 msgid "Deleted %1$d transients"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:297
-#: pro/src/Features/ActionCommands.php:372
+#: pro/src/Features/ActionCommands.php:407
+#: pro/src/Features/ActionCommands.php:482
 msgid "No images found to regenerate"
 msgstr ""
 
 #. translators: %d: Number of thumbnails regenerated
-#: pro/src/Features/ActionCommands.php:330
-#: pro/src/Features/ActionCommands.php:434
+#: pro/src/Features/ActionCommands.php:440
+#: pro/src/Features/ActionCommands.php:544
 msgid "%d thumbnails regenerated"
 msgstr ""
 
 #. translators: %d: Number of errors
-#: pro/src/Features/ActionCommands.php:334
-#: pro/src/Features/ActionCommands.php:438
+#: pro/src/Features/ActionCommands.php:444
+#: pro/src/Features/ActionCommands.php:548
 msgid "%d errors"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:339
-#: pro/src/Features/ActionCommands.php:382
-#: pro/src/Features/ActionCommands.php:447
+#: pro/src/Features/ActionCommands.php:449
+#: pro/src/Features/ActionCommands.php:492
+#: pro/src/Features/ActionCommands.php:557
 msgid "Thumbnail regeneration completed"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:502
-#: pro/src/Features/ActionCommands.php:530
-#: pro/src/Features/ActionCommands.php:582
+#: pro/src/Features/ActionCommands.php:612
+#: pro/src/Features/ActionCommands.php:640
+#: pro/src/Features/ActionCommands.php:692
 msgid "No spam comments found"
 msgstr ""
 
 #. translators: %d: Number of spam comments deleted
-#: pro/src/Features/ActionCommands.php:547
+#: pro/src/Features/ActionCommands.php:657
 msgid "Successfully deleted %d spam comment(s)"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:548
-#: pro/src/Features/ActionCommands.php:637
+#: pro/src/Features/ActionCommands.php:658
+#: pro/src/Features/ActionCommands.php:747
 msgid "Failed to delete spam comments"
 msgstr ""
 
-#: pro/src/Features/ActionCommands.php:592
+#: pro/src/Features/ActionCommands.php:702
 msgid "All spam comments deleted successfully"
 msgstr ""
 
 #. translators: %1$d: Number deleted
-#: pro/src/Features/ActionCommands.php:633
+#: pro/src/Features/ActionCommands.php:743
 msgid "Deleted %1$d spam comment(s)"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:164
+#: pro/src/Features/DarkMode.php:177
+msgid "Command Palette Appearance"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:165
+msgid "Customize how the command palette looks"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:175
+msgid "Updating appearance..."
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:178
+msgid "Choose how you want the command palette to look. Your preference will be saved automatically."
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:182
+msgid "Appearance Mode"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:189
+#: pro/src/Features/DarkMode.php:274
+msgid "Always Dark"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:190
+msgid "Always use dark mode for command palette"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:194
+#: pro/src/Features/DarkMode.php:275
+msgid "Always Light"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:195
+msgid "Always use light mode for command palette"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:199
+#: pro/src/Features/DarkMode.php:276
+msgid "Follow System"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:200
+msgid "Use system preference (follows your OS settings)"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:205
+msgid "Save Preference"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:234
+msgid "Preference is required"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:242
+msgid "Invalid preference value"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:252
+msgid "Failed to update appearance preference"
+msgstr ""
+
+#. translators: %s: Preference label
+#: pro/src/Features/DarkMode.php:261
+msgid "Command palette appearance updated to: %s"
+msgstr ""
+
+#: pro/src/Features/DarkMode.php:357
+msgid "Failed to update dark mode preference"
+msgstr ""
+
+#. translators: %s: Preference label
+#: pro/src/Features/DarkMode.php:370
+msgid "Dark mode preference updated to: %s"
 msgstr ""
 
 #: pro/src/Features/DynamicPatterns.php:46
@@ -1321,7 +1449,7 @@ msgstr ""
 
 #: pro/src/Features/DynamicPatterns.php:242
 #: pro/src/Features/SettingsCommands.php:387
-#: assets/src/components/FormModal.jsx:219
+#: assets/src/components/FormModal.jsx:258
 msgid "Invalid email address"
 msgstr ""
 
@@ -2199,186 +2327,210 @@ msgstr ""
 msgid "Avatars disabled"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:79
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:80
 #: pro/src/Integration/Bricks/commands/TemplateCommands.php:69
 #: pro/src/Integration/Bricks/commands/TemplateCommands.php:231
 msgid "Edit with Bricks"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:80
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:81
 msgid "Open this page in Bricks builder"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:103
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:104
 msgid "Bricks: Regenerate CSS"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:104
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:105
 msgid "Regenerate all Bricks CSS files"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:123
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:124
 msgid "Regenerating Bricks CSS files..."
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:136
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:137
 msgid "Bricks: Clear Cache"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:137
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:138
 msgid "Clear all Bricks transients and cached data"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:156
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:157
 msgid "Clearing Bricks cache..."
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:169
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:170
+msgid "Bricks: Regenerate Code Signatures"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:171
+msgid "Regenerate code signatures for all executable code"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:178
+msgid "Regenerate Code Signatures"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:179
+msgid "You are about to regenerate code signatures for all executable code on your website. Please ensure you have a recent backup before continuing. Do you wish to proceed?"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:180
+msgid "Yes, Regenerate"
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:197
+msgid "Regenerating code signatures..."
+msgstr ""
+
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:210
 msgid "Create Bricks Template"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:170
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:211
 msgid "Create a new Bricks template"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:176
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:217
 #: pro/src/Integration/Elementor/commands/ActionCommands.php:238
 msgid "Search template types..."
 msgstr ""
 
 #. translators: %s: template type label
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:215
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:256
 #: pro/src/Integration/Elementor/commands/ActionCommands.php:277
 msgid "Create %s Template"
 msgstr ""
 
 #. translators: %s: template type label
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:220
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:261
 msgid "Creates a new %s template and opens in Bricks"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:247
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:288
 msgid "Header"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:252
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:293
 msgid "Footer"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:257
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:298
 msgid "Single"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:262
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:303
 msgid "Section"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:267
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:308
 msgid "Popup"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:272
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:313
 msgid "Archive"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:277
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:318
 msgid "Search Results"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:282
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:323
 msgid "Error Page"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:294
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:335
 msgid "WooCommerce - Product Archive"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:299
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:340
 msgid "WooCommerce - Single Product"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:304
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:345
 msgid "WooCommerce - Cart"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:309
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:350
 msgid "WooCommerce - Empty Cart"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:314
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:355
 msgid "WooCommerce - Checkout"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:319
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:360
 msgid "WooCommerce - Pay"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:324
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:365
 msgid "WooCommerce - Thank You"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:329
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:370
 msgid "WooCommerce - Order Receipt"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:334
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:375
 msgid "WooCommerce - Account - Login"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:339
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:380
 msgid "WooCommerce - Account - Lost Password"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:344
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:385
 msgid "WooCommerce - Account - Lost Password (Confirmation)"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:349
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:390
 msgid "WooCommerce - Account - Reset Password"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:354
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:395
 msgid "WooCommerce - Account - Dashboard"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:359
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:400
 msgid "WooCommerce - Account - Orders"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:364
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:405
 msgid "WooCommerce - Account - View Order"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:369
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:410
 msgid "WooCommerce - Account - Downloads"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:374
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:415
 msgid "WooCommerce - Account - Addresses"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:379
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:420
 msgid "WooCommerce - Account - Edit Address"
 msgstr ""
 
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:384
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:425
 msgid "WooCommerce - Account - Edit Account"
 msgstr ""
 
 #. translators: 1: template type label, 2: date and time
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:418
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:459
 #: pro/src/Integration/Elementor/commands/ActionCommands.php:304
 msgid "New %1$s Template - %2$s"
 msgstr ""
 
 #. translators: %s: error message
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:437
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:478
 #: pro/src/Integration/Elementor/commands/ActionCommands.php:323
 msgid "Failed to create template: %s"
 msgstr ""
 
 #. translators: %s: template name
-#: pro/src/Integration/Bricks/commands/ActionCommands.php:453
+#: pro/src/Integration/Bricks/commands/ActionCommands.php:494
 msgid "Template \"%s\" created! Opening Bricks builder..."
 msgstr ""
 
@@ -2499,29 +2651,59 @@ msgstr ""
 msgid "Template renamed from \"%1$s\" to \"%2$s\""
 msgstr ""
 
-#: pro/src/Integration/Bricks/RestEndpoints.php:67
+#: pro/src/Integration/Bricks/RestEndpoints.php:78
+#: pro/src/Integration/Bricks/RestEndpoints.php:171
 msgid "Bricks is not active."
 msgstr ""
 
-#: pro/src/Integration/Bricks/RestEndpoints.php:80
+#: pro/src/Integration/Bricks/RestEndpoints.php:91
 msgid "Bricks CSS files will be regenerated on next page load."
 msgstr ""
 
 #. translators: %s: error message
-#: pro/src/Integration/Bricks/RestEndpoints.php:90
+#: pro/src/Integration/Bricks/RestEndpoints.php:101
 #: pro/src/Integration/Elementor/RestEndpoints.php:100
 msgid "Error regenerating CSS: %s"
 msgstr ""
 
 #. translators: %d: number of transients cleared
-#: pro/src/Integration/Bricks/RestEndpoints.php:127
+#: pro/src/Integration/Bricks/RestEndpoints.php:138
 msgid "Bricks cache cleared! (%d transients removed)"
 msgstr ""
 
 #. translators: %s: error message
-#: pro/src/Integration/Bricks/RestEndpoints.php:139
+#: pro/src/Integration/Bricks/RestEndpoints.php:150
 #: pro/src/Integration/Elementor/RestEndpoints.php:207
 msgid "Error clearing cache: %s"
+msgstr ""
+
+#: pro/src/Integration/Bricks/RestEndpoints.php:182
+msgid "Code signatures are locked."
+msgstr ""
+
+#: pro/src/Integration/Bricks/RestEndpoints.php:193
+msgid "Sorry, you are not allowed to perform this action (no code execution capability)."
+msgstr ""
+
+#: pro/src/Integration/Bricks/RestEndpoints.php:204
+msgid "Bricks Admin class not found."
+msgstr ""
+
+#: pro/src/Integration/Bricks/RestEndpoints.php:233
+msgid "Code signatures regenerated successfully."
+msgstr ""
+
+#: pro/src/Integration/Bricks/RestEndpoints.php:243
+msgid "Something went wrong while regenerating code signatures."
+msgstr ""
+
+#: pro/src/Integration/Bricks/RestEndpoints.php:252
+msgid "Code signature regeneration method not found."
+msgstr ""
+
+#. translators: %s: error message
+#: pro/src/Integration/Bricks/RestEndpoints.php:262
+msgid "Error regenerating code signatures: %s"
 msgstr ""
 
 #: pro/src/Integration/ContactForm7/commands/FormCommands.php:144
@@ -3012,8 +3194,8 @@ msgstr ""
 #: pro/src/Integration/FluentForm/commands/EntryCommands.php:454
 #: pro/src/Integration/FluentForm/commands/TransactionCommands.php:233
 #: pro/src/Integration/WooCommerce/WooCommerce.php:810
-#: assets/src/components/CommandPalette.jsx:1129
-#: assets/src/components/FormModal.jsx:487
+#: assets/src/components/CommandPalette.jsx:1210
+#: assets/src/components/FormModal.jsx:572
 msgid "Close"
 msgstr ""
 
@@ -3523,21 +3705,21 @@ msgid "Search customers without orders..."
 msgstr ""
 
 #. translators: %d: Number of orders
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:152
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:207
 msgid "%d orders"
 msgstr ""
 
 #. translators: %s: Total amount spent
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:154
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:209
 msgid "Total: %s"
 msgstr ""
 
 #. translators: %s: Last order date
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:158
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:213
 msgid "Last order: %s"
 msgstr ""
 
-#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:160
+#: pro/src/Integration/WooCommerce/commands/CustomerCommands.php:215
 msgid "No orders yet"
 msgstr ""
 
@@ -4369,6 +4551,39 @@ msgstr ""
 msgid "Shipping address updated successfully."
 msgstr ""
 
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:51
+msgid "Toggle Dark Mode (Admin)"
+msgstr ""
+
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:53
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:104
+msgid "Current: Dark Mode • Click to switch to Light Mode"
+msgstr ""
+
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:54
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:105
+msgid "Current: Light Mode • Click to switch to Dark Mode"
+msgstr ""
+
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:102
+msgid "Toggle Dark Mode (Frontend)"
+msgstr ""
+
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:128
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:159
+msgid "WP Dark Mode plugin is not active."
+msgstr ""
+
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:144
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:175
+msgid "Switched to Dark Mode. Reloading..."
+msgstr ""
+
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:145
+#: pro/src/Integration/WPDarkMode/commands/ToggleCommands.php:176
+msgid "Switched to Light Mode. Reloading..."
+msgstr ""
+
 #: assets/src/components/CommandList.jsx:82
 msgid "No commands found"
 msgstr ""
@@ -4397,82 +4612,94 @@ msgstr ""
 msgid "Start typing to search commands"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:286
+#: assets/src/components/CommandPalette.jsx:293
 msgid "Search failed. Please try again."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:386
-#: assets/src/components/CommandPalette.jsx:540
-#: assets/src/components/CommandPalette.jsx:562
+#: assets/src/components/CommandPalette.jsx:393
+#: assets/src/components/CommandPalette.jsx:553
+#: assets/src/components/CommandPalette.jsx:575
 msgid "Command executed successfully"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:408
-#: assets/src/components/CommandPalette.jsx:525
-#: assets/src/components/CommandPalette.jsx:764
+#: assets/src/components/CommandPalette.jsx:421
+#: assets/src/components/CommandPalette.jsx:538
+#: assets/src/components/CommandPalette.jsx:844
 msgid "Command execution failed"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:415
+#: assets/src/components/CommandPalette.jsx:428
 msgid "An error occurred"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:461
-#: assets/src/components/CommandPalette.jsx:871
+#: assets/src/components/CommandPalette.jsx:474
+#: assets/src/components/CommandPalette.jsx:951
 msgid "Settings handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:767
+#: assets/src/components/CommandPalette.jsx:623
+msgid "Action completed successfully"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:632
+msgid "Action failed"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:637
+msgid "Failed to execute action"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:847
 msgid "An error occurred while executing the command"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:886
+#: assets/src/components/CommandPalette.jsx:966
 msgid "Toggle handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:895
+#: assets/src/components/CommandPalette.jsx:975
 #: assets/src/components/ConfirmDialog.jsx:32
 msgid "Confirm Action"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:896
+#: assets/src/components/CommandPalette.jsx:976
 msgid "Are you sure you want to proceed?"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:897
+#: assets/src/components/CommandPalette.jsx:977
 #: assets/src/components/ConfirmDialog.jsx:51
 msgid "Confirm"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1048
+#: assets/src/components/CommandPalette.jsx:1128
 msgid "Failed to update favorite. Please try again."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1095
+#: assets/src/components/CommandPalette.jsx:1176
 msgid "Type a command or search..."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1118
+#: assets/src/components/CommandPalette.jsx:1199
 msgid "Navigate"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1121
+#: assets/src/components/CommandPalette.jsx:1202
 msgid "Select"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1125
+#: assets/src/components/CommandPalette.jsx:1206
 msgid "Back"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1136
+#: assets/src/components/CommandPalette.jsx:1217
 msgid "Open help"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1139
+#: assets/src/components/CommandPalette.jsx:1220
 msgid "Help"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1143
+#: assets/src/components/CommandPalette.jsx:1224
 msgid "commands"
 msgstr ""
 
@@ -4496,25 +4723,25 @@ msgstr ""
 msgid "Reload Page"
 msgstr ""
 
-#: assets/src/components/FormModal.jsx:211
+#: assets/src/components/FormModal.jsx:250
 msgid "This field is required"
 msgstr ""
 
-#: assets/src/components/FormModal.jsx:226
+#: assets/src/components/FormModal.jsx:265
 msgid "Must be a valid number"
 msgstr ""
 
 #. translators: %s: Minimum value
-#: assets/src/components/FormModal.jsx:231
+#: assets/src/components/FormModal.jsx:270
 msgid "Minimum value is %s"
 msgstr ""
 
 #. translators: %s: Maximum value
-#: assets/src/components/FormModal.jsx:235
+#: assets/src/components/FormModal.jsx:274
 msgid "Maximum value is %s"
 msgstr ""
 
-#: assets/src/components/FormModal.jsx:505
+#: assets/src/components/FormModal.jsx:590
 msgid "Submit"
 msgstr ""
 

@@ -4,7 +4,7 @@ Tags: admin search, navigation tools, instant action, productivity tools, comman
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,8 @@ Advanced features designed for power users, agencies, and WooCommerce stores.
 - **Advanced Settings Forms** (site title, timezone, discussion, more)
 - **Toggle Commands** including maintenance mode
 - **Beacon-powered Smooth UX** for consistent palette state
+- **Dark Mode Support** with three appearance options (Always Dark, Always Light, Follow System)
+- **WP Dark Mode Plugin Integration** - Automatic detection and compatibility with popular WP Dark Mode plugin
 
 ### Why Use Commandify?
 
@@ -192,6 +194,9 @@ Seamlessly integrate Bricks Builder into your workflow:
 
 - **Edit with Bricks** action appears on all Bricks-enabled post types (respects Bricks settings)
 - Search and manage Bricks templates
+- **Regenerate Code Signatures** - Security command to regenerate code signatures for all executable code in Bricks templates with confirmation dialog and proper safety checks
+- Regenerate CSS files and clear cache
+- Create new templates (all types: headers, footers, sections, popups, etc.)
 - Dynamic support for all post types enabled in Bricks settings
 - Consistent action system integrated with Commandify's unified post actions
 
@@ -235,6 +240,17 @@ Comprehensive Fluent Forms management directly from the command palette:
 - **ffentry:ID** → Open FluentForm entry by ID
 - **ffentry:email@example.com** → Find entry by email address
 - Auto-detects numeric IDs vs email addresses for smart lookup
+
+#### WP Dark Mode Integration
+
+Full-featured dark mode toggle and appearance management:
+
+- Universal **Dark Mode Toggle** and **Match System** command (works everywhere in admin and frontend)
+- Quick toggle for dark, light, or system-matched appearance
+- Remembers your preference across devices and browsers
+- Command palette can switch appearance instantly, including via keyboard shortcut
+- Supports both admin dashboard and frontend, with automatic context detection
+- Appearance badge in results for visual clarity (dark, light, system)
 
 Perfect for support teams, form managers, and administrators handling high volumes of form submissions and payments.
 
@@ -302,17 +318,46 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 
 == Changelog ==
 
+= 1.0.6 – January 26, 2026 =
+
+* [New] New palette design: Introduced an updated palette interface with improved indicators and enhanced user experience.
+* [New] Dark Mode Support (Pro): Added native dark mode for command palette with three appearance options - Always Dark, Always Light, and Follow System preference.
+* [New] Command Palette Appearance (Pro): New "Command Palette Appearance" command with form modal to customize palette theme - accessible via search or settings.
+* [New] WP Dark Mode Integration (Pro): Automatic detection of WP Dark Mode plugin - disables native dark mode when WP Dark Mode is active to prevent conflicts.
+* [New] Bricks Code Signatures (Pro): Added "Bricks: Regenerate Code Signatures" command with confirmation dialog - regenerates security signatures for all executable code in Bricks templates with proper safety checks.
+* [New] classNames Utility: Implemented utility function for conditional CSS class management - improves code readability and maintainability across components.
+* [Improvement] Global Command Execution Event: Added `commandify-command-executed` event system for extensible post-execution handling - enables Pro features and third-party integrations to hook into command lifecycle.
+* [Improvement] Dark Mode Architecture: Simplified dark mode implementation with direct DOM manipulation for instant updates - removed complex event chains in favor of global reload function.
+* [Improvement] Form Modal State Persistence: Form default values now update when preferences change - modal shows correct current state when reopened.
+* [Improvement] Cookie Security: Dark mode preference cookie set with proper security flags (HttpOnly, SameSite) and 1-year expiration for persistent preference storage.
+* [Improvement] Keep Palette Open: Preference change commands now keep palette open by default - allows users to see immediate visual feedback and try different options.
+* [Improvement] Command Reload System: Exposed global `window.commandifyReloadCommands` function for external scripts to trigger command list refresh without events.
+* [Improvement] Component Styling: Enhanced CommandItem component with conditional class application using classNames utility for better CSS management.
+* [Fix] WooCommerce Customer Lookup: Fixed customer search issues - improved query performance and result accuracy for large customer databases.
+* [Fix] Update Checking: Resolved issues with WordPress update checks, ensuring accurate detection and display of available core, plugin, and theme updates.
+* [Fix] Dark Mode Event Handling: Fixed `commandify-reload-commands` event not triggering - moved event dispatch outside conditional block to ensure it always fires.
+* [Fix] Theme Initialization: Fixed initial theme detection to properly read from cookie on palette open - ensures theme persists across page loads without delay.
+* [Fix] Overlay Data Attribute: Fixed direct data attribute updates on `.commandify-overlay` element - ensures theme changes reflect immediately in CSS without React state updates.
+
 = 1.0.5 – January 02, 2026 =
 * [New] Fluent Forms Integration (Pro): Search forms, entries, and transactions. Find posts/pages containing FluentForm shortcodes. Pattern recognition for entry lookups (ffentry:ID or email). Full action support for forms, entries, and transactions.
 * [New] Fuzzy Search Implementation: Implemented advanced fuzzy search algorithm with context-aware scoring, synonym matching, and intelligent ranking for better search results.
+* [New] Help Panel System: Built-in help documentation accessible via help button from command palette footer - includes keyboard shortcuts reference, command guide, and feature documentation.
+* [New] New Tab Navigation: Navigation commands now show a visual indicator (↗) when Cmd (Mac) or Ctrl (Windows) is pressed - opens links in new tab instead of current window.
+* [New] Alternative Keyboard Shortcuts: Added support for double Shift key press as alternative shortcut to open command palette, providing more flexibility for different workflows.
+* [New] Skeleton Loading State: Added elegant skeleton loader that displays while Pro features are loading on page refresh, preventing "No commands found" flash.
 * [Improvement] Dynamic Command Loading: Optimized command execution with instant results preloading, static results caching, and improved dynamic action handler system for faster response times.
 * [Improvement] Search Index Performance: Optimized search index memoization to prevent stale data and reduce unnecessary rebuilds.
 * [Improvement] Command Loading: Added retry mechanism and readiness checks to ensure all commands and settings are loaded before palette opens.
 * [Improvement] Error Handling: Added HTTP response validation to all API fetch calls to prevent crashes on network errors.
+* [Improvement] CSS Architecture: Refactored stylesheet to reduce !important usage by 77% using double-class specificity technique, improving maintainability and theme compatibility.
+* [Improvement] Form Modal Styling: Improved select field height and spacing for better text visibility and user experience.
 * [Improvement] Code Quality: Moved HTML sanitizer to utility file, removed unused Elementor integration functions, fixed variable name conflicts.
 * [Fix] Favorites Feature: Fixed favorites loading when settings are disabled - now properly respects enable_favorites preference.
 * [Fix] Modal Styles: Fixed form modal element styles to ensure consistent appearance across all WordPress themes.
 * [Fix] Smart Default View: Fixed contextual commands display on post list pages - now shows all relevant commands instead of limited set.
+* [Fix] Command Selection States: Fixed title and badge colors on selected commands - title now stays white and badge maintains dark text for better readability.
+* [Fix] Form Select Fields: Fixed text cutoff issue in select dropdowns by increasing height and improving line spacing.
 
 = 1.0.4 – December 18, 2025 =
 * [New] Unified Post Actions: "Change Status" action now appears consistently in both search results and dynamic pattern lookups for all post types.

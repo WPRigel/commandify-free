@@ -10,6 +10,7 @@ import HelpPanel from './HelpPanel';
 import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
 import useToast from '../hooks/useToast';
+import useDarkMode from '../hooks/useDarkMode';
 
 function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBundleLoaded, proDataReady } ) {
 	const [ query, setQuery ] = useState( '' );
@@ -32,6 +33,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	const [ updatedFieldValues, setUpdatedFieldValues ] = useState( {} );
 	const [ showHelp, setShowHelp ] = useState( false );
 	const [ modifierKeyPressed, setModifierKeyPressed ] = useState( false );
+
+	// Use dark mode hook - pass isOpen to re-read cookie when palette opens
+	const { currentTheme } = useDarkMode( isOpen );
+
 	const { commands, loading } = useCommands();
 
 	const progressTimerRef = useRef( null );
@@ -148,14 +153,16 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 			filtered = [ ...contextual, ...nonContextual ];
 		}
 
-		// Limit results
-		filtered = filtered.slice( 0, resultsPerPage );
-
 		// Apply filters (smart-default-view will handle post status filtering and grouping)
 		const filteredCommands = applyFilters( 'commandify.commands', filtered, { query, searchMode, isOpen, proReady, currentScreen, patternUpdate } );
 
 		// Ensure result is always an array
-		return Array.isArray( filteredCommands ) ? filteredCommands : filtered;
+		let finalCommands = Array.isArray( filteredCommands ) ? filteredCommands : filtered;
+
+		// Limit results AFTER filters to ensure user preference is respected
+		finalCommands = finalCommands.slice( 0, resultsPerPage );
+
+		return finalCommands;
 	}, [ filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate, proDataReady ] );
 
 	// When Pro is available but not yet ready, and we're on the initial default view,
@@ -387,6 +394,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				setProgressComplete( true );
 				setTimeout( () => setProgressComplete( false ), 300 );
 
+				// Dispatch command executed event for external handlers
+				const executedEvent = new CustomEvent( 'commandify-command-executed', {
+					detail: { command, formData, result },
+				} );
+				window.dispatchEvent( executedEvent );
+
 				// Handle redirect response (e.g., after duplicate post)
 				if ( result.redirect ) {
 					// Decode HTML entities in redirect URL (WordPress REST API encodes them)
@@ -574,7 +587,61 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 						const action = actionParts[ 0 ];
 						const target = actionParts.slice( 1 ).join( ':' ); // Handle URLs with colons
 
-						if ( action === 'click' ) {
+						if ( action === 'api' ) {
+							// Handle API calls: api:METHOD:URL
+							// Example: api:POST:/commandify/v1/bricks/regenerate-css
+							const apiParts = singleAction.split( ':' );
+							if ( apiParts.length < 3 ) {
+								if ( window.commandifyData?.debug ) {
+									// eslint-disable-next-line no-console
+									console.error( '[Commandify] Invalid API action format:', singleAction );
+								}
+								return false;
+							}
+
+							const method = apiParts[ 1 ]; // POST, GET, etc.
+							const url = apiParts.slice( 2 ).join( ':' ); // URL (may contain colons)
+							const fullUrl = url.startsWith( 'http' ) ? url : commandifyData.apiUrl + url.replace( '/commandify/v1', '' );
+
+							try {
+								const apiResponse = await fetch( fullUrl, {
+									method: method,
+									headers: {
+										'Content-Type': 'application/json',
+										'X-WP-Nonce': commandifyData.nonce,
+									},
+								} );
+
+								if ( ! apiResponse.ok ) {
+									throw new Error( `HTTP error! status: ${ apiResponse.status }` );
+								}
+
+								const apiResult = await apiResponse.json();
+
+								// Show success or error message
+								if ( apiResult.success ) {
+									success( apiResult.message || __( 'Action completed successfully', 'commandify' ) );
+
+									// Handle reload if requested
+									if ( apiResult.reload ) {
+										setTimeout( () => {
+											window.location.reload();
+										}, 1000 );
+									}
+								} else {
+									error( apiResult.message || __( 'Action failed', 'commandify' ) );
+								}
+
+								return true;
+							} catch ( err ) {
+								error( __( 'Failed to execute action', 'commandify' ) );
+								if ( window.commandifyData?.debug ) {
+									// eslint-disable-next-line no-console
+									console.error( '[Commandify] API action error:', err );
+								}
+								return false;
+							}
+						} else if ( action === 'click' ) {
 							const element = document.querySelector( target );
 							if ( element ) {
 								element.click();
@@ -613,6 +680,19 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 								}
 							}
 							return false;
+						} else {
+							// For unknown actions, dispatch a custom event that external scripts can listen to
+							const customEvent = new CustomEvent( 'commandify-execute-js-action', {
+								detail: {
+									action: singleAction,
+									handled: false,
+								},
+								bubbles: true,
+								cancelable: true,
+							} );
+							document.dispatchEvent( customEvent );
+							// Return true if the event was handled by an external listener
+							return customEvent.detail.handled;
 						}
 						return false;
 					};
@@ -1071,6 +1151,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 			{isOpen && (
 				<div
 					className="commandify-overlay"
+					data-commandify-theme={currentTheme}
 					ref={overlayRef}
 					onClick={handleOverlayClick}
 				>

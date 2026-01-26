@@ -29,6 +29,25 @@ class Assets {
 
 		$asset = require $asset_file;
 
+		// Enqueue WordPress components styles (required for Modal, Button, etc.)
+		// WordPress components styles are typically available in admin, but we ensure they're loaded
+		// Check if already enqueued or registered
+		if ( ! wp_style_is( 'wp-components', 'enqueued' ) ) {
+			// Try to enqueue if registered (common in admin context)
+			if ( wp_style_is( 'wp-components', 'registered' ) ) {
+				wp_enqueue_style( 'wp-components' );
+			} else {
+				// If not registered, register and enqueue it
+				// WordPress components styles are in wp-includes/css/dist/components/style.min.css
+				$components_style_path = ABSPATH . WPINC . '/css/dist/components/style.min.css';
+				if ( file_exists( $components_style_path ) ) {
+					$components_style_url = includes_url( 'css/dist/components/style.min.css' );
+					wp_register_style( 'wp-components', $components_style_url, array(), get_bloginfo( 'version' ) );
+					wp_enqueue_style( 'wp-components' );
+				}
+			}
+		}
+
 		// Enqueue script.
 		wp_enqueue_script(
 			'commandify',
@@ -43,7 +62,7 @@ class Assets {
 			wp_enqueue_style(
 				'commandify',
 				COMMANDIFY_URL . 'assets/build/index.css',
-				array(),
+				array( 'wp-components' ), // Depend on wp-components styles
 				$asset['version']
 			);
 		}
@@ -130,27 +149,33 @@ class Assets {
 		// Allow Pro features to enrich commands (add metadata, state, etc.)
 		$commands = apply_filters( 'commandify_get_commands', $commands );
 
+		// Build localized data array
+		$localized_data = array(
+			'nonce'         => wp_create_nonce( 'wp_rest' ),
+			'apiUrl'        => rest_url( 'commandify/v1' ),
+			'userId'        => get_current_user_id(),
+			'isRTL'         => is_rtl(),
+			'isAdmin'       => $is_admin,
+			'preferences'   => $preferences,
+			'currentScreen' => $screen_id,
+			'postId'        => $post_id,
+			'postType'      => $post_type,
+			// Phase 8: For context-aware scoring
+			'adminPage'     => $admin_page,
+			// Phase 8: Current admin page (e.g., 'plugins.php')
+			'isBlockEditor' => $is_block_editor,
+			'commands'      => $commands,
+			'debug'         => defined( 'WP_DEBUG' ) && WP_DEBUG,
+			// Enable debug logging
+		);
+
+		// Allow Pro features to add data to localized script
+		$localized_data = apply_filters( 'commandify_localize_data', $localized_data );
+
 		wp_localize_script(
 			'commandify',
 			'commandifyData',
-			array(
-				'nonce'         => wp_create_nonce( 'wp_rest' ),
-				'apiUrl'        => rest_url( 'commandify/v1' ),
-				'userId'        => get_current_user_id(),
-				'isRTL'         => is_rtl(),
-				'isAdmin'       => $is_admin,
-				'preferences'   => $preferences,
-				'currentScreen' => $screen_id,
-				'postId'        => $post_id,
-				'postType'      => $post_type,
-				// Phase 8: For context-aware scoring
-												'adminPage' => $admin_page,
-				// Phase 8: Current admin page (e.g., 'plugins.php')
-												'isBlockEditor' => $is_block_editor,
-				'commands'      => $commands,
-				'debug'         => defined( 'WP_DEBUG' ) && WP_DEBUG,
-			// Enable debug logging
-			)
+			$localized_data
 		);
 	}
 

@@ -3,6 +3,19 @@
 import { memo } from '@wordpress/element';
 import { sanitizeHtml } from '../utils/htmlSanitizer';
 
+// Helper function to get dashicon class for command type
+const getTypeBadgeIcon = ( type ) => {
+	const icons = {
+		navigation: 'dashicons-admin-links',
+		action: 'dashicons-admin-generic',
+		search: 'dashicons-search',
+		submenu: 'dashicons-ellipsis',
+		setting: 'dashicons-admin-tools',
+		pattern: 'dashicons-admin-customizer',
+	};
+	return icons[ type ] || 'dashicons-admin-generic';
+};
+
 function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting, disabled, onFavoriteToggle, isFavorite, showFavoriteButton, commandIndex, commandFlatIndex, modifierKeyPressed } ) {
 	const isCommandDisabled = command.disabled || disabled;
 	const className = `commandify-command ${ isSelected ? 'is-selected' : '' } ${ isCommandDisabled ? 'is-disabled' : '' } ${ isExecuting ? 'is-executing' : '' }`;
@@ -184,8 +197,10 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 					</>
 				)}
 			</div>
-			{command.category && ! isToggle && (
-				<div className="commandify-command-badge">{command.category}</div>
+			{! isToggle && (
+				<kbd className="commandify-enter-indicator" aria-label="Press Enter to select">
+					↵
+				</kbd>
 			)}
 			{showFavoriteButton && (
 				<button
@@ -196,6 +211,11 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 				>
 					{isFavorite ? '★' : '☆'}
 				</button>
+			)}
+			{! isToggle && (
+				<div className={`commandify-command-badge commandify-badge-${ command.type || 'action' }`}>
+					<span className={`dashicons ${ getTypeBadgeIcon( command.type ) }`}></span>
+				</div>
 			)}
 		</div>
 	);
@@ -230,6 +250,14 @@ const arePropsEqual = ( prevProps, nextProps ) => {
 	// Check if setting current_value changed (for setting commands)
 	if (
 		prevProps.command.setting?.current_value !== nextProps.command.setting?.current_value
+	) {
+		return false;
+	}
+
+	// IMPORTANT: Always check description even if command reference is the same
+	// because dark-mode.js and other scripts mutate the command object in place
+	if (
+		prevProps.command.description !== nextProps.command.description
 	) {
 		return false;
 	}

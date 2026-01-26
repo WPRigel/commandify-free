@@ -104,7 +104,22 @@ add_action(
 
 					$plugin_updates = ! empty( $update_plugins->response ) ? count( $update_plugins->response ) : 0;
 					$theme_updates  = ! empty( $update_themes->response ) ? count( $update_themes->response ) : 0;
-					$core_updates   = ! empty( $update_core->updates ) && isset( $update_core->updates[0] ) ? 1 : 0;
+
+					// Check if WordPress core update is available.
+					// The update_core transient contains an array of updates.
+					// We need to check if there's an actual upgrade available (not just current version info).
+					$core_updates = 0;
+					if ( ! empty( $update_core->updates ) && is_array( $update_core->updates ) ) {
+						foreach ( $update_core->updates as $update ) {
+							// Check if this is an actual update (upgrade or rollback).
+							// 'response' field will be 'upgrade' for new versions, 'development' for dev versions.
+							// If 'response' is 'latest', it means we're already on this version.
+							if ( isset( $update->response ) && 'latest' !== $update->response ) {
+								$core_updates = 1;
+								break;
+							}
+						}
+					}
 
 					$total = $plugin_updates + $theme_updates + $core_updates;
 
