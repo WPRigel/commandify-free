@@ -84,7 +84,7 @@ function wc_get_order( $id ) { return $GLOBALS['commandify_test']['order'] ?? fa
 require_once COMMANDIFY_PATH . 'includes/functions.php';
 foreach ( array( 'Registry', 'RestApi', 'Settings', 'Actions/BaseActions', 'Actions/PostActions' ) as $class ) { require_once COMMANDIFY_PATH . 'includes/' . $class . '.php'; }
 require_once COMMANDIFY_PATH . 'includes/core-commands/action-commands.php';
-foreach ( array( 'Features/DynamicPatterns', 'Features/ActionCommands', 'Utils/UserMeta', 'Integration/WooCommerce/commands/ProductCommands', 'Integration/WooCommerce/commands/OrderCommands', 'Integration/Elementor/commands/TemplateCommands' ) as $class ) { require_once COMMANDIFY_PATH . 'pro/src/' . $class . '.php'; }
+
 
 function wp_cache_delete( ...$args ) {}
 function _count_posts_cache_key( $type ) { return $type; }
