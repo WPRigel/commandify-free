@@ -88,3 +88,7 @@ require_once COMMANDIFY_PATH . 'includes/core-commands/action-commands.php';
 
 function wp_cache_delete( ...$args ) {}
 function _count_posts_cache_key( $type ) { return $type; }
+function register_setting( ...$args ) {}
+function add_settings_section( $id, $title, $callback, $page ) { $GLOBALS['wp_settings_sections'][$page][$id] = compact( 'id', 'title', 'callback' ); }
+function add_settings_field( $id, $title, $callback, $page, $section, $args ) { $GLOBALS['wp_settings_fields'][$page][$section][$id] = compact( 'id', 'title', 'callback', 'args' ); }
+function get_bloginfo( $field ) { return '7.1.3'; }

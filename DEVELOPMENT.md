@@ -33,3 +33,11 @@ Free regressions live here; Pro feature regressions, license tests and the local
 Before upgrading an existing paid installation, retain a plugin/database backup and obtain the customer's EDD key. Existing Freemius license keys/subscriptions do not automatically become EDD entitlements; no Freemius/customer data is deleted. For a code rollback, deactivate the new Pro add-on before restoring the previous combined plugin package. Preserve subsequent database changes; a full SQL rollback is separate and destructive to newer data.
 
 The command executor still requires manage_options plus object capabilities and a valid nonce. The source split preserves the existing Free behavior and Pro integrations. Full Elementor, Bricks, CF7/Flamingo and User Switching runtime checks require those host plugins. Existing WordPress Scripts/Sass deprecation notices remain a separate toolchain upgrade.
+
+## Unified settings
+
+Settings > Commandify uses General, Performance and User Preferences tabs. Pro contributes the final License tab through `commandify_settings_tabs` / `commandify_settings_tab_license`, even while unlicensed. The existing Settings API field/section registrations remain available to add-ons. Saves include an internal `_tab` marker and update only fields registered in that tab's section; unrelated global settings and inactive Pro values are preserved. Personal preferences use the existing profile validation and current user ID.
+
+Run `wp --user=<administrator> eval-file tests/local-settings.php` on the named local development host to verify rendered tabs and real options API persistence. It tests Free alone or the active Free+Pro pair, restores the exact original option in finally, and never modifies license keys.
+
+`wp eval-file tests/local-preferences.php` additionally exercises the real local HTTP form with disposable administrator/subscriber accounts: missing/invalid nonces, authorized saves, role rejection and protection against a posted target user ID. It deletes the fixture accounts/sessions in finally. Neither settings suite activates a test license.

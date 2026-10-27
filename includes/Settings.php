@@ -20,6 +20,7 @@ class Settings {
 	private function __construct() {
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_post_commandify_save_preferences', array( $this, 'save_preferences_tab' ) );
 
 		// Add user profile fields.
 		add_action( 'show_user_profile', array( $this, 'render_user_profile_fields' ) );
@@ -456,6 +457,56 @@ class Settings {
 		<?php
 	}
 
+	/**
+	 * Get settings tabs without coupling Free to the Pro licensing implementation.
+	 *
+	 * @return array Tab slugs and labels.
+	 */
+	public static function get_tabs() {
+		$tabs = apply_filters(
+			'commandify_settings_tabs',
+			array(
+				'general'     => __( 'General', 'commandify' ),
+				'performance' => __( 'Performance', 'commandify' ),
+				'preferences' => __( 'User Preferences', 'commandify' ),
+			)
+		);
+		// Keep licensing last even when another add-on contributes a tab.
+		if ( isset( $tabs['license'] ) ) {
+			$label = $tabs['license'];
+			unset( $tabs['license'] );
+			$tabs['license'] = $label;
+		}
+		return $tabs;
+	}
+
+	/**
+	 * Get an administrator-selected tab, falling back safely for unknown input.
+	 *
+	 * @return string Tab slug.
+	 */
+	public static function get_current_tab() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation; saving uses its own nonce.
+		$tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general';
+		return array_key_exists( $tab, self::get_tabs() ) ? $tab : 'general';
+	}
+
+	/**
+	 * Build a tab URL shared by the page and add-ons.
+	 *
+	 * @param string $tab Tab slug.
+	 * @return string Settings URL.
+	 */
+	public static function get_tab_url( $tab = 'general' ) {
+		return add_query_arg(
+			array(
+				'page' => 'commandify-settings',
+				'tab'  => $tab,
+			),
+			admin_url( 'options-general.php' )
+		);
+	}
+
 	public function render_settings_page() {
 		if ( ! self::user_can_manage_commandify() ) {
 			wp_die(
@@ -465,52 +516,102 @@ class Settings {
 			);
 		}
 
-		// Handle cache clear.
-		if ( isset( $_POST['commandify_clear_cache'] ) && check_admin_referer( 'commandify_clear_cache' ) ) {
+		$tab = self::get_current_tab();
+		if ( 'performance' === $tab && isset( $_POST['commandify_clear_cache'] ) && check_admin_referer( 'commandify_clear_cache' ) ) {
 			Cache::clear();
 			delete_transient( Cache::menu_key() );
-			echo '<div class="notice notice-success is-dismissible"><p>' .
-				esc_html__( 'Cache cleared successfully!', 'commandify' ) .
-				'</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Cache cleared successfully!', 'commandify' ) . '</p></div>';
 		}
 		?>
 		<div class="wrap">
-			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			<h1><?php esc_html_e( 'Commandify', 'commandify' ); ?></h1>
+			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Commandify settings', 'commandify' ); ?>">
+				<?php foreach ( self::get_tabs() as $slug => $label ) : ?>
+					<a class="nav-tab <?php echo $tab === $slug ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url( self::get_tab_url( $slug ) ); ?>" <?php echo $tab === $slug ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+				<?php endforeach; ?>
+			</nav>
 
-			<form method="post" action="options.php">
+			<?php if ( in_array( $tab, array( 'general', 'performance' ), true ) ) : ?>
+				<?php settings_errors( self::OPTION_KEY ); ?>
+				<form method="post" action="options.php">
+					<?php settings_fields( 'commandify_settings_group' ); ?>
+					<input type="hidden" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[_tab]" value="<?php echo esc_attr( $tab ); ?>">
+					<?php
+					$this->render_tab_sections( $tab );
+					submit_button( __( 'Save Settings', 'commandify' ) );
+					?>
+				</form>
+				<?php if ( 'performance' === $tab ) : ?>
+					<hr>
+					<h2><?php esc_html_e( 'Cache Management', 'commandify' ); ?></h2>
+					<p><?php esc_html_e( 'Clear all cached commands and search results.', 'commandify' ); ?></p>
+					<form method="post" action="<?php echo esc_url( self::get_tab_url( 'performance' ) ); ?>">
+						<?php wp_nonce_field( 'commandify_clear_cache' ); ?>
+						<button type="submit" name="commandify_clear_cache" class="button button-secondary"><?php esc_html_e( 'Clear Cache', 'commandify' ); ?></button>
+					</form>
+				<?php endif; ?>
+			<?php elseif ( 'preferences' === $tab ) : ?>
 				<?php
-				settings_fields( 'commandify_settings_group' );
-				do_settings_sections( 'commandify-settings' );
-				submit_button( __( 'Save Settings', 'commandify' ) );
-				?>
-			</form>
-
-			<hr>
-
-			<h2><?php esc_html_e( 'Cache Management', 'commandify' ); ?></h2>
-			<p><?php esc_html_e( 'Clear all cached commands and search results.', 'commandify' ); ?></p>
-			<form method="post" action="">
-				<?php wp_nonce_field( 'commandify_clear_cache' ); ?>
-				<button type="submit" name="commandify_clear_cache" class="button button-secondary">
-					<?php esc_html_e( 'Clear Cache', 'commandify' ); ?>
-				</button>
-			</form>
-
-			<hr>
-
-			<h2><?php esc_html_e( 'User Preferences', 'commandify' ); ?></h2>
-			<p><?php esc_html_e( 'Users can customize their personal command palette settings on their profile page (Users → Your Profile). These settings will override the global defaults.', 'commandify' ); ?></p>
-			<p><strong><?php esc_html_e( 'Available user preferences:', 'commandify' ); ?></strong></p>
-			<ul style="list-style: disc; margin-left: 2em;">
-				<li><?php esc_html_e( 'Keyboard shortcut override', 'commandify' ); ?></li>
-				<li><?php esc_html_e( 'Results per page', 'commandify' ); ?></li>
-				<li><?php esc_html_e( 'Clear cache button', 'commandify' ); ?></li>
-			</ul>
+				$notice_key = 'commandify_preferences_notice_' . get_current_user_id();
+				$notice     = get_transient( $notice_key );
+				delete_transient( $notice_key );
+				if ( $notice ) :
+					?>
+					<div class="notice <?php echo 'saved' === $notice ? 'notice-success' : 'notice-error'; ?>"><p><?php echo 'saved' === $notice ? esc_html__( 'Preferences saved.', 'commandify' ) : esc_html__( 'Preferences could not be saved. Please try again.', 'commandify' ); ?></p></div>
+				<?php endif; ?>
+				<p><?php esc_html_e( 'These preferences apply to your account and override the global defaults. Leave a field empty to use its global default.', 'commandify' ); ?></p>
+				<form id="commandify-preferences-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="commandify_save_preferences">
+					<?php
+					wp_nonce_field( 'update-user_' . get_current_user_id() );
+					$this->render_user_profile_fields( wp_get_current_user() );
+					submit_button( __( 'Save Preferences', 'commandify' ) );
+					?>
+				</form>
+			<?php else : ?>
+				<?php do_action( 'commandify_settings_tab_' . $tab ); ?>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
 
+	/**
+	 * Render existing Settings API fields without changing their registration hooks.
+	 *
+	 * @param string $tab Settings tab.
+	 */
+	private function render_tab_sections( $tab ) {
+		global $wp_settings_sections;
+		$section_id = 'commandify_' . $tab . '_section';
+		$section    = $wp_settings_sections['commandify-settings'][ $section_id ] ?? null;
+		if ( ! $section ) {
+			return;
+		}
+		echo '<h2>' . esc_html( $section['title'] ) . '</h2>';
+		if ( is_callable( $section['callback'] ) ) {
+			call_user_func( $section['callback'], $section );
+		}
+		echo '<table class="form-table" role="presentation">';
+		do_settings_fields( 'commandify-settings', $section_id );
+		echo '</table>';
+	}
+
+	/** Save only the current administrator's personal preferences using profile validation. */
+	public function save_preferences_tab() {
+		if ( ! self::user_can_manage_commandify() || ! current_user_can( 'edit_user', get_current_user_id() ) ) {
+			wp_die( esc_html__( 'You do not have permission to manage these preferences.', 'commandify' ), '', array( 'response' => 403 ) );
+		}
+		$saved = $this->save_user_profile_fields( get_current_user_id() );
+		set_transient( 'commandify_preferences_notice_' . get_current_user_id(), $saved ? 'saved' : 'error', MINUTE_IN_SECONDS );
+		wp_safe_redirect( self::get_tab_url( 'preferences' ) );
+		exit;
+	}
+
 	public function sanitize_settings( $input ) {
+		$input = is_array( $input ) ? $input : array();
+		if ( isset( $input['_tab'] ) && ! in_array( $input['_tab'], array( 'general', 'performance' ), true ) ) {
+			return $this->get_settings();
+		}
 		$sanitized = array();
 
 		$sanitized['enable_palette'] = isset( $input['enable_palette'] ) ? true : false;
@@ -558,6 +659,12 @@ class Settings {
 		// Allow Pro features to sanitize their own settings.
 		$sanitized = apply_filters( 'commandify_sanitize_settings', $sanitized, $input );
 
+		if ( isset( $input['_tab'] ) ) {
+			global $wp_settings_fields;
+			$section = 'commandify_' . $input['_tab'] . '_section';
+			$fields  = $wp_settings_fields['commandify-settings'][ $section ] ?? array();
+			return array_merge( $this->get_settings(), array_intersect_key( $sanitized, $fields ) );
+		}
 		return $sanitized;
 	}
 
@@ -938,7 +1045,7 @@ class Settings {
 				});
 
 				// Ensure hidden input is updated before form submission
-				$('form#your-profile').on('submit', function() {
+				$('form#your-profile, form#commandify-preferences-form').on('submit', function() {
 					$('.commandify-shortcut-input-profile').each(function() {
 						const displayValue = $(this).val();
 						const storedValue = displayToMod(displayValue);
@@ -991,10 +1098,11 @@ class Settings {
 	 * Save user profile fields for Commandify preferences
 	 *
 	 * @param int $user_id The user ID.
+	 * @return bool Whether preferences were saved.
 	 */
 	public function save_user_profile_fields( $user_id ) {
 		if ( ! current_user_can( 'edit_user', $user_id ) ) {
-			return;
+			return false;
 		}
 
 		check_admin_referer( 'update-user_' . $user_id );
@@ -1024,7 +1132,7 @@ class Settings {
 		}
 
 		// Always update preferences to allow resetting to null.
-		self::update_user_preferences( $preferences, $user_id );
+		return self::update_user_preferences( $preferences, $user_id );
 	}
 }
 
