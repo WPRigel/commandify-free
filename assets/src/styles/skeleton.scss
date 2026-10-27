@@ -5,9 +5,11 @@
 
 // Shimmer animation
 @keyframes shimmer {
+
 	0% {
 		background-position: -468px 0;
 	}
+
 	100% {
 		background-position: 468px 0;
 	}
@@ -30,13 +32,7 @@
 	.commandify-skeleton-icon,
 	.commandify-skeleton-title,
 	.commandify-skeleton-description {
-		background: linear-gradient(
-			90deg,
-			#f0f0f1 0%,
-			#e8e8e9 20%,
-			#f0f0f1 40%,
-			#f0f0f1 100%
-		) !important;
+		background: linear-gradient(90deg, #f0f0f1 0%, #e8e8e9 20%, #f0f0f1 40%, #f0f0f1 100%) !important;
 		background-size: 468px 100% !important;
 		animation: shimmer 1.2s ease-in-out infinite !important;
 		border-radius: 4px !important;
@@ -65,18 +61,22 @@
 
 // Vary widths for more realistic skeleton
 .commandify-skeleton:nth-child(2n) {
+
 	.commandify-skeleton-title {
 		width: 50% !important;
 	}
+
 	.commandify-skeleton-description {
 		width: 70% !important;
 	}
 }
 
 .commandify-skeleton:nth-child(3n) {
+
 	.commandify-skeleton-title {
 		width: 70% !important;
 	}
+
 	.commandify-skeleton-description {
 		width: 85% !important;
 	}
@@ -103,19 +103,14 @@
 // Dark mode support
 body.admin-color-modern,
 body.admin-color-midnight {
+
 	.commandify-command.commandify-skeleton {
 		border-bottom-color: #3c434a;
 
 		.commandify-skeleton-icon,
 		.commandify-skeleton-title,
 		.commandify-skeleton-description {
-			background: linear-gradient(
-				90deg,
-				#3c434a 0%,
-				#50575e 20%,
-				#3c434a 40%,
-				#3c434a 100%
-			);
+			background: linear-gradient(90deg, #3c434a 0%, #50575e 20%, #3c434a 40%, #3c434a 100%);
 		}
 	}
 }

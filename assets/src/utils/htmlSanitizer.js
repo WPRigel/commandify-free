@@ -1,40 +1,15 @@
-/**
- * HTML Sanitization Utility
- *
- * Provides safe HTML sanitization to prevent XSS attacks
- *
- * @package Commandify
- */
+import DOMPurify from 'dompurify';
 
 /**
- * Sanitize HTML to prevent XSS attacks
- * Allows safe HTML tags and attributes
- * Removes script tags and event handlers
+ * Sanitize rich previews and modal content with an HTML-only allowlist.
  *
- * @param {string} html - HTML string to sanitize
- * @returns {string} Sanitized HTML string
+ * @param {string} html Untrusted HTML.
+ * @return {string} Safe HTML.
  */
 export function sanitizeHtml( html ) {
-	if ( ! html ) {
-		return '';
-	}
-
-	const div = document.createElement( 'div' );
-	div.innerHTML = html;
-
-	// Remove script tags and event handlers
-	const scripts = div.querySelectorAll( 'script' );
-	scripts.forEach( ( script ) => script.remove() );
-
-	// Remove on* event attributes
-	const allElements = div.querySelectorAll( '*' );
-	allElements.forEach( ( el ) => {
-		Array.from( el.attributes ).forEach( ( attr ) => {
-			if ( attr.name.startsWith( 'on' ) ) {
-				el.removeAttribute( attr.name );
-			}
-		} );
+	return DOMPurify.sanitize( html || '', {
+		USE_PROFILES: { html: true },
+		FORBID_TAGS: [ 'iframe', 'object', 'embed', 'form', 'input', 'button', 'style' ],
+		FORBID_ATTR: [ 'style', 'srcdoc' ],
 	} );
-
-	return div.innerHTML;
 }

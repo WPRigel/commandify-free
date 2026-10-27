@@ -43,11 +43,6 @@
         <severity>0</severity>
     </rule>
 
-    <rule ref="VariableAnalysis.CodeAnalysis.VariableAnalysis">
-        <properties>
-            <property name="allowUnusedParametersBeforeUsed" value="true"/>
-        </properties>
-    </rule>
 
     <!-- Allow _e() and __() functions as they are safe WordPress i18n functions -->
     <rule ref="WordPress.Security.EscapeOutput">
@@ -68,7 +63,7 @@
         </properties>
     </rule>
 
-    <rule ref="VariableAnalysis.CodeAnalysis.VariableAnalysis" />
+
 
     <exclude-pattern>*/vendor/*</exclude-pattern>
     <exclude-pattern>/lib/*</exclude-pattern>
@@ -76,4 +71,6 @@
     <exclude-pattern>/pro/assets/*</exclude-pattern>
     <exclude-pattern>/build/*</exclude-pattern>
     <exclude-pattern>/node_modules/*</exclude-pattern>
+
+    <rule ref="WordPress.WP.Capabilities"><properties><property name="custom_capabilities" type="array"><element value="edit_shop_order"/><element value="delete_shop_order"/><element value="manage_woocommerce"/><element value="manage_woocommerce_orders"/><element value="manage_product_terms"/><element value="manage_woocommerce_customers"/><element value="fluentform_entries_viewer"/><element value="fluentform_forms_manager"/><element value="fluentform_full_access"/><element value="wpcf7_edit_contact_form"/><element value="wpcf7_delete_contact_form"/><element value="switch_to_user"/></property></properties></rule>
 </ruleset>

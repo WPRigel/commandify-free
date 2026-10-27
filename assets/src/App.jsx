@@ -3,14 +3,12 @@ import { createPortal } from 'react-dom';
 import CommandPalette from './components/CommandPalette';
 import ErrorBoundary from './components/ErrorBoundary';
 import useKeyboard from './hooks/useKeyboard';
-import useCommands from './hooks/useCommands';
 
 function App() {
 	const [ isOpen, setIsOpen ] = useState( false );
 	const [ preferences, setPreferences ] = useState( window.commandifyData?.preferences || {} );
 	const [ proBundleLoaded, setProBundleLoaded ] = useState( window.commandifyProBundleLoaded || false );
 	const [ proDataReady, setProDataReady ] = useState( window.commandifyProDataReady || false );
-	const { commands, loading: commandsLoading, isReady: commandsReady } = useCommands();
 
 	// Listen for Pro bundle and data becoming ready
 	useEffect( () => {
@@ -32,7 +30,6 @@ function App() {
 			setIsOpen( ( prev ) => ! prev );
 		},
 	}, true );
-
 
 	const handleErrorReset = () => {
 		setIsOpen( false );

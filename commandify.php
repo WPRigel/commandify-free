@@ -31,7 +31,19 @@ define( 'COMMANDIFY_URL', plugin_dir_url( __FILE__ ) );
 /**
  * Load Composer autoloader first
  */
+if ( ! file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
+	add_action(
+		'admin_notices',
+		static function () {
+			if ( current_user_can( 'manage_options' ) ) {
+				echo '<div class="notice notice-error"><p>' . esc_html__( 'Commandify dependencies are missing. Run composer install in the plugin directory or reinstall the complete plugin package.', 'commandify' ) . '</p></div>';
+			}
+		}
+	);
+	return;
+}
 require_once __DIR__ . '/vendor/autoload.php';
+require_once COMMANDIFY_PATH . 'includes/functions.php';
 
 /**
  * Load Freemius SDK
@@ -84,8 +96,6 @@ if ( ! function_exists( 'commandify_fs' ) ) {
 	do_action( 'commandify_fs_loaded' );
 }//end if
 
-// Load plugin functions early.
-require_once COMMANDIFY_PATH . 'includes/functions.php';
 
 /**
  * Load core command files - must load after textdomain, before Registry

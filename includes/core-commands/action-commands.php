@@ -331,183 +331,53 @@ function get_empty_trash_post_types() {
  * @return array Response array with success status and message
  */
 function empty_trash_callback( $request = array() ) {
-	// Extract params from request object or use array directly
-	if ( $request instanceof \WP_REST_Request ) {
-		$params = $request->get_params();
-	} else {
-		$params = is_array( $request ) ? $request : array();
+	$params    = $request instanceof \WP_REST_Request ? $request->get_params() : (array) $request;
+	$post_type = sanitize_key( $params['post_type'] ?? '' );
+	$type      = get_post_type_object( $post_type );
+	if ( ! $type || ! current_user_can( $type->cap->delete_posts ) ) {
+		return new \WP_Error( 'insufficient_permissions', __( 'You cannot empty this trash.', 'commandify' ), array( 'status' => 403 ) );
 	}
-
-	$post_type = isset( $params['post_type'] ) ? sanitize_key( $params['post_type'] ) : '';
-
-	if ( empty( $post_type ) ) {
-		return array(
-			'success' => false,
-			'message' => __( 'Post type is required', 'commandify' ),
-		);
-	}
-
-	// Verify post type exists and user has permission
-	$post_type_obj = get_post_type_object( $post_type );
-	if ( ! $post_type_obj ) {
-		return array(
-			'success' => false,
-			'message' => __( 'Invalid post type', 'commandify' ),
-		);
-	}
-
-	$cap = $post_type_obj->cap->delete_posts ?? 'delete_posts';
-	if ( ! current_user_can( $cap ) ) {
-		return array(
-			'success' => false,
-			'message' => __( 'You do not have permission to delete posts of this type', 'commandify' ),
-		);
-	}
-
-	// Extend execution time for large operations
-	// Note: This is scoped only to this specific callback function, not a global setting
-	if ( function_exists( 'set_time_limit' ) ) {
-		set_time_limit( 300 );
-		// 5 minutes
-	}
-
-	// Get total count first
-	$total_count = wp_count_posts( $post_type );
-	$trash_count = isset( $total_count->trash ) ? (int) $total_count->trash : 0;
-
-	if ( 0 === $trash_count ) {
-		$post_type_label = $post_type_obj->labels->name ?? $post_type;
-		return array(
-			'success' => true,
-			/* translators: %s: Post type label */
-			'message' => sprintf( __( 'No trashed %s found', 'commandify' ), strtolower( $post_type_label ) ),
-			'data'    => array(
-				'deleted' => 0,
-				'total'   => 0,
-			),
-		);
-	}
-
-	$threshold = 200;
-	// Use batch processing if more than 200 items
-	$offset = isset( $params['offset'] ) ? (int) $params['offset'] : 0;
-	$limit  = isset( $params['limit'] ) ? (int) $params['limit'] : 200;
-	// Process 200 items per batch
-
-	// For small datasets, delete all at once (normal operation)
-	if ( $trash_count <= $threshold && 0 === $offset ) {
-		// Query all trashed posts of this type
-		$trashed_posts_query = new \WP_Query(
-			array(
-				'post_status'            => 'trash',
-				'post_type'              => $post_type,
-				'posts_per_page'         => -1,
-				'fields'                 => 'ids',
-				'no_found_rows'          => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-				'orderby'                => 'ID',
-				'order'                  => 'ASC',
-			)
-		);
-
-		$deleted = 0;
-		if ( $trashed_posts_query->have_posts() ) {
-			foreach ( $trashed_posts_query->posts as $post_id ) {
-				if ( wp_delete_post( $post_id, true ) ) {
-					++$deleted;
-				}
-			}
-		}
-
-		wp_reset_postdata();
-
-		$post_type_label = $post_type_obj->labels->name ?? $post_type;
-		$message         = $deleted > 0
-			/* translators: %1$d: Number deleted, %2$s: Post type label */
-			? sprintf( __( 'Successfully deleted %1$d trashed %2$s', 'commandify' ), $deleted, strtolower( $post_type_label ) )
-			/* translators: %s: Post type label */
-			: sprintf( __( 'No trashed %s found', 'commandify' ), strtolower( $post_type_label ) );
-
-		return array(
-			'success' => true,
-			'message' => $message,
-			'data'    => array(
-				'deleted'   => $deleted,
-				'total'     => $trash_count,
-				'completed' => true,
-			),
-		);
-	}//end if
-
-	// For large datasets, use batch processing
-	$trashed_posts_query = new \WP_Query(
+	$limit   = max( 1, min( 200, (int) ( $params['limit'] ?? 200 ) ) );
+	$offset  = max( 0, (int) ( $params['offset'] ?? 0 ) );
+	$ids     = get_posts(
 		array(
 			'post_status'            => 'trash',
 			'post_type'              => $post_type,
 			'posts_per_page'         => $limit,
-			'offset'                 => $offset,
 			'fields'                 => 'ids',
-			'no_found_rows'          => true,
-			'update_post_meta_cache' => false,
-			'update_post_term_cache' => false,
 			'orderby'                => 'ID',
 			'order'                  => 'ASC',
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
 		)
 	);
-
-	$deleted    = 0;
-	$start_time = time();
-
-	if ( $trashed_posts_query->have_posts() ) {
-		foreach ( $trashed_posts_query->posts as $post_id ) {
-			// Check time limit (stop if approaching timeout)
-			if ( ( time() - $start_time ) > 240 ) {
-				// Stop at 4 minutes
-				break;
-			}
-
-			if ( wp_delete_post( $post_id, true ) ) {
-				++$deleted;
-			}
-
-			// Free memory periodically
-			if ( 0 === $deleted % 50 ) {
-				\wp_cache_flush_group( 'posts' );
-				\wp_cache_flush_group( 'post_meta' );
-			}
+	$deleted = 0;
+	$started = microtime( true );
+	foreach ( $ids as $post_id ) {
+		if ( ! current_user_can( 'delete_post', $post_id ) ) {
+			return new \WP_Error( 'insufficient_permissions', __( 'You cannot delete an item in this trash.', 'commandify' ), array( 'status' => 403 ) );
+		}
+		if ( ! wp_delete_post( $post_id, true ) ) {
+			return new \WP_Error( 'delete_failed', __( 'An item could not be deleted. Please try again.', 'commandify' ), array( 'status' => 500 ) );
+		}
+		++$deleted;
+		if ( microtime( true ) - $started >= 15 ) {
+			break;
 		}
 	}
-
-	wp_reset_postdata();
-
-	$new_offset = $offset + count( $trashed_posts_query->posts );
-	$remaining  = max( 0, $trash_count - $new_offset );
-	$completed  = 0 === $remaining;
-
-	$post_type_label = $post_type_obj->labels->name ?? $post_type;
-	$message         = $deleted > 0
-		/* translators: %1$d: Number deleted, %3$s: Post type label */
-		? sprintf(
-			/* translators: %1$d: Number deleted, %3$s: Post type label */
-			__( 'Deleted %1$d trashed %3$s', 'commandify' ) . ( ! $completed ? ' (' . sprintf( /* translators: %d: Number remaining */ __( '%d remaining', 'commandify' ), $remaining ) . ')' : '' ),
-			$deleted,
-			$remaining,
-			strtolower( $post_type_label )
-		)
-		/* translators: %s: Post type label */
-		: sprintf( __( 'No trashed %s found', 'commandify' ), strtolower( $post_type_label ) );
-
+	wp_cache_delete( _count_posts_cache_key( $post_type ), 'counts' );
+	$counts    = wp_count_posts( $post_type );
+	$remaining = (int) ( $counts->trash ?? 0 );
 	return array(
 		'success' => true,
-		'message' => $message,
+		/* translators: %d: Total number of deleted items. */
+		'message' => sprintf( __( '%d trashed items deleted.', 'commandify' ), $offset + $deleted ),
 		'data'    => array(
 			'deleted'   => $deleted,
-			'total'     => $trash_count,
-			'offset'    => $new_offset,
+			'offset'    => $offset + $deleted,
 			'remaining' => $remaining,
-			'completed' => $completed,
-			'continue'  => ! $completed,
+			'completed' => 0 === $remaining,
+			'continue'  => $remaining > 0,
 		),
 	);
 }
@@ -557,7 +427,7 @@ function handle_post_actions( $result, $command_id, $request ) {
 	}
 
 	// Handle change-status-{post_type}-{id}
-	if ( strpos( $command_id, 'change-status-' ) === 0 ) {
+	if ( preg_match( '/^change-status-([a-z_-]+)-(\d+)$/', $command_id, $matches ) && post_type_exists( $matches[1] ) ) {
 		return change_post_status_callback( $request );
 	}
 
@@ -696,7 +566,7 @@ function duplicate_post_callback( $post_id ) {
 
 	// Check permissions.
 	$post_type_obj = get_post_type_object( $post->post_type );
-	if ( ! $post_type_obj || ! current_user_can( $post_type_obj->cap->edit_posts ) ) {
+	if ( ! $post_type_obj || ! current_user_can( $post_type_obj->cap->create_posts ) || ! current_user_can( 'edit_post', $post_id ) ) {
 		return array(
 			'success' => false,
 			'message' => __( 'You do not have permission to duplicate this post', 'commandify' ),
@@ -722,7 +592,7 @@ function duplicate_post_callback( $post_id ) {
 	);
 
 	// Insert the new post.
-	$new_post_id = wp_insert_post( $new_post_data );
+	$new_post_id = wp_insert_post( wp_slash( $new_post_data ), true );
 
 	if ( is_wp_error( $new_post_id ) ) {
 		return array(

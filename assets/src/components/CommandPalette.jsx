@@ -11,6 +11,7 @@ import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
 import useToast from '../hooks/useToast';
 import useDarkMode from '../hooks/useDarkMode';
+import { executeCommand, getCurrentPostId } from '../services/api';
 
 function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBundleLoaded, proDataReady } ) {
 	const [ query, setQuery ] = useState( '' );
@@ -58,8 +59,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 			}
 
 			const data = await response.json();
-			if ( data.favorites ) {
-				const ids = data.favorites.map( ( cmd ) => cmd.id );
+			if ( data.favorite_ids ) {
+				const ids = data.favorite_ids;
 				setFavoriteIds( ids );
 			}
 		} catch ( err ) {
@@ -104,7 +105,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	}, [] );
 
 	// Use preferences for debounce delay and results limit
-	const debounceDelay = preferences?.debounce_delay || 150;
+	const debounceDelay = preferences?.debounce_delay ?? 150;
 	const resultsPerPage = preferences?.results_per_page || 50;
 	const hiddenCommands = preferences?.hidden_commands || [];
 
@@ -168,12 +169,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	// When Pro is available but not yet ready, and we're on the initial default view,
 	// keep showing a loading state instead of flashing the ungrouped free list.
 	// Check BOTH bundle loaded (filters registered) AND data ready (API loaded)
-	const isInitialProLoading = typeof window !== 'undefined'
-		&& !! window.commandifyPro
-		&& ( ! proBundleLoaded || ! proDataReady )
-		&& isOpen
-		&& ! searchMode
-		&& ! query;
+	const isInitialProLoading = typeof window !== 'undefined' &&
+		!! window.commandifyPro &&
+		( ! proBundleLoaded || ! proDataReady ) &&
+		isOpen &&
+		! searchMode &&
+		! query;
 
 	const { toasts, success, error, removeToast } = useToast();
 	const overlayRef = useRef( null );
@@ -249,18 +250,20 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 		// Apply debounce: 0 delay for initial empty query load, customDebounce for all other queries
 		const delay = query.length === 0 ? 0 : customDebounce;
 
+		const controller = new AbortController();
+		let active = true;
 		const searchTimeout = setTimeout( async () => {
 			// For instant_results, use preloaded results (no API call needed)
 			if ( searchMode.instant_results && searchMode.static_results ) {
 				// Filter static results by query if provided
-				const filteredResults = query.trim()
+				const staticResults = query.trim()
 					? searchMode.static_results.filter( ( result ) => {
 						const searchable = ( result.title + ' ' + ( result.description || '' ) ).toLowerCase();
 						return searchable.includes( query.toLowerCase() );
 					} )
 					: searchMode.static_results;
 
-				setSearchResults( filteredResults );
+				setSearchResults( staticResults );
 				return;
 			}
 
@@ -277,7 +280,9 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 					body: JSON.stringify( {
 						command_id: searchMode.id,
 						search_query: query,
+						context: searchMode.params || {},
 					} ),
+					signal: controller.signal,
 				} );
 
 				if ( ! response.ok ) {
@@ -285,10 +290,13 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				}
 
 				const result = await response.json();
-				if ( result.success && result.results ) {
+				if ( active && result.success && result.results ) {
 					setSearchResults( result.results );
 				}
 			} catch ( err ) {
+				if ( ! active || err.name === 'AbortError' ) {
+					return;
+				}
 				// Show user-friendly error via toast
 				error( __( 'Search failed. Please try again.', 'commandify' ) );
 				if ( window.commandifyData?.debug ) {
@@ -296,11 +304,17 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 					console.error( '[Commandify] Search error:', err );
 				}
 			} finally {
-				setSearchLoading( false );
+				if ( active ) {
+					setSearchLoading( false );
+				}
 			}
 		}, delay );
 
-		return () => clearTimeout( searchTimeout );
+		return () => {
+			active = false;
+			clearTimeout( searchTimeout );
+			controller.abort();
+		};
 	}, [ query, searchMode, debounceDelay ] );
 
 	// Filter submenu items when query changes in submenu mode
@@ -350,8 +364,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 		}
 
 		try {
-			const urlParams = new URLSearchParams( window.location.search );
-			const postId = urlParams.get( 'post' ) || ( window.wp && window.wp.data && window.wp.data.select( 'core/editor' )?.getCurrentPostId() );
+			const postId = getCurrentPostId();
 
 			const requestData = {
 				command_id: command.id,
@@ -364,20 +377,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				Object.assign( requestData, command.params );
 			}
 
-			const response = await fetch( commandifyData.apiUrl + '/execute', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'X-WP-Nonce': commandifyData.nonce,
-				},
-				body: JSON.stringify( requestData ),
-			} );
-
-			if ( ! response.ok ) {
-				throw new Error( `HTTP error! status: ${ response.status }` );
-			}
-
-			const result = await response.json();
+			const result = await executeCommand( requestData );
 
 			setIsExecuting( false );
 			setExecutingCommandId( null );
@@ -388,7 +388,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				// Store updated field values for this command so modal shows latest values when reopened
 				setUpdatedFieldValues( ( prev ) => ( {
 					...prev,
-					[ command.id ]: formData,
+					[ command.id ]: Object.fromEntries( Object.entries( formData ).filter( ( [ key ] ) => ! command.form.fields.some( ( field ) => field.name === key && field.type === 'password' ) ) ),
 				} ) );
 				success( result.message || __( 'Command executed successfully', 'commandify' ) );
 				setProgressComplete( true );
@@ -396,7 +396,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 
 				// Dispatch command executed event for external handlers
 				const executedEvent = new CustomEvent( 'commandify-command-executed', {
-					detail: { command, formData, result },
+					detail: { command, formData: Object.fromEntries( Object.entries( formData ).filter( ( [ key ] ) => ! command.form.fields.some( ( field ) => field.name === key && field.type === 'password' ) ) ), result },
 				} );
 				window.dispatchEvent( executedEvent );
 
@@ -415,7 +415,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 					setTimeout( () => {
 						window.location.reload();
 					}, 1000 );
-					return;
+
 				}
 			} else {
 				error( result.message || __( 'Command execution failed', 'commandify' ) );
@@ -481,8 +481,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 
 		try {
 			// Get current post ID from URL or WordPress globals
-			const urlParams = new URLSearchParams( window.location.search );
-			const postId = urlParams.get( 'post' ) || ( window.wp && window.wp.data && window.wp.data.select( 'core/editor' )?.getCurrentPostId() );
+			const postId = getCurrentPostId();
 
 			const requestData = {
 				command_id: command.id,
@@ -494,77 +493,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				Object.assign( requestData, command.params );
 			}
 
-			const response = await fetch( commandifyData.apiUrl + '/execute', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'X-WP-Nonce': commandifyData.nonce,
-				},
-				body: JSON.stringify( requestData ),
-			} );
-
-			if ( ! response.ok ) {
-				throw new Error( `HTTP error! status: ${ response.status }` );
-			}
-
-			const result = await response.json();
+			const result = await executeCommand( requestData );
 
 			if ( result.success ) {
-				// Handle batch processing continuation
-				if ( result.data && result.data.continue === true && typeof result.data.offset !== 'undefined' ) {
-					// Helper function to process batches recursively
-					const processBatch = async ( currentOffset ) => {
-						const batchRequestData = {
-							...requestData,
-							offset: currentOffset,
-						};
-
-						const batchResponse = await fetch( commandifyData.apiUrl + '/execute', {
-							method: 'POST',
-							headers: {
-								'Content-Type': 'application/json',
-								'X-WP-Nonce': commandifyData.nonce,
-							},
-							body: JSON.stringify( batchRequestData ),
-						} );
-
-						if ( ! batchResponse.ok ) {
-							throw new Error( `HTTP error! status: ${ batchResponse.status }` );
-						}
-
-						const batchResult = await batchResponse.json();
-
-						if ( ! batchResult.success ) {
-							error( batchResult.message || __( 'Command execution failed', 'commandify' ) );
-							setIsExecuting( false );
-							setExecutingCommandId( null );
-							return;
-						}
-
-						// Check if more batches need processing
-						if ( batchResult.data && batchResult.data.continue === true && typeof batchResult.data.offset !== 'undefined' ) {
-							// Small delay to prevent overwhelming the server
-							await new Promise( ( resolve ) => setTimeout( resolve, 100 ) );
-							// Continue with next batch
-							await processBatch( batchResult.data.offset );
-						} else {
-							// All batches complete
-							if ( ! batchResult.silent ) {
-								success( batchResult.message || __( 'Command executed successfully', 'commandify' ) );
-							}
-							setIsExecuting( false );
-							setExecutingCommandId( null );
-							setTimeout( () => {
-								onClose();
-							}, 500 );
-						}
-					};
-
-					// Start processing next batch
-					await processBatch( result.data.offset );
-					return;
-				}
-
+				window.dispatchEvent( new CustomEvent( 'commandify-command-executed', { detail: { command, result } } ) );
 				// Check if result wants to keep palette open
 				if ( result.keep_open ) {
 					keepOpen = true;
@@ -878,12 +810,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 
 		if ( command.type === 'navigation' ) {
 			// Check if Cmd (Mac) or Ctrl (Windows/Linux) key is pressed
-			const modifierKeyPressed = event && ( event.metaKey || event.ctrlKey );
+			const openInNewTab = event && ( event.metaKey || event.ctrlKey );
 
 			// Open in new tab if:
 			// 1. Command explicitly has target="_blank", OR
 			// 2. User is holding Cmd/Ctrl key
-			if ( command.target === '_blank' || modifierKeyPressed ) {
+			if ( command.target === '_blank' || openInNewTab ) {
 				window.open( command.callback, '_blank' );
 			} else {
 				window.location.href = command.callback;
@@ -994,7 +926,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	}, [ searchMode, searchResults, results ] );
 
 	useEffect( () => {
-		if ( ! isOpen || formModal ) {
+		if ( ! isOpen || formModal || confirmDialog || isExecuting ) {
 			return undefined;
 		}
 
@@ -1035,7 +967,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 
 		document.addEventListener( 'keydown', handleKeyDown );
 		return () => document.removeEventListener( 'keydown', handleKeyDown );
-	}, [ isOpen, formModal, searchMode, currentResults, selectedIndex, query, onClose, handleExecute, handleBackFromSearch ] );
+	}, [ isOpen, formModal, confirmDialog, isExecuting, searchMode, currentResults, selectedIndex, query, onClose, handleExecute, handleBackFromSearch ] );
 
 	// Track modifier key (Cmd on Mac, Ctrl on Windows/Linux) for new tab indicator
 	useEffect( () => {

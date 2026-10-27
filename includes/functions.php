@@ -4,6 +4,25 @@ namespace WpRigel\Commandify;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Check the command's declared capabilities and disabled state.
+ *
+ * @param array $command Command definition.
+ * @return bool
+ */
+function commandify_can_execute_command( $command ) {
+	if ( ! empty( $command['disabled'] ) ) {
+		return false;
+	}
+	foreach ( (array) ( $command['capability'] ?? 'read' ) as $capability ) {
+		if ( is_string( $capability ) && current_user_can( $capability ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+/**
  * Register a command
  */
 function commandify_register_command( $command ) {
@@ -54,7 +73,7 @@ function commandify_is_enabled() {
  * @return bool True if pro features are available
  */
 function commandify_is_pro() {
-	return defined( 'COMMANDIFY_PRO_VERSION' );
+	return defined( 'COMMANDIFY_PRO_ACTIVE' ) && COMMANDIFY_PRO_ACTIVE;
 }
 
 /**
@@ -192,6 +211,12 @@ function change_post_status_callback( $request = array() ) {
 	}
 
 	// Validate new status.
+	$post_type_object = get_post_type_object( $post_type );
+	if ( in_array( $new_status, array( 'publish', 'private' ), true ) &&
+		( ! $post_type_object || ! current_user_can( $post_type_object->cap->publish_posts ) ) ) {
+		return new \WP_Error( 'insufficient_permissions', __( 'You cannot publish this post.', 'commandify' ), array( 'status' => 403 ) );
+	}
+
 	$valid_statuses = array( 'publish', 'draft', 'pending', 'private' );
 	if ( ! in_array( $new_status, $valid_statuses, true ) ) {
 		return array(

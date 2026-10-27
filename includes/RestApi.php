@@ -23,8 +23,17 @@ class RestApi {
 				'callback'            => array( __CLASS__, 'execute_command' ),
 				'permission_callback' => array( __CLASS__, 'verify_nonce' ),
 				'args'                => array(
-					'command_id' => array(
+					'search_query' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'context'      => array(
+						'type'    => 'object',
+						'default' => array(),
+					),
+					'command_id'   => array(
 						'required'          => true,
+						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 					),
 				),
@@ -84,6 +93,10 @@ class RestApi {
 	// Searching/filtering happens on client-side using global commands object
 
 	public static function execute_command( $request ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new \WP_Error( 'insufficient_permissions', __( 'You cannot use Commandify.', 'commandify' ), array( 'status' => 403 ) );
+		}
+
 		$command_id   = $request->get_param( 'command_id' );
 		$context      = $request->get_param( 'context' );
 		$context      = is_array( $context ) ? $context : array();
@@ -116,25 +129,12 @@ class RestApi {
 	private static function execute_registered_command( $command, $request, $context, $search_query ) {
 		// Apply command filters to ensure callbacks and other enrichments are applied
 		// This is important for setting commands that auto-add callbacks
-		$command = apply_filters( 'commandify_get_commands', array( $command ) );
+		$command = apply_filters( 'commandify_get_commands', array( apply_filters( 'commandify_modify_command', $command ) ) );
 		$command = $command[0] ?? $command;
 		// Get first command from filtered array
 
-		// Check capability.
-		$capability = $command['capability'];
-		if ( is_array( $capability ) ) {
-			$has_cap = false;
-			foreach ( $capability as $cap ) {
-				if ( current_user_can( $cap ) ) {
-					$has_cap = true;
-					break;
-				}
-			}
-			if ( ! $has_cap ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission to execute this command', array( 'status' => 403 ) );
-			}
-		} elseif ( ! current_user_can( $capability ) ) {
-				return new \WP_Error( 'insufficient_permissions', 'You do not have permission to execute this command', array( 'status' => 403 ) );
+		if ( ! is_array( $command ) || ! commandify_can_execute_command( $command ) ) {
+			return new \WP_Error( 'insufficient_permissions', __( 'You cannot execute this command.', 'commandify' ), array( 'status' => 403 ) );
 		}
 
 		// Handle search command type.
@@ -145,6 +145,9 @@ class RestApi {
 
 			try {
 				$results = call_user_func( $command['callback'], $search_query, $context );
+				if ( is_wp_error( $results ) ) {
+					return $results;
+				}
 
 				return rest_ensure_response(
 					array(
@@ -153,10 +156,10 @@ class RestApi {
 						'query'   => $search_query,
 					)
 				);
-			} catch ( \Exception $e ) {
+			} catch ( \Throwable $e ) {
 				return new \WP_Error( 'search_failed', $e->getMessage(), array( 'status' => 500 ) );
 			}
-		}
+		}//end if
 
 		// Execute action callback.
 		if ( ! isset( $command['callback'] ) || ! is_callable( $command['callback'] ) ) {
@@ -168,11 +171,19 @@ class RestApi {
 		try {
 			// Pass the full request object to callback so it can access all params.
 			$result = call_user_func( $command['callback'], $request );
+			if ( is_wp_error( $result ) || $result instanceof \WP_REST_Response ) {
+				return $result;
+			}
+			if ( false === $result ) {
+				return new \WP_Error( 'callback_failed', __( 'Command execution failed.', 'commandify' ), array( 'status' => 500 ) );
+			}
 
 			do_action( 'commandify_after_execute', $command['id'], $result, $context );
 
 			// Hook for Pro features to track command execution.
-			do_action( 'commandify_command_executed', $command['id'], $command );
+			if ( ! is_array( $result ) || ! isset( $result['success'] ) || $result['success'] ) {
+				do_action( 'commandify_command_executed', $command['id'], $command );
+			}
 
 			if ( is_array( $result ) ) {
 				return rest_ensure_response( $result );
@@ -185,7 +196,7 @@ class RestApi {
 				)
 			);
 
-		} catch ( \Exception $e ) {
+		} catch ( \Throwable $e ) {
 			return new \WP_Error( 'callback_failed', $e->getMessage(), array( 'status' => 500 ) );
 		}//end try
 	}
@@ -197,7 +208,7 @@ class RestApi {
 			return new \WP_Error( 'invalid_nonce', 'Invalid nonce', array( 'status' => 403 ) );
 		}
 
-		return is_user_logged_in() && current_user_can( 'read' );
+		return is_user_logged_in() && current_user_can( 'manage_options' );
 	}
 
 	private static function is_legacy_dynamic_action( $command_id ) {
@@ -653,7 +664,7 @@ class RestApi {
 		// Also clear the main cache if user has permission.
 		if ( current_user_can( 'manage_options' ) ) {
 			Cache::clear();
-			delete_transient( 'commandify_menu_data' );
+			delete_transient( Cache::menu_key() );
 		}
 
 		return rest_ensure_response(

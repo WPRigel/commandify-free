@@ -71,7 +71,7 @@
 	padding: 16px;
 	border-radius: 4px;
 	font-size: 12px;
-	font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+	font-family: Consolas, Monaco, "Courier New", monospace;
 	overflow-x: auto;
 	margin: 0;
 	max-height: 200px;
@@ -147,6 +147,7 @@
 // Dark mode support
 body.admin-color-modern,
 body.admin-color-midnight {
+
 	.commandify-error-boundary {
 		background: #1e1e1e;
 	}
