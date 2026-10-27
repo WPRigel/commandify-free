@@ -1,0 +1,93 @@
+name: Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org-release
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Release quality checks
+    uses: ./.github/workflows/quality.yml
+
+  deploy:
+    name: Deploy tagged Free release
+    if: github.repository == 'WPRigel/commandify'
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out tagged source and main history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate release version and main ancestry
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo 'Release tags must point to a commit already merged into main.' >&2
+            exit 1
+          }
+          release_version="$(node scripts/validate-release.cjs "${GITHUB_REF_NAME}")"
+          echo "version=${release_version}" >> "${GITHUB_OUTPUT}"
+
+      - name: Download the production package tested by quality checks
+        uses: actions/download-artifact@v4
+        with:
+          name: commandify-release-package
+          path: ${{ runner.temp }}/commandify-release
+
+      - name: Prepare and verify the Free-only deployment directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -q "${RUNNER_TEMP}/commandify-release/commandify.zip" -d "${RUNNER_TEMP}/commandify-staging"
+          node scripts/verify-release-package.cjs "${RUNNER_TEMP}/commandify-staging/commandify"
+
+      - name: Verify WordPress.org credentials
+        shell: bash
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SVN_USERNAME}" || -z "${SVN_PASSWORD}" ]]; then
+            echo 'Add SVN_USERNAME and SVN_PASSWORD as GitHub Actions repository secrets.' >&2
+            exit 1
+          fi
+
+      - name: Deploy trunk and tag to WordPress.org
+        id: deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          generate-zip: true
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: commandify
+          VERSION: ${{ steps.release.outputs.version }}
+          BUILD_DIR: ${{ runner.temp }}/commandify-staging/commandify
+
+      - name: Upload deployed plugin archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: commandify-${{ steps.release.outputs.version }}
+          path: ${{ steps.deploy.outputs.zip-path }}
+          if-no-files-found: error
+          retention-days: 30

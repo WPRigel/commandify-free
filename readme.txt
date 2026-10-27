@@ -320,6 +320,12 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 
 == Changelog ==
 
+= 1.1.0 =
+
+* [Improved] Pro features now use the separately installed Commandify Pro add-on; removed the bundled Pro code and Freemius SDK from Free.
+* [Improved] Organized Commandify settings into tabs and preserved settings when saving individual tabs.
+* [Fixed] Strengthened command permissions, bulk actions, search handling, and cache behavior.
+
 = 1.0.6 – January 26, 2026 =
 
 * [New] New palette design: Introduced an updated palette interface with improved indicators and enhanced user experience.
