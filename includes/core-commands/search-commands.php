@@ -324,45 +324,111 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 	$posts   = get_posts( $args );
 	$results = array();
 
-	// Get icon.
-	$icon = 'dashicons-admin-post';
-	if ( isset( $post_type_obj->menu_icon ) && ! empty( $post_type_obj->menu_icon ) ) {
-		$icon = $post_type_obj->menu_icon;
-	} elseif ( 'page' === $post_type_name ) {
-		$icon = 'dashicons-admin-page';
-	}
-
 	foreach ( $posts as $post ) {
 		if ( ! current_user_can( 'read_post', $post->ID ) ) {
 			continue;
 		}
 
-		$status_text = ucfirst( $post->post_status );
-		$date_text   = get_the_date( 'M j, Y', $post );
-
-		$description_parts = array( $status_text, $date_text );
-		if ( 'post' === $post_type_name ) {
-			$description_parts[] = get_the_author_meta( 'display_name', $post->post_author );
-		}
-
-		// Use centralized PostActions class for consistent actions
-		// This applies 'commandify_post_actions' filter internally
-		$actions = \WpRigel\Commandify\Actions\PostActions::get_actions( $post, null );
-
-		// Backward compatibility: Also apply old post-type specific filters
-		$actions = apply_filters( "commandify_search_{$post_type_name}_actions", $actions, $post, $post_type_name );
-
-		$results[] = array(
-			'id'          => $post_type_name . '-' . $post->ID,
-			'title'       => $post->post_title ?: __( '(No title)', 'commandify' ),
-			'description' => implode( ' • ', $description_parts ),
-			'type'        => 'submenu',
-			'icon'        => $icon,
-			'category'    => $post_type_name,
-			'actions'     => $actions,
-		);
+		$results[] = format_post_search_result( $post );
 	}//end foreach
 
+	return $results;
+}
+
+/** Format a post with its existing actions. */
+function format_post_search_result( $post ) {
+	$post_type_name = $post->post_type;
+	$post_type_obj  = get_post_type_object( $post_type_name );
+	$icon           = $post_type_obj->menu_icon ?: 'dashicons-admin-post';
+	$status_text    = ucfirst( $post->post_status );
+	$date_text      = get_the_date( 'M j, Y', $post );
+
+	$description_parts = array( $status_text, $date_text );
+	if ( 'post' === $post_type_name ) {
+		$description_parts[] = get_the_author_meta( 'display_name', $post->post_author );
+	}
+
+	if ( 'attachment' === $post_type_name ) {
+		$actions = array();
+		if ( current_user_can( 'edit_post', $post->ID ) ) {
+			$actions[] = array(
+				'id'       => 'edit-media-' . $post->ID,
+				'title'    => __( 'Edit Media', 'commandify' ),
+				'type'     => 'navigation',
+				'callback' => get_edit_post_link( $post->ID, 'raw' ),
+				'icon'     => 'dashicons-edit',
+			);
+		}
+		$actions[] = array(
+			'id'       => 'view-media-' . $post->ID,
+			'title'    => __( 'View File', 'commandify' ),
+			'type'     => 'navigation',
+			'callback' => wp_get_attachment_url( $post->ID ),
+			'icon'     => 'dashicons-visibility',
+			'target'   => '_blank',
+		);
+		$actions   = apply_filters( 'commandify_post_actions', $actions, $post, null );
+	} else {
+		$actions = \WpRigel\Commandify\Actions\PostActions::get_actions( $post, null );
+	}//end if
+
+	// Preserve post-type action hooks.
+	$actions = apply_filters( "commandify_search_{$post_type_name}_actions", $actions, $post, $post_type_name );
+
+	return array(
+		'id'          => $post_type_name . '-' . $post->ID,
+		'title'       => $post->post_title ?: __( '(No title)', 'commandify' ),
+		'description' => implode( ' • ', $description_parts ),
+		'type'        => 'submenu',
+		'icon'        => $icon,
+		'category'    => $post_type_name,
+		'actions'     => $actions,
+	);
+}
+
+/** Search visible content when no command matches. */
+function search_content_callback( $query ) {
+	$query = trim( sanitize_text_field( $query ) );
+	if ( ! current_user_can( 'manage_options' ) || mb_strlen( $query ) < 3 || mb_strlen( $query ) > 200 ) {
+		return array();
+	}
+
+	$post_types               = get_post_types(
+		array(
+			'public'  => true,
+			'show_ui' => true,
+		),
+		'objects'
+	);
+	$post_types['attachment'] = get_post_type_object( 'attachment' );
+	$excluded                 = apply_filters( 'commandify_content_search_excluded_post_types', array() );
+	foreach ( $post_types as $name => $type ) {
+		if ( in_array( $name, $excluded, true ) || ! current_user_can( $type->cap->edit_posts ) ) {
+			unset( $post_types[ $name ] );
+		}
+	}
+	if ( ! $post_types ) {
+		return array();
+	}
+
+	$posts   = get_posts(
+		array(
+			's'              => $query,
+			'post_type'      => array_keys( $post_types ),
+			'post_status'    => array_merge( array_values( get_post_stati( array( 'internal' => false ) ) ), array( 'inherit' ) ),
+			'posts_per_page' => 10,
+			'orderby'        => 'relevance',
+		)
+	);
+	$results = array();
+	foreach ( $posts as $post ) {
+		if ( ! current_user_can( 'read_post', $post->ID ) ) {
+			continue;
+		}
+		$result                = format_post_search_result( $post );
+		$result['description'] = $post_types[ $post->post_type ]->labels->singular_name . ' • ' . $result['description'];
+		$results[]             = $result;
+	}
 	return $results;
 }
 
