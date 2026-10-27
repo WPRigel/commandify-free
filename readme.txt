@@ -28,6 +28,7 @@ A clean, fast, and lightweight command palette available to all WordPress users.
 - **Frontend Command Palette** - Access commands from any page with theme-independent styling
 - **Instant Admin Navigation** across settings, tools, and CPTs
 - **Universal Content Search** for posts, pages, media, and users
+- **Automatic Content Search** - When no command matches, find up to 10 posts, pages, custom post types and media items with quick actions
 - **Plugin & Theme Control** (install/activate/deactivate)
 - **Keyboard-First Workflow** optimized for speed and focus
 - **Fuzzy Search** for fast results, even on large sites
@@ -320,6 +321,23 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 
 == Changelog ==
 
+= 1.1.0 =
+
+Release date: October 28, 2026
+
+* [New] Automatically search content when no command matches. Find up to 10 readable posts, pages, public custom post types and media items by title, excerpt or content, with actions for each result.
+* [Improved] WooCommerce products appear in fallback search with Free alone or Free plus Pro; Pro command replacements no longer hide products.
+* [Improved] Debounced content requests, cancelled stale searches, and explicit loading and error feedback keep the palette responsive.
+* [Improved] Organized Settings > Commandify into tabs and preserved unrelated settings when saving an individual tab.
+* [Changed] Removed bundled Pro code and the Freemius SDK. Pro features now require the separate Commandify Pro 1.1.0+ add-on and an activated EDD license.
+* [Fixed] Strengthened command permissions, nonce validation, bulk actions, search handling and cache behavior.
+* [Development] Regenerated Free translations and added PHP 8.0–8.4, WPCS, JavaScript/CSS and release-package checks, plus automated WordPress.org deployment.
+
+= 1.0.7 – February 04, 2026 =
+
+* [Fix] Changed the readme name and updated some readme description.
+* [Fix] Fixed nonce verficaton issue on settings update.
+
 = 1.0.6 – January 26, 2026 =
 
 * [New] New palette design: Introduced an updated palette interface with improved indicators and enhanced user experience.
@@ -445,6 +463,10 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Automatic content search, tabbed settings and security fixes. Pro is now a separate add-on: install Commandify Pro 1.1.0+ and activate its license to use Pro features.
+
 
 = 1.0.4 =
 Enhanced WooCommerce customer management with address viewing and updating, improved Elementor editor compatibility, and WordPress 6.9 command palette conflict resolution. Includes frontend styling improvements and various bug fixes.

@@ -10,13 +10,14 @@
     "lint:check": "npm run lint",
     "packages-update": "wp-scripts packages-update",
     "zip": "npm run build && node scripts/package-plugin.cjs",
-    "makepot": "wp i18n make-pot . languages/commandify.pot --exclude=vendor,node_modules,assets/build --ignore-domain",
+    "makepot": "wp i18n make-pot . languages/commandify.pot --domain=commandify --exclude=vendor,node_modules,assets/build,tests,scripts,artifacts",
     "lint:js": "wp-scripts lint-js assets/src \"scripts/*.cjs\"",
     "lint:js:fix": "npm run lint:js -- --fix",
     "lint:css": "wp-scripts lint-style \"assets/src/**/*.scss\"",
     "lint:css:fix": "npm run lint:css -- --fix",
     "test": "node --test tests/js/*.test.cjs",
-    "package": "npm run zip"
+    "package": "npm run zip",
+    "release:validate": "node scripts/validate-release.cjs"
   },
   "files": [
     "assets",
