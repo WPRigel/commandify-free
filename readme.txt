@@ -28,6 +28,7 @@ A clean, fast, and lightweight command palette available to all WordPress users.
 - **Frontend Command Palette** - Access commands from any page with theme-independent styling
 - **Instant Admin Navigation** across settings, tools, and CPTs
 - **Universal Content Search** for posts, pages, media, and users
+- **Automatic Content Search** - When no command matches, find up to 10 posts, pages, custom post types and media items with quick actions
 - **Plugin & Theme Control** (install/activate/deactivate)
 - **Keyboard-First Workflow** optimized for speed and focus
 - **Fuzzy Search** for fast results, even on large sites
@@ -321,6 +322,7 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 == Changelog ==
 
 = 1.1.0 =
+* [New] Automatic content search when no command matches, with up to 10 post, page, custom post type and media results and their available actions.
 
 * [Improved] Pro features now use the separately installed Commandify Pro add-on; removed the bundled Pro code and Freemius SDK from Free.
 * [Improved] Organized Commandify settings into tabs and preserved settings when saving individual tabs.

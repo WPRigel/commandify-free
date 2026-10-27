@@ -12,7 +12,27 @@ class RestApi {
 	}
 
 	public static function register_routes() {
-		// Note: /commands and /search endpoints removed - commands now passed via wp_localize_script
+		register_rest_route(
+			self::$namespace,
+			'/content-search',
+			array(
+				'methods'             => 'GET',
+				'callback'            => function ( $request ) {
+					return rest_ensure_response( search_content_callback( $request->get_param( 'query' ) ) );
+				},
+				'permission_callback' => array( __CLASS__, 'verify_nonce' ),
+				'args'                => array(
+					'query' => array(
+						'required'          => true,
+						'type'              => 'string',
+						'minLength'         => 3,
+						'maxLength'         => 200,
+						'validate_callback' => 'rest_validate_request_arg',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+			)
+		);
 
 		// POST execute.
 		register_rest_route(

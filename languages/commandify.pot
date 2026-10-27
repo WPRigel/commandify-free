@@ -1463,3 +1463,15 @@ msgstr ""
 #: assets/src/components/HelpPanel.jsx:310
 msgid "Visit Documentation"
 msgstr ""
+
+#: assets/src/components/CommandPalette.jsx
+msgid "Content search failed. Change your search to try again."
+msgstr ""
+
+#: includes/core-commands/search-commands.php
+msgid "Edit Media"
+msgstr ""
+
+#: includes/core-commands/search-commands.php
+msgid "View File"
+msgstr ""
