@@ -322,11 +322,21 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 == Changelog ==
 
 = 1.1.0 =
-* [New] Automatic content search when no command matches, with up to 10 post, page, custom post type and media results and their available actions.
 
-* [Improved] Pro features now use the separately installed Commandify Pro add-on; removed the bundled Pro code and Freemius SDK from Free.
-* [Improved] Organized Commandify settings into tabs and preserved settings when saving individual tabs.
-* [Fixed] Strengthened command permissions, bulk actions, search handling, and cache behavior.
+Release date: October 28, 2026
+
+* [New] Automatically search content when no command matches. Find up to 10 readable posts, pages, public custom post types and media items by title, excerpt or content, with actions for each result.
+* [Improved] WooCommerce products appear in fallback search with Free alone or Free plus Pro; Pro command replacements no longer hide products.
+* [Improved] Debounced content requests, cancelled stale searches, and explicit loading and error feedback keep the palette responsive.
+* [Improved] Organized Settings > Commandify into tabs and preserved unrelated settings when saving an individual tab.
+* [Changed] Removed bundled Pro code and the Freemius SDK. Pro features now require the separate Commandify Pro 1.1.0+ add-on and an activated EDD license.
+* [Fixed] Strengthened command permissions, nonce validation, bulk actions, search handling and cache behavior.
+* [Development] Regenerated Free translations and added PHP 8.0–8.4, WPCS, JavaScript/CSS and release-package checks, plus automated WordPress.org deployment.
+
+= 1.0.7 – February 04, 2026 =
+
+* [Fix] Changed the readme name and updated some readme description.
+* [Fix] Fixed nonce verficaton issue on settings update.
 
 = 1.0.6 – January 26, 2026 =
 
@@ -453,6 +463,10 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Automatic content search, tabbed settings and security fixes. Pro is now a separate add-on: install Commandify Pro 1.1.0+ and activate its license to use Pro features.
+
 
 = 1.0.4 =
 Enhanced WooCommerce customer management with address viewing and updating, improved Elementor editor compatibility, and WordPress 6.9 command palette conflict resolution. Includes frontend styling improvements and various bug fixes.
