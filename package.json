@@ -16,7 +16,8 @@
     "lint:css": "wp-scripts lint-style \"assets/src/**/*.scss\"",
     "lint:css:fix": "npm run lint:css -- --fix",
     "test": "node --test tests/js/*.test.cjs",
-    "package": "npm run zip"
+    "package": "npm run zip",
+    "release:validate": "node scripts/validate-release.cjs"
   },
   "files": [
     "assets",

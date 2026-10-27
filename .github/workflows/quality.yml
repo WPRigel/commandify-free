@@ -2,16 +2,17 @@ name: Quality checks
 
 on:
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
   push:
-    branches: [develop, 'fix/**', 'feat/**', 'chore/**']
+    branches: [develop, main, 'fix/**', 'feat/**', 'chore/**', 'ci/**']
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.ref }}
+  group: quality-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -61,3 +62,19 @@ jobs:
         run: git diff --exit-code -- assets/build
       - name: Build installable package with production dependencies
         run: npm run package
+      - name: Validate release metadata
+        run: npm run release:validate
+      - name: Verify production package contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -q artifacts/commandify.zip -d "${RUNNER_TEMP}/commandify-package-check"
+          node scripts/verify-release-package.cjs "${RUNNER_TEMP}/commandify-package-check/commandify"
+      - name: Save tested package for tag deployment
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: commandify-release-package
+          path: artifacts/commandify.zip
+          if-no-files-found: error
+          retention-days: 1
