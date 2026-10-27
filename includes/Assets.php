@@ -58,11 +58,14 @@ class Assets {
 		);
 
 		// Enqueue styles.
+		wp_set_script_translations( 'commandify', 'commandify', COMMANDIFY_PATH . 'languages' );
+
 		if ( file_exists( COMMANDIFY_PATH . 'assets/build/index.css' ) ) {
 			wp_enqueue_style(
 				'commandify',
 				COMMANDIFY_URL . 'assets/build/index.css',
-				array( 'wp-components' ), // Depend on wp-components styles
+				array( 'wp-components' ),
+				// Depend on wp-components styles
 				$asset['version']
 			);
 		}
@@ -124,7 +127,7 @@ class Assets {
 
 			if ( is_singular() ) {
 				// Single post/page/CPT view
-				$post_id   = get_the_ID();
+				$post_id   = get_queried_object_id();
 				$post_type = get_post_type( $post_id );
 
 				// Set screen_id to match admin pattern (e.g., 'post', 'page', 'product')

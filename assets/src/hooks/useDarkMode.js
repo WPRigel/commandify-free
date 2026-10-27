@@ -22,8 +22,8 @@ function getThemeFromPreference() {
 	// Fallback to config if cookie not found
 	let preference = 'system';
 	const cookieMatch = document.cookie.match( /(?:^|;\s*)commandify_dark_mode_preference=([^;]*)/ );
-	if ( cookieMatch && cookieMatch[1] ) {
-		preference = cookieMatch[1];
+	if ( cookieMatch && cookieMatch[ 1 ] ) {
+		preference = cookieMatch[ 1 ];
 	} else {
 		preference = darkModeConfig.preference || 'system';
 	}
@@ -85,8 +85,8 @@ const useDarkMode = ( isOpen = false ) => {
 		const darkModeConfig = window.commandifyData?.darkMode;
 		let preference = 'system';
 		const cookieMatch = document.cookie.match( /(?:^|;\s*)commandify_dark_mode_preference=([^;]*)/ );
-		if ( cookieMatch && cookieMatch[1] ) {
-			preference = cookieMatch[1];
+		if ( cookieMatch && cookieMatch[ 1 ] ) {
+			preference = cookieMatch[ 1 ];
 		} else if ( darkModeConfig ) {
 			preference = darkModeConfig.preference || 'system';
 		}

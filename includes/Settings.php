@@ -468,7 +468,7 @@ class Settings {
 		// Handle cache clear.
 		if ( isset( $_POST['commandify_clear_cache'] ) && check_admin_referer( 'commandify_clear_cache' ) ) {
 			Cache::clear();
-			delete_transient( 'commandify_menu_data' );
+			delete_transient( Cache::menu_key() );
 			echo '<div class="notice notice-success is-dismissible"><p>' .
 				esc_html__( 'Cache cleared successfully!', 'commandify' ) .
 				'</p></div>';
@@ -610,20 +610,20 @@ class Settings {
 		$current_prefs = self::get_user_preferences( $user_id );
 
 		// Sanitize.
-		$sanitized = array();
+		$sanitized = $current_prefs;
 
-		if ( isset( $preferences['keyboard_shortcut'] ) ) {
-			$sanitized['keyboard_shortcut'] = '' === $preferences['keyboard_shortcut']
+		if ( array_key_exists( 'keyboard_shortcut', $preferences ) ) {
+			$sanitized['keyboard_shortcut'] = null === $preferences['keyboard_shortcut'] || '' === $preferences['keyboard_shortcut']
 				? null
 				: sanitize_text_field( $preferences['keyboard_shortcut'] );
 		}
 
-		if ( isset( $preferences['results_per_page'] ) ) {
+		if ( array_key_exists( 'results_per_page', $preferences ) ) {
 			$value                         = absint( $preferences['results_per_page'] );
 			$sanitized['results_per_page'] = ( $value >= 10 && $value <= 100 ) ? $value : null;
 		}
 
-		return update_user_meta( $user_id, self::USER_PREFS_KEY, $sanitized );
+		return $current_prefs === $sanitized || update_user_meta( $user_id, self::USER_PREFS_KEY, $sanitized );
 	}
 
 	public static function get_effective_preferences( $user_id = null ) {
@@ -632,9 +632,9 @@ class Settings {
 		$user_prefs      = self::get_user_preferences( $user_id );
 
 		return array(
-			'keyboard_shortcut'    => $user_prefs['keyboard_shortcut'] !== null ? $user_prefs['keyboard_shortcut'] : $global_settings['keyboard_shortcut'],
-			'results_per_page'     => $user_prefs['results_per_page'] !== null ? $user_prefs['results_per_page'] : $global_settings['results_per_page'],
-			'debounce_delay'       => $user_prefs['debounce_delay'] !== null ? $user_prefs['debounce_delay'] : $global_settings['debounce_delay'],
+			'keyboard_shortcut'    => null !== $user_prefs['keyboard_shortcut'] ? $user_prefs['keyboard_shortcut'] : $global_settings['keyboard_shortcut'],
+			'results_per_page'     => null !== $user_prefs['results_per_page'] ? $user_prefs['results_per_page'] : $global_settings['results_per_page'],
+			'debounce_delay'       => null !== $user_prefs['debounce_delay'] ? $user_prefs['debounce_delay'] : $global_settings['debounce_delay'],
 			'hidden_commands'      => $user_prefs['hidden_commands'] ?? array(),
 			'show_recent_commands' => $global_settings['show_recent_commands'] ?? true,
 		);
@@ -997,6 +997,8 @@ class Settings {
 			return;
 		}
 
+		check_admin_referer( 'update-user_' . $user_id );
+
 		$preferences = array();
 
 		// Keyboard Shortcut - only save if not empty.
@@ -1020,7 +1022,6 @@ class Settings {
 				$preferences['results_per_page'] = null;
 			}
 		}
-
 
 		// Always update preferences to allow resetting to null.
 		self::update_user_preferences( $preferences, $user_id );

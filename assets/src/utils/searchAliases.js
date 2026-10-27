@@ -4,7 +4,7 @@
  * Global search configuration and helper functions
  * Phase 1: Command-level aliases and synonyms
  *
- * @package Commandify
+ * @package
  */
 
 /**
@@ -57,7 +57,6 @@ const SYNONYM_PATTERNS = {
 	visible: [ 'public', 'show', 'display' ],
 
 	// System operations
-	update: [ 'upgrade', 'refresh', 'renew' ],
 	upgrade: [ 'update', 'refresh', 'renew' ],
 	clear: [ 'clean', 'flush', 'empty', 'purge' ],
 	clean: [ 'clear', 'flush', 'empty', 'purge' ],

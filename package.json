@@ -8,32 +8,38 @@
     "build": "wp-scripts build",
     "build:pro": "wp-scripts build --config webpack.pro.config.js",
     "build:all": "npm run build && npm run build:pro",
-    "lint": "wp-scripts lint-js ./assets/src --fix",
-    "lint:check": "wp-scripts lint-js ./assets/src",
-	"packages-update": "wp-scripts packages-update",
-	"zip": "rm -rf commandify.zip && wp-scripts plugin-zip",
-	"makepot": "rm -rf languages/commandify.pot && wp i18n make-pot . languages/commandify.pot --exclude=vendor,node_modules,build,assets/build,pro/assets/build --ignore-domain"
+    "lint": "npm run lint:js && npm run lint:css",
+    "lint:check": "npm run lint",
+    "packages-update": "wp-scripts packages-update",
+    "zip": "rm -rf commandify.zip && wp-scripts plugin-zip",
+    "makepot": "rm -rf languages/commandify.pot && wp i18n make-pot . languages/commandify.pot --exclude=vendor,node_modules,build,assets/build,pro/assets/build --ignore-domain",
+    "lint:js": "wp-scripts lint-js assets/src pro/assets/src pro/assets/js",
+    "lint:js:fix": "npm run lint:js -- --fix",
+    "lint:css": "wp-scripts lint-style \"assets/src/**/*.scss\" \"pro/assets/src/**/*.scss\"",
+    "lint:css:fix": "npm run lint:css -- --fix",
+    "test": "node --test tests/js/*.test.cjs"
   },
   "files": [
-		"assets",
-		"!assets/src",
-		"includes",
-		"pro",
-		"!pro/assets/src",
-		"vendor",
-		"commandify.php",
-		"readme.txt",
-		"languages"
-	],
-
-	"devDependencies": {
-		"@wordpress/scripts": "^26.19.0"
-	},
-	"dependencies": {
-		"@wordpress/api-fetch": "^7.0.0",
-		"@wordpress/data": "^9.0.0",
-		"@wordpress/element": "^6.0.0",
-		"@wordpress/hooks": "^4.0.0",
-		"@wordpress/i18n": "^5.0.0"
-	}
+    "assets",
+    "!assets/src",
+    "includes",
+    "pro",
+    "!pro/assets/src",
+    "vendor",
+    "commandify.php",
+    "readme.txt",
+    "languages"
+  ],
+  "devDependencies": {
+    "@wordpress/scripts": "^26.19.0",
+    "jsdom": "^26.1.0"
+  },
+  "dependencies": {
+    "@wordpress/api-fetch": "^7.0.0",
+    "@wordpress/data": "^9.0.0",
+    "@wordpress/element": "^6.0.0",
+    "@wordpress/hooks": "^4.0.0",
+    "@wordpress/i18n": "^5.0.0",
+    "dompurify": "^3.2.7"
+  }
 }

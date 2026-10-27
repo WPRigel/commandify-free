@@ -6,7 +6,7 @@
  * Phase 5: Synonym matching for natural language search
  * Uses command.aliases and command.synonyms from command objects
  *
- * @package Commandify
+ * @package
  */
 
 import { SYNONYM_PATTERNS } from './searchAliases';
@@ -14,9 +14,9 @@ import { SYNONYM_PATTERNS } from './searchAliases';
 /**
  * Calculate context relevance boost for a command
  * Phase 8: Context-aware scoring based on current screen/page
- * @param {Object} command - Command object
+ * @param {Object} command Command definition.
  * @param {Object} context - Current context from window.commandifyData
- * @returns {number} Context boost (0-15 points)
+ * @return {number} Context boost (0-15 points)
  */
 export function calculateContextBoost( command, context ) {
 	if ( ! context || ! command ) {
@@ -131,9 +131,9 @@ export function calculateContextBoost( command, context ) {
 
 /**
  * Search commands with fuzzy matching
- * @param {string} query - Search query
- * @param {Array} commands - Indexed commands with searchData
- * @returns {Array} Filtered and sorted commands
+ * @param {string} query    - Search query
+ * @param {Array}  commands - Indexed commands with searchData
+ * @return {Array} Filtered and sorted commands
  */
 export function searchCommands( query, commands ) {
 	// Phase 8: Get context for context-aware scoring
@@ -190,7 +190,7 @@ export function searchCommands( query, commands ) {
 			}
 
 			const wordStartMatch = command.searchData.wordStarts.some( ( w ) =>
-				w.startsWith( queryLower )
+				w.startsWith( queryLower ),
 			);
 
 			if ( wordStartMatch ) {
@@ -272,9 +272,9 @@ export function searchCommands( query, commands ) {
  * Calculate match score for a command against a query
  * Phase 1: Exact, alias, acronym, word start, contains
  * Phase 9: Multi-word query support - all words must match
- * @param {string} query - Search query (lowercase, trimmed)
+ * @param {string} query   - Search query (lowercase, trimmed)
  * @param {Object} command - Command object with searchData
- * @returns {{score: number, type: string}} Match result with score and type
+ * @return {{score: number, type: string}} Match result with score and type
  */
 function calculateMatchScore( query, command ) {
 	// Validate inputs
@@ -299,10 +299,10 @@ function calculateMatchScore( query, command ) {
 
 /**
  * Calculate match score for single-word queries
- * @param {string} query - Search query (lowercase, trimmed)
- * @param {Object} command - Command object
+ * @param {string} query      - Search query (lowercase, trimmed)
+ * @param {Object} command    - Command object
  * @param {Object} searchData - Pre-built search data
- * @returns {{score: number, type: string}} Match result
+ * @return {{score: number, type: string}} Match result
  */
 function calculateSingleWordMatch( query, command, searchData ) {
 	let bestScore = 0;
@@ -328,7 +328,7 @@ function calculateSingleWordMatch( query, command, searchData ) {
 	// 4. Acronym starts with query (85 points)
 	if ( searchData.acronyms ) {
 		const acronymPartial = searchData.acronyms.find( ( a ) =>
-			a.startsWith( query )
+			a.startsWith( query ),
 		);
 		if ( acronymPartial && 85 > bestScore ) {
 			bestScore = 85;
@@ -339,7 +339,7 @@ function calculateSingleWordMatch( query, command, searchData ) {
 	// 5. Word start match (80 points)
 	if ( searchData.wordStarts ) {
 		const wordStartMatch = searchData.wordStarts.some( ( w ) =>
-			w.startsWith( query )
+			w.startsWith( query ),
 		);
 		if ( wordStartMatch && 80 > bestScore ) {
 			bestScore = 80;
@@ -402,7 +402,7 @@ function calculateSingleWordMatch( query, command, searchData ) {
 		const titleSimilarity = calculateSimilarity( query, searchData.titleLower );
 		if ( titleSimilarity > 0.6 ) {
 			// Require at least 60% similarity
-			const fuzzyScore = Math.round( 40 + titleSimilarity * 25 ); // 40-65 points
+			const fuzzyScore = Math.round( 40 + ( titleSimilarity * 25 ) ); // 40-65 points
 			if ( fuzzyScore > bestScore ) {
 				bestScore = fuzzyScore;
 				matchType = 'fuzzy';
@@ -415,7 +415,7 @@ function calculateSingleWordMatch( query, command, searchData ) {
 				const wordSimilarity = calculateSimilarity( query, word );
 				if ( wordSimilarity > 0.7 ) {
 					// Higher threshold for single words
-					const fuzzyScore = Math.round( 40 + wordSimilarity * 25 );
+					const fuzzyScore = Math.round( 40 + ( wordSimilarity * 25 ) );
 					if ( fuzzyScore > bestScore ) {
 						bestScore = fuzzyScore;
 						matchType = 'fuzzy';
@@ -429,7 +429,7 @@ function calculateSingleWordMatch( query, command, searchData ) {
 	// Only match if nothing better found
 	if ( searchData.descriptionWords && searchData.descriptionWords.length > 0 && 35 > bestScore ) {
 		const descriptionMatch = searchData.descriptionWords.some( ( w ) =>
-			w.includes( query ) || query.includes( w )
+			w.includes( query ) || query.includes( w ),
 		);
 
 		if ( descriptionMatch ) {
@@ -467,10 +467,10 @@ function calculateSingleWordMatch( query, command, searchData ) {
  * Calculate match score for multi-word queries
  * Phase 9: All query words must match somewhere in the command
  * @param {Array<string>} queryWords - Array of query words
- * @param {Object} command - Command object
- * @param {Object} searchData - Pre-built search data
- * @param {string} fullQuery - Full query string for phrase matching
- * @returns {{score: number, type: string}} Match result
+ * @param {Object}        command    - Command object
+ * @param {Object}        searchData - Pre-built search data
+ * @param {string}        fullQuery  - Full query string for phrase matching
+ * @return {{score: number, type: string}} Match result
  */
 function calculateMultiWordMatch( queryWords, command, searchData, fullQuery ) {
 	// Check if full phrase matches first (highest priority)
@@ -568,12 +568,11 @@ function calculateMultiWordMatch( queryWords, command, searchData, fullQuery ) {
 
 /**
  * Find best match location for a single word
- * @param {string} word - Single query word
+ * @param {string} word       - Single query word
  * @param {Object} searchData - Pre-built search data
- * @param {Object} command - Command object
- * @returns {{score: number, location: string}} Match info
+ * @return {{score: number, location: string}} Match info
  */
-function findWordMatch( word, searchData, command ) {
+function findWordMatch( word, searchData ) {
 	// Check title (highest priority)
 	if ( searchData.titleLower && searchData.titleLower.includes( word ) ) {
 		return { score: 80, location: 'title' };
@@ -630,7 +629,7 @@ function findWordMatch( word, searchData, command ) {
  *
  * @param {string} str1 - First string (query)
  * @param {string} str2 - Second string (target)
- * @returns {number} Similarity score between 0 and 1
+ * @return {number} Similarity score between 0 and 1
  */
 function calculateSimilarity( str1, str2 ) {
 	// Quick checks for performance
@@ -681,7 +680,7 @@ function calculateSimilarity( str1, str2 ) {
 /**
  * Extract bigrams (character pairs) from a string
  * @param {string} str - Input string
- * @returns {Set} Set of bigrams
+ * @return {Set} Set of bigrams
  */
 function getBigrams( str ) {
 	const bigrams = new Set();

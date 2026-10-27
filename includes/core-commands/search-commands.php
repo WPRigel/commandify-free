@@ -333,6 +333,10 @@ function search_post_type_callback( $query, $context, $post_type_name ) {
 	}
 
 	foreach ( $posts as $post ) {
+		if ( ! current_user_can( 'read_post', $post->ID ) ) {
+			continue;
+		}
+
 		$status_text = ucfirst( $post->post_status );
 		$date_text   = get_the_date( 'M j, Y', $post );
 

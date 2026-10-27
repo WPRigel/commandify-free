@@ -31,11 +31,11 @@ function useKeyboard( bindings, enabled = true ) {
 
 			// Handle double-tap shortcuts (e.g., "shift+shift", "cmd+cmd", "ctrl+ctrl", "alt+alt")
 			for ( const [ combo, handler ] of Object.entries( bindings ) ) {
-				const keys = combo.toLowerCase().split( '+' ).map( k => k.trim() );
+				const keys = combo.toLowerCase().split( '+' ).map( ( k ) => k.trim() );
 
 				// Check if this is a double-tap shortcut (same key twice)
-				if ( keys.length === 2 && keys[0] === keys[1] ) {
-					const doubleTapKey = keys[0];
+				if ( keys.length === 2 && keys[ 0 ] === keys[ 1 ] ) {
+					const doubleTapKey = keys[ 0 ];
 					let isDoubleTap = false;
 					let keyPressed = false;
 
@@ -86,19 +86,19 @@ function useKeyboard( bindings, enabled = true ) {
 
 			// Handle regular shortcuts
 			for ( const [ combo, handler ] of Object.entries( bindings ) ) {
-				const keys = combo.toLowerCase().split( '+' ).map( k => k.trim() );
+				const keys = combo.toLowerCase().split( '+' ).map( ( k ) => k.trim() );
 
 				// Skip double-tap shortcuts (already handled above)
-				if ( keys.length === 2 && keys[0] === keys[1] ) {
+				if ( keys.length === 2 && keys[ 0 ] === keys[ 1 ] ) {
 					continue;
 				}
 
 				// Separate modifiers from the main key
-				const modifiers = keys.filter( key =>
-					key === 'mod' || key === 'ctrl' || key === 'alt' || key === 'shift'
+				const modifiers = keys.filter( ( key ) =>
+					key === 'mod' || key === 'ctrl' || key === 'alt' || key === 'shift',
 				);
-				const mainKey = keys.find( key =>
-					key !== 'mod' && key !== 'ctrl' && key !== 'alt' && key !== 'shift'
+				const mainKey = keys.find( ( key ) =>
+					key !== 'mod' && key !== 'ctrl' && key !== 'alt' && key !== 'shift',
 				);
 
 				// Check required modifiers are pressed

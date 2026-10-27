@@ -4,7 +4,7 @@
  * Shows contextual help for all Commandify features
  * Extensible via window.commandifyHelp.sections for Pro features
  *
- * @package Commandify
+ * @package
  */
 
 import { useState, useMemo, useEffect } from '@wordpress/element';
@@ -40,7 +40,6 @@ function HelpPanel( { isOpen, onClose } ) {
 	};
 
 	// Get settings URL
-	const settingsUrl = window.commandifyData?.apiUrl?.replace( '/wp-json/commandify/v1', '/wp-admin/options-general.php?page=commandify-settings' ) || 'options-general.php?page=commandify-settings';
 
 	// Get help sections (free + pro via hook)
 	const helpSections = useMemo( () => {
@@ -166,7 +165,7 @@ function HelpPanel( { isOpen, onClose } ) {
 				items: section.items.filter(
 					( item ) =>
 						item.title.toLowerCase().includes( query ) ||
-						item.content.toLowerCase().includes( query )
+						item.content.toLowerCase().includes( query ),
 				),
 			} ) )
 			.filter( ( section ) => section.items.length > 0 );
@@ -205,7 +204,7 @@ function HelpPanel( { isOpen, onClose } ) {
 		setExpandedSections( ( prev ) =>
 			prev.includes( sectionId )
 				? prev.filter( ( id ) => id !== sectionId )
-				: [ ...prev, sectionId ]
+				: [ ...prev, sectionId ],
 		);
 	};
 
