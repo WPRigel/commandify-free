@@ -3,11 +3,6 @@ use PHPUnit\Framework\TestCase;
 use WpRigel\Commandify\Registry;
 use WpRigel\Commandify\RestApi;
 use WpRigel\Commandify\Settings;
-use WpRigel\Commandify\Pro\Features\DynamicPatterns;
-use WpRigel\Commandify\Pro\Features\ActionCommands;
-use Commandify\Pro\Integration\WooCommerce\Commands\ProductCommands;
-use Commandify\Pro\Integration\WooCommerce\Commands\OrderCommands;
-use Commandify\Pro\Integration\Elementor\Commands\TemplateCommands;
 class RegressionTest extends TestCase {
 	protected function setUp(): void {
 		$GLOBALS['commandify_test'] = array( 'caps' => array( '*' ), 'posts' => array(), 'meta' => array(), 'comments' => array() );
@@ -41,39 +36,8 @@ class RegressionTest extends TestCase {
 		$this->assertFalse( WpRigel\Commandify\duplicate_post_callback( 1 )['success'] );
 		$this->assertArrayNotHasKey( 'post_write', $GLOBALS['commandify_test'] );
 	}
-	public function testShopManagerCannotChangeAdminPassword(): void {
-		$GLOBALS['commandify_test']['caps'] = array( 'read', 'edit_users' );
-		$result = DynamicPatterns::handle_user_actions( null, 'update-user-password-1', new WP_REST_Request( array( 'password' => 'fixture-password' ) ) );
-		$this->assertInstanceOf( WP_Error::class, $result );
-		$this->assertArrayNotHasKey( 'password_target', $GLOBALS['commandify_test'] );
-	}
-	public function testRolesRespectEditableRoleAllowlist(): void {
-		$result = DynamicPatterns::handle_user_actions( null, 'change-user-role-1', new WP_REST_Request( array( 'role' => 'administrator' ) ) );
-		$this->assertSame( 'invalid_role', $result->get_error_code() );
-	}
-	public function testPrivatePatternLookupRequiresObjectAccess(): void {
-		$GLOBALS['commandify_test']['posts'][1] = new WP_Post();
-		$GLOBALS['commandify_test']['caps'] = array( 'edit_posts' );
-		$this->assertInstanceOf( WP_Error::class, DynamicPatterns::lookup_post( new WP_REST_Request( array( 'id' => 1 ) ) ) );
-	}
-	public function testProductMutationChecksObjectCapabilityBeforeReading(): void {
-		$GLOBALS['commandify_test']['caps'] = array( 'read' );
-		$result = ProductCommands::handle_dynamic_action( null, 'wc-product-update-stock-1', new WP_REST_Request( array( 'product_id' => 1 ) ) );
-		$this->assertInstanceOf( WP_Error::class, $result );
-		$this->assertArrayNotHasKey( 'product_read', $GLOBALS['commandify_test'] );
-	}
-	public function testTemplateMutationRequiresObjectPermission(): void {
-		$GLOBALS['commandify_test']['caps'] = array( 'read' );
-		$this->assertInstanceOf( WP_Error::class, TemplateCommands::rename_template_action( new WP_REST_Request( array( 'template_id' => 1 ) ) ) );
-	}
 	public function testOrderCommandsAreNotClaimedByPostStatusHandler(): void {
 		$this->assertNull( WpRigel\Commandify\handle_post_actions( null, 'change-status-order-1', new WP_REST_Request() ) );
-	}
-	public function testOrderIdCannotBeOverriddenByRequestParameters(): void {
-		$GLOBALS['commandify_test']['caps'] = array( 'edit_shop_order:1' );
-		$request = new WP_REST_Request( array( 'order_id' => 2 ) );
-		OrderCommands::handle_dynamic_action( null, 'order-add-note-1', $request );
-		$this->assertSame( 1, $request->get_param( 'order_id' ) );
 	}
 	public function testBulkTrashDeletesEveryItemWithoutSkipping(): void {
 		foreach ( range( 1, 600 ) as $id ) { $GLOBALS['commandify_test']['posts'][ $id ] = new WP_Post(); }
@@ -91,17 +55,6 @@ class RegressionTest extends TestCase {
 		$GLOBALS['commandify_test']['caps'] = array( 'delete_posts' );
 		$this->assertInstanceOf( WP_Error::class, WpRigel\Commandify\empty_trash_callback( array( 'post_type' => 'post' ) ) );
 		$this->assertCount( 1, $GLOBALS['commandify_test']['posts'] );
-	}
-	public function testSpamBatchesDoNotSkipDeletedRows(): void {
-		$GLOBALS['commandify_test']['comments'] = range( 1, 1200 );
-		$offset = 0;
-		for ( $batch = 0; $batch < 6; ++$batch ) {
-			$result = ActionCommands::delete_spam_comments_callback( array( 'offset' => $offset ) );
-			$offset = $result['data']['offset'];
-		}
-		$this->assertSame( 1200, $offset );
-		$this->assertTrue( $result['data']['completed'] );
-		$this->assertEmpty( $GLOBALS['commandify_test']['comments'] );
 	}
 	public function testSanitizationPreservesActionParametersAndConfirmation(): void {
 		$generator = new class extends WpRigel\Commandify\Actions\BaseActions { public function sanitize( $action ) { return $this->sanitize_action( $action ); } };

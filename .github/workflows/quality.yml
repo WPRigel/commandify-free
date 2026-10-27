@@ -47,10 +47,17 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
       - run: npm ci --no-audit --no-fund
       - run: npm run lint:js
       - run: npm run lint:css
       - run: npm test
       - run: npm run build:all
       - name: Verify committed bundles match source
-        run: git diff --exit-code -- assets/build pro/assets/build
+        run: git diff --exit-code -- assets/build
+      - name: Build installable package with production dependencies
+        run: npm run package

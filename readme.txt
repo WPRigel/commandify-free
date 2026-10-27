@@ -4,7 +4,7 @@ Tags: admin search, navigation tools, instant action, productivity tools, comman
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,8 @@ A clean, fast, and lightweight command palette available to all WordPress users.
 - **Fuzzy Search** for fast results, even on large sites
 - **Lightweight & Performance-friendly**, works with all major themes and plugins
 - **Smart and user-friendly** interface
+
+Commandify Pro is a separate add-on requiring Commandify Free 1.1.0+ and an activated EDD license.
 
 ### Commandify Pro Features at a Glance
 

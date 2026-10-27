@@ -4,8 +4,7 @@
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "require": {
-        "php": ">=7.4",
-        "freemius/wordpress-sdk": "^2.13"
+        "php": ">=7.4"
     },
     "autoload": {
         "psr-4": {
@@ -29,6 +28,6 @@
         "test": "phpunit",
         "lint": "phpcs",
         "lint:fix": "phpcbf",
-        "lint:php": "find commandify.php includes pro -name '*.php' -print0 | xargs -0 -n1 php -l"
+        "lint:php": "find commandify.php includes -name '*.php' -print0 | xargs -0 -n1 php -l"
     }
 }

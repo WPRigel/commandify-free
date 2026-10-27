@@ -1,8 +1,10 @@
 # Development and verification
 
-Install dependencies with `composer install` and `npm ci`. Both lockfiles are committed. Composer's autoloader only registers classes; plugin functions are loaded explicitly by the WordPress entry point so CLI tooling can run outside WordPress.
+Commandify Free and Commandify Pro are independently installed plugins in separate repositories. Free requires no billing SDK. Pro requires Free 1.1.0+ and a site-activated EDD license; it registers its own licensing screen even while its features are locked.
 
 ## Required checks
+
+Install dependencies with `composer install` and `npm ci`, then run:
 
 ```sh
 composer validate --strict
@@ -12,34 +14,30 @@ composer lint
 npm run lint:js
 npm run lint:css
 npm test
-npm run build:all
+npm run build
+npm run package
 ```
 
-GitHub Actions runs syntax and regression tests on PHP 8.0, 8.1, 8.2, 8.3 and 8.4. WPCS/PHPCS and PHPCompatibilityWP run on PHP 8.2. Node 22 runs JavaScript/SCSS lint, browser-logic regression tests and production builds, then verifies that committed bundles match the source. These checks do not publish releases.
+CI runs PHP 8.0–8.4 tests/syntax, WPCS/PHP compatibility, JS/SCSS lint, tests, reproducible bundle checks and package creation. None of these jobs publish releases. `artifacts/commandify.zip` contains only Free runtime files and production Composer dependencies. Packaging uses a temporary staging folder and preserves local development dependencies.
 
-The coding-standard profile covers all production PHP. A few query-specific PHPCS annotations document SQL built from fixed fragments with prepared values, or trusted prefix-derived table names. Fluent Forms public hook names are preserved. SCSS specificity ordering and selector naming are intentionally configurable because the palette and dark theme override WordPress and third-party styles; syntax, invalid properties, duplicate selectors and other standard checks remain enabled.
+## Add-on compatibility
 
-## Local WordPress integration checks
+The `commandify_pro_is_active` filter lets add-ons report current entitlement without embedding a licensing implementation in Free. `window.commandifyAPI.version = 1` exposes `calculateContextBoost` for separately built add-ons. Pro assets depend on the Free `commandify` script handle. Commands, hooks, REST paths, settings and user meta retain their existing identifiers.
 
-On the provided Local site, use its PHP binary/configuration and WP-CLI:
+Install this Free update before installing the separate Pro add-on. The previous embedded `pro/` directory and Freemius initialization are removed. A leftover embedded Pro directory from a manual overwrite is never loaded by Free 1.1.0. Pro checks the minimum Free version and runtime classes before initializing features, regardless of activation order.
 
-```sh
-php /path/to/wp-cli.phar --path=/path/to/wordpress \
-  --require=tests/local-bootstrap.php eval-file tests/local-integration.php
-```
+## Verification and rollback
 
-The CLI-only bootstrap enables Pro code within that process and blocks outbound HTTP. The suite only accepts the named local development hosts. It creates disposable accounts, private/draft posts, a WooCommerce product/order and a separate private post type for bulk deletion; it removes them in `finally`. Mail is intercepted within the process. Never point this suite at production.
+Free regressions live here; Pro feature regressions, license tests and the local WordPress/WooCommerce integration suite live in `WPRigel/commandify-pro`. Its local integration suite intercepts EDD HTTP for a disposable test activation and restores license options afterwards. There is no production development-mode license bypass.
 
-For browser smoke checks, verify both free and Pro states: shortcut opening/closing, command search, server-backed post search, the Pro default groups, `toggle comments`, `>` settings, and a pattern preview such as `#1`. Use disposable records for mutations and restore temporary development configuration afterwards. Elementor, Bricks, Contact Form 7/Flamingo and User Switching require their respective host plugins for full integration testing.
+Before upgrading an existing paid installation, retain a plugin/database backup and obtain the customer's EDD key. Existing Freemius license keys/subscriptions do not automatically become EDD entitlements; no Freemius/customer data is deleted. For a code rollback, deactivate the new Pro add-on before restoring the previous combined plugin package. Preserve subsequent database changes; a full SQL rollback is separate and destructive to newer data.
 
-## Command execution contract
+The command executor still requires manage_options plus object capabilities and a valid nonce. The source split preserves the existing Free behavior and Pro integrations. Full Elementor, Bricks, CF7/Flamingo and User Switching runtime checks require those host plugins. Existing WordPress Scripts/Sass deprecation notices remain a separate toolchain upgrade.
 
-- The palette and its action executor require `manage_options` in addition to the command capability; a nonce alone is not authorization.
-- Dynamic integrations authorize the target object before reading or changing it. Command IDs must not be used to bypass object checks.
-- Registered commands share capability/disabled-state checks between discovery and execution. Errors and REST responses propagate without being converted to success.
-- Action/form requests use the same JavaScript executor. Delete batches query the remaining set rather than applying an increasing SQL offset; thumbnail batches advance by the objects actually visited.
-- Search effects cancel superseded requests; pattern responses also verify the current query before updating the UI. Rich HTML uses DOMPurify.
+## Unified settings
 
-## Review limitations
+Settings > Commandify uses General, Performance and User Preferences tabs. Pro contributes the final License tab through `commandify_settings_tabs` / `commandify_settings_tab_license`, even while unlicensed. The existing Settings API field/section registrations remain available to add-ons. Saves include an internal `_tab` marker and update only fields registered in that tab's section; unrelated global settings and inactive Pro values are preserved. Personal preferences use the existing profile validation and current user ID.
 
-Full host-plugin testing requires installed Elementor, Bricks, Contact Form 7/Flamingo and User Switching. Freemius entitlement transitions must also be checked with real free/premium packages before a release. The development-mode tests exercise Pro behavior without modifying licensing records. The existing WordPress Scripts/Sass toolchain emits deprecation notices during successful builds; a major toolchain migration is a separate change.
+Run `wp --user=<administrator> eval-file tests/local-settings.php` on the named local development host to verify rendered tabs and real options API persistence. It tests Free alone or the active Free+Pro pair, restores the exact original option in finally, and never modifies license keys.
+
+`wp eval-file tests/local-preferences.php` additionally exercises the real local HTTP form with disposable administrator/subscriber accounts: missing/invalid nonces, authorized saves, role rejection and protection against a posted target user ID. It deletes the fixture accounts/sessions in finally. Neither settings suite activates a test license.

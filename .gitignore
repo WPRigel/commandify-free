@@ -73,3 +73,5 @@ commandify-tech-spec.md
 commandify-pro.md
 
 .phpunit.result.cache
+
+/artifacts/

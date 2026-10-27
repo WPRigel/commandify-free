@@ -73,7 +73,8 @@ function commandify_is_enabled() {
  * @return bool True if pro features are available
  */
 function commandify_is_pro() {
-	return defined( 'COMMANDIFY_PRO_ACTIVE' ) && COMMANDIFY_PRO_ACTIVE;
+	return defined( 'COMMANDIFY_PRO_ACTIVE' ) && COMMANDIFY_PRO_ACTIVE
+		&& apply_filters( 'commandify_pro_is_active', true );
 }
 
 /**
