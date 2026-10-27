@@ -460,7 +460,7 @@ class RestApi {
 				'type'                 => 'action',
 				'icon'                 => 'dashicons-yes',
 				'has_dynamic_callback' => true,
-				/* translators: %s: Plugin name */
+				/* translators: %s: Plugin name or theme name */
 				'loading_message'      => sprintf( __( 'Activating %s...', 'commandify' ), $api->name ),
 			),
 			array(
@@ -584,7 +584,7 @@ class RestApi {
 				'type'                 => 'action',
 				'icon'                 => 'dashicons-yes',
 				'has_dynamic_callback' => true,
-				/* translators: %s: Theme name */
+				/* translators: %s: Plugin name or theme name */
 				'loading_message'      => sprintf( __( 'Activating %s...', 'commandify' ), $api->name ),
 			),
 			array(

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-27T12:12:39+00:00\n"
+"POT-Creation-Date: 2026-10-27T18:08:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: commandify\n"
@@ -46,7 +46,7 @@ msgid "Commandify dependencies are missing. Run composer install in the plugin d
 msgstr ""
 
 #: includes/Actions/PostActions.php:52
-#: includes/core-commands/search-commands.php:481
+#: includes/core-commands/search-commands.php:547
 msgid "Edit"
 msgstr ""
 
@@ -55,7 +55,7 @@ msgid "Preview"
 msgstr ""
 
 #: includes/Actions/PostActions.php:76
-#: includes/core-commands/search-commands.php:489
+#: includes/core-commands/search-commands.php:555
 msgid "View"
 msgstr ""
 
@@ -130,7 +130,7 @@ msgstr ""
 #: includes/Actions/PostActions.php:149
 #: includes/Actions/PostActions.php:165
 #: includes/Actions/PostActions.php:182
-#: includes/core-commands/search-commands.php:357
+#: includes/core-commands/search-commands.php:380
 msgid "(No title)"
 msgstr ""
 
@@ -156,7 +156,7 @@ msgstr ""
 #: includes/Actions/PostActions.php:160
 #: includes/Actions/PostActions.php:164
 #: includes/Actions/PostActions.php:167
-#: includes/core-commands/search-commands.php:497
+#: includes/core-commands/search-commands.php:563
 msgid "Delete Permanently"
 msgstr ""
 
@@ -415,7 +415,7 @@ msgstr ""
 
 #. translators: %s: Post type label
 #: includes/core-commands/action-commands.php:541
-#: includes/RestApi.php:284
+#: includes/RestApi.php:304
 #, php-format
 msgid "%s deleted permanently"
 msgstr ""
@@ -446,7 +446,7 @@ msgstr ""
 
 #. translators: %s: Post type label
 #: includes/core-commands/action-commands.php:690
-#: includes/RestApi.php:293
+#: includes/RestApi.php:313
 #, php-format
 msgid "%s moved to trash"
 msgstr ""
@@ -512,8 +512,8 @@ msgstr ""
 
 #: includes/core-commands/installation-commands.php:180
 #: includes/core-commands/installation-commands.php:304
-#: includes/RestApi.php:439
-#: includes/RestApi.php:563
+#: includes/RestApi.php:459
+#: includes/RestApi.php:583
 msgid "Activate"
 msgstr ""
 
@@ -610,12 +610,10 @@ msgid "Version %1$s • %2$s"
 msgstr ""
 
 #. translators: %s: Plugin name or theme name
-#. translators: %s: Plugin name
-#. translators: %s: Theme name
 #: includes/core-commands/plugin-theme-commands.php:176
 #: includes/core-commands/plugin-theme-commands.php:292
-#: includes/RestApi.php:444
-#: includes/RestApi.php:568
+#: includes/RestApi.php:464
+#: includes/RestApi.php:588
 #, php-format
 msgid "Activating %s..."
 msgstr ""
@@ -672,18 +670,26 @@ msgstr ""
 msgid "Search media..."
 msgstr ""
 
-#: includes/core-commands/search-commands.php:390
+#: includes/core-commands/search-commands.php:356
+msgid "Edit Media"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:364
+msgid "View File"
+msgstr ""
+
+#: includes/core-commands/search-commands.php:456
 msgid "No role"
 msgstr ""
 
 #. translators: 1: Email address or filename, 2: Role or file size
-#: includes/core-commands/search-commands.php:403
-#: includes/core-commands/search-commands.php:474
+#: includes/core-commands/search-commands.php:469
+#: includes/core-commands/search-commands.php:540
 #, php-format
 msgid "%1$s • %2$s"
 msgstr ""
 
-#: includes/core-commands/search-commands.php:502
+#: includes/core-commands/search-commands.php:568
 msgid "Permanently delete this media file?"
 msgstr ""
 
@@ -722,65 +728,65 @@ msgstr ""
 msgid "Open this page in Elementor builder"
 msgstr ""
 
-#: includes/RestApi.php:97
+#: includes/RestApi.php:117
 msgid "You cannot use Commandify."
 msgstr ""
 
-#: includes/RestApi.php:137
+#: includes/RestApi.php:157
 msgid "You cannot execute this command."
 msgstr ""
 
-#: includes/RestApi.php:178
+#: includes/RestApi.php:198
 msgid "Command execution failed."
 msgstr ""
 
-#: includes/RestApi.php:309
+#: includes/RestApi.php:329
 msgid "Media deleted permanently"
 msgstr ""
 
-#: includes/RestApi.php:448
+#: includes/RestApi.php:468
 msgid "View in Plugins"
 msgstr ""
 
 #. translators: %s: Plugin name
-#: includes/RestApi.php:459
+#: includes/RestApi.php:479
 #, php-format
 msgid "Plugin \"%s\" installed successfully!"
 msgstr ""
 
-#: includes/RestApi.php:487
+#: includes/RestApi.php:507
 msgid "Plugin activated successfully!"
 msgstr ""
 
-#: includes/RestApi.php:509
+#: includes/RestApi.php:529
 msgid "Plugin deactivated successfully!"
 msgstr ""
 
-#: includes/RestApi.php:572
+#: includes/RestApi.php:592
 msgid "Customize"
 msgstr ""
 
-#: includes/RestApi.php:579
+#: includes/RestApi.php:599
 msgid "View in Themes"
 msgstr ""
 
 #. translators: %s: Theme name
-#: includes/RestApi.php:590
+#: includes/RestApi.php:610
 #, php-format
 msgid "Theme \"%s\" installed successfully!"
 msgstr ""
 
 #. translators: %s: Theme name
-#: includes/RestApi.php:615
+#: includes/RestApi.php:635
 #, php-format
 msgid "Theme \"%s\" activated successfully!"
 msgstr ""
 
-#: includes/RestApi.php:644
+#: includes/RestApi.php:664
 msgid "Preferences updated successfully"
 msgstr ""
 
-#: includes/RestApi.php:673
+#: includes/RestApi.php:693
 msgid "Cache cleared successfully"
 msgstr ""
 
@@ -1123,103 +1129,107 @@ msgstr ""
 msgid "Start typing to search commands"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:301
+#: assets/src/components/CommandPalette.jsx:306
 msgid "Search failed. Please try again."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:393
-#: assets/src/components/CommandPalette.jsx:507
+#: assets/src/components/CommandPalette.jsx:398
+#: assets/src/components/CommandPalette.jsx:512
 msgid "Command executed successfully"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:421
-#: assets/src/components/CommandPalette.jsx:776
+#: assets/src/components/CommandPalette.jsx:426
+#: assets/src/components/CommandPalette.jsx:781
 msgid "Command execution failed"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:428
+#: assets/src/components/CommandPalette.jsx:433
 msgid "An error occurred"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:474
-#: assets/src/components/CommandPalette.jsx:883
+#: assets/src/components/CommandPalette.jsx:479
+#: assets/src/components/CommandPalette.jsx:888
 msgid "Settings handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:555
+#: assets/src/components/CommandPalette.jsx:560
 msgid "Action completed successfully"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:564
+#: assets/src/components/CommandPalette.jsx:569
 msgid "Action failed"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:569
+#: assets/src/components/CommandPalette.jsx:574
 msgid "Failed to execute action"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:779
+#: assets/src/components/CommandPalette.jsx:784
 msgid "An error occurred while executing the command"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:898
+#: assets/src/components/CommandPalette.jsx:903
 msgid "Toggle handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:907
+#: assets/src/components/CommandPalette.jsx:912
 #: assets/src/components/ConfirmDialog.jsx:32
 msgid "Confirm Action"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:908
+#: assets/src/components/CommandPalette.jsx:913
 msgid "Are you sure you want to proceed?"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:909
+#: assets/src/components/CommandPalette.jsx:914
 #: assets/src/components/ConfirmDialog.jsx:51
 msgid "Confirm"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:910
+#: assets/src/components/CommandPalette.jsx:915
 #: assets/src/components/ConfirmDialog.jsx:43
 #: assets/src/components/FormModal.jsx:582
 msgid "Cancel"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1060
+#: assets/src/components/CommandPalette.jsx:1065
 msgid "Failed to update favorite. Please try again."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1108
+#: assets/src/components/CommandPalette.jsx:1113
 msgid "Type a command or search..."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1131
+#: assets/src/components/CommandPalette.jsx:1119
+msgid "Content search failed. Change your search to try again."
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:1139
 msgid "Navigate"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1134
+#: assets/src/components/CommandPalette.jsx:1142
 msgid "Select"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1138
+#: assets/src/components/CommandPalette.jsx:1146
 msgid "Back"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1142
+#: assets/src/components/CommandPalette.jsx:1150
 #: assets/src/components/FormModal.jsx:572
 msgid "Close"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1149
+#: assets/src/components/CommandPalette.jsx:1157
 msgid "Open help"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1152
+#: assets/src/components/CommandPalette.jsx:1160
 msgid "Help"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1156
+#: assets/src/components/CommandPalette.jsx:1164
 msgid "commands"
 msgstr ""
 
@@ -1462,16 +1472,4 @@ msgstr ""
 
 #: assets/src/components/HelpPanel.jsx:310
 msgid "Visit Documentation"
-msgstr ""
-
-#: assets/src/components/CommandPalette.jsx
-msgid "Content search failed. Change your search to try again."
-msgstr ""
-
-#: includes/core-commands/search-commands.php
-msgid "Edit Media"
-msgstr ""
-
-#: includes/core-commands/search-commands.php
-msgid "View File"
 msgstr ""
