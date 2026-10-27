@@ -21,6 +21,9 @@ class Registry {
 	}
 
 	public function load_commands() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 		// Don't run if already loaded.
 		if ( ! empty( $this->commands ) ) {
 			return;
@@ -78,23 +81,8 @@ class Registry {
 			// Setting commands are included but hidden by Pro smart default view feature
 			// They only appear when user types ">" namespace.
 
-			// Check capability - skip in non-web contexts (CLI/REST without user)
-			if ( is_user_logged_in() || is_admin() ) {
-				$capability = $command['capability'];
-				if ( is_array( $capability ) ) {
-					$has_cap = false;
-					foreach ( $capability as $cap ) {
-						if ( current_user_can( $cap ) ) {
-							$has_cap = true;
-							break;
-						}
-					}
-					if ( ! $has_cap ) {
-						continue;
-					}
-				} elseif ( ! current_user_can( $capability ) ) {
-						continue;
-				}
+			if ( ! commandify_can_execute_command( $command ) ) {
+				continue;
 			}
 
 			// Don't send callback to frontend for action commands.

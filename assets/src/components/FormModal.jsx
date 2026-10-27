@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from '@wordpress/element';
+import { sanitizeHtml } from '../utils/htmlSanitizer';
+import { useState, useEffect, useCallback } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Modal, Button, TextControl, TextareaControl, SelectControl, CheckboxControl, ComboboxControl } from '@wordpress/components';
 
@@ -8,7 +9,6 @@ function FormModal( { form, command, onSubmit, onClose, isExecuting, updatedFiel
 	const [ errors, setErrors ] = useState( {} );
 	const [ dynamicOptions, setDynamicOptions ] = useState( {} ); // For country-dependent state options
 	const [ loadingStates, setLoadingStates ] = useState( {} ); // Loading state for dynamic fields
-	const modalContentRef = useRef( null );
 
 	// Keyboard scroll support for modal content
 	useEffect( () => {
@@ -101,7 +101,7 @@ function FormModal( { form, command, onSubmit, onClose, isExecuting, updatedFiel
 					headers: {
 						'X-WP-Nonce': window.commandifyData?.nonce || '',
 					},
-				}
+				},
 			);
 
 			if ( ! response.ok ) {
@@ -531,7 +531,7 @@ function FormModal( { form, command, onSubmit, onClose, isExecuting, updatedFiel
 			{form.content_html && (
 				<div
 					className="commandify-form-content-html"
-					dangerouslySetInnerHTML={{ __html: form.content_html }}
+					dangerouslySetInnerHTML={{ __html: sanitizeHtml( form.content_html ) }}
 				/>
 			)}
 

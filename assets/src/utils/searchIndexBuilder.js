@@ -4,15 +4,15 @@
  * Builds searchable index for commands with acronyms and metadata
  * Phase 1: Uses command.aliases and command.synonyms
  *
- * @package Commandify
+ * @package
  */
 
-import { STOP_WORDS, SYNONYM_PATTERNS } from './searchAliases';
+import { STOP_WORDS } from './searchAliases';
 
 /**
  * Build search index for all commands
  * @param {Array} commands - Array of command objects
- * @returns {Array} Commands with searchData attached
+ * @return {Array} Commands with searchData attached
  */
 export function buildSearchIndex( commands ) {
 	// Error handling: Return original commands if indexing fails
@@ -40,7 +40,7 @@ export function buildSearchIndex( commands ) {
 					console.warn(
 						'[Commandify] Failed to generate search data for command:',
 						command.id,
-						error
+						error,
 					);
 				}
 				return command; // Return original command if indexing fails
@@ -61,7 +61,7 @@ export function buildSearchIndex( commands ) {
  * Phase 1: Extracts aliases and synonyms from command object
  * Phase 9: Added description, keywords, and category for multi-field search
  * @param {Object} command - Command object with title, aliases, synonyms, description, keywords, category
- * @returns {Object} Search data object
+ * @return {Object} Search data object
  */
 function generateSearchData( command ) {
 	const title = command.title || '';
@@ -108,7 +108,7 @@ function generateSearchData( command ) {
 /**
  * Generate acronyms from words
  * @param {Array} words - Array of words
- * @returns {Array} Array of acronym variations
+ * @return {Array} Array of acronym variations
  */
 function generateAcronyms( words ) {
 	const acronyms = [];
@@ -119,7 +119,7 @@ function generateAcronyms( words ) {
 
 	// Without stop words
 	const meaningfulWords = words.filter(
-		( w ) => ! STOP_WORDS.includes( w.toLowerCase() )
+		( w ) => ! STOP_WORDS.includes( w.toLowerCase() ),
 	);
 	if ( meaningfulWords.length < words.length ) {
 		const shortAcronym = meaningfulWords

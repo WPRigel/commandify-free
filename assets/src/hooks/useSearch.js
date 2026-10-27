@@ -9,7 +9,7 @@ import { searchCommands } from '../utils/fuzzySearch';
  * (e.g., toggle_state, setting.current_value, state_label)
  *
  * @param {Array} commands - Commands array
- * @returns {string} Stable key that only changes when search-relevant properties change
+ * @return {string} Stable key that only changes when search-relevant properties change
  */
 function getCommandsIndexKey( commands ) {
 	if ( ! Array.isArray( commands ) || commands.length === 0 ) {

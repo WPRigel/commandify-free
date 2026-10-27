@@ -231,6 +231,7 @@
 }
 
 .commandify-help-section-toggle {
+
 	.dashicons {
 		color: #50575e;
 		font-size: 18px;
@@ -302,6 +303,7 @@
 
 // Responsive
 @media (max-width: 768px) {
+
 	.commandify-help-panel {
 		width: 100%;
 		max-width: calc(100vw - 20px);

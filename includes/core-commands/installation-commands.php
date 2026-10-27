@@ -112,11 +112,8 @@ function search_plugins_callback( $query ) {
 	}
 
 	// Cache for 5 minutes.
-	$cache_key = 'commandify_plugin_search_' . md5( $query );
+	$cache_key = 'commandify_plugin_api_' . md5( $query );
 	$cached    = get_transient( $cache_key );
-	if ( false !== $cached ) {
-		return $cached;
-	}
 
 	$args = array(
 		'search'   => sanitize_text_field( $query ),
@@ -130,7 +127,7 @@ function search_plugins_callback( $query ) {
 		),
 	);
 
-	$api = plugins_api( 'query_plugins', $args );
+	$api = false !== $cached ? $cached : plugins_api( 'query_plugins', $args );
 
 	if ( is_wp_error( $api ) ) {
 		return array();
@@ -224,7 +221,9 @@ function search_plugins_callback( $query ) {
 	}//end foreach
 
 	// Cache the results for 5 minutes.
-	set_transient( $cache_key, $results, 5 * MINUTE_IN_SECONDS );
+	if ( false === $cached ) {
+		set_transient( $cache_key, $api, Settings::get_instance()->get_settings()['cache_ttl'] * HOUR_IN_SECONDS );
+	}
 
 	return $results;
 }
@@ -240,11 +239,8 @@ function search_themes_callback( $query ) {
 	}
 
 	// Cache for 5 minutes.
-	$cache_key = 'commandify_theme_search_' . md5( $query );
+	$cache_key = 'commandify_theme_api_' . md5( $query );
 	$cached    = get_transient( $cache_key );
-	if ( false !== $cached ) {
-		return $cached;
-	}
 
 	$args = array(
 		'search'   => sanitize_text_field( $query ),
@@ -256,7 +252,7 @@ function search_themes_callback( $query ) {
 		),
 	);
 
-	$api = themes_api( 'query_themes', $args );
+	$api = false !== $cached ? $cached : themes_api( 'query_themes', $args );
 
 	if ( is_wp_error( $api ) ) {
 		return array();
@@ -338,7 +334,9 @@ function search_themes_callback( $query ) {
 	}//end foreach
 
 	// Cache the results for 5 minutes.
-	set_transient( $cache_key, $results, 5 * MINUTE_IN_SECONDS );
+	if ( false === $cached ) {
+		set_transient( $cache_key, $api, Settings::get_instance()->get_settings()['cache_ttl'] * HOUR_IN_SECONDS );
+	}
 
 	return $results;
 }

@@ -31,7 +31,11 @@ abstract class BaseActions {
 			return $roles;
 		}
 
-		foreach ( $wp_roles->get_names() as $role => $name ) {
+		if ( ! function_exists( 'get_editable_roles' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+		}
+		foreach ( get_editable_roles() as $role => $details ) {
+			$name           = $details['name'];
 			$roles[ $role ] = translate_user_role( $name );
 		}
 
@@ -76,8 +80,16 @@ abstract class BaseActions {
 		);
 
 		// Add optional fields
+		foreach ( array( 'params', 'confirm', 'instant', 'has_dynamic_callback', 'loading_message', 'metadata', 'setting_id', 'value' ) as $field ) {
+			if ( array_key_exists( $field, $action ) ) {
+				$sanitized[ $field ] = $action[ $field ];
+			}
+		}
+
 		if ( isset( $action['callback'] ) ) {
-			$sanitized['callback'] = $action['callback'];
+			if ( is_string( $action['callback'] ) ) {
+				$sanitized['callback'] = esc_url_raw( $action['callback'] );
+			}
 		}
 
 		if ( isset( $action['target'] ) ) {

@@ -2,7 +2,6 @@ nbproject
 node_modules
 secret.json
 log.txt
-package-lock.json
 plugin-deploy.sh
 yarn.lock
 
@@ -72,3 +71,7 @@ Thumbs.db
 commandify/
 commandify-tech-spec.md
 commandify-pro.md
+
+.phpunit.result.cache
+
+/artifacts/

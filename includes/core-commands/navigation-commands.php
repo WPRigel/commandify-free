@@ -144,12 +144,12 @@ add_action(
 
 		if ( ! empty( $menu ) ) {
 			set_transient(
-				'commandify_menu_data',
+				Cache::menu_key(),
 				array(
 					'menu'    => $menu,
 					'submenu' => $submenu,
 				),
-				HOUR_IN_SECONDS
+				Settings::get_instance()->get_settings()['cache_ttl'] * HOUR_IN_SECONDS
 			);
 		}
 	},
@@ -426,7 +426,7 @@ function commandify_register_navigation_commands() {
 		$current_submenu = $submenu;
 	} else {
 		// Try cache first.
-		$cached_menu = get_transient( 'commandify_menu_data' );
+		$cached_menu = get_transient( Cache::menu_key() );
 		if ( $cached_menu && ! empty( $cached_menu['menu'] ) ) {
 			$current_menu    = $cached_menu['menu'];
 			$current_submenu = $cached_menu['submenu'];
@@ -440,12 +440,12 @@ function commandify_register_navigation_commands() {
 			// Cache it for next time.
 			if ( ! empty( $current_menu ) ) {
 				set_transient(
-					'commandify_menu_data',
+					Cache::menu_key(),
 					array(
 						'menu'    => $current_menu,
 						'submenu' => $current_submenu,
 					),
-					HOUR_IN_SECONDS
+					Settings::get_instance()->get_settings()['cache_ttl'] * HOUR_IN_SECONDS
 				);
 			}
 		}//end if
