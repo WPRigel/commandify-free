@@ -70,6 +70,6 @@ node scripts/verify-release-package.cjs /tmp/commandify-package-review/commandif
 
 ## Fallback content search
 
-When no visible command matches, a query of 3–200 characters searches post titles, excerpts and content after 300 ms. Results are limited to 10 across public UI post types and attachments, excluding configured post types and unreadable content. Post results reuse existing action hooks; attachments offer Edit Media and View File. Requests require an administrator REST nonce and are cancelled on query/view changes.
+When no visible command matches, a query of 3–200 characters searches post titles, excerpts and content after 300 ms. Results are limited to 10 across public UI post types and attachments, excluding unreadable content and types set through `commandify_content_search_excluded_post_types`. The separate `commandify_excluded_post_types` filter only controls command registration, so Pro integrations can replace duplicate search commands without hiding their content. Post results reuse existing action hooks; attachments offer Edit Media and View File. Requests require an administrator REST nonce and are cancelled on query/view changes.
 
 Run `wp eval-file tests/local-content-search.php` on localhost for disposable REST/query/action fixtures. Repeat with `--skip-plugins=commandify-pro` for Free alone; fixtures are removed in finally. `npm test` covers debounce, stale requests, disabled views and request errors.

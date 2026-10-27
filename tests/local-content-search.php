@@ -56,6 +56,20 @@ try {
 	$assert( 400 === $short->get_status(), 'short query rejected' );
 	$assert( array() === search_content_callback( '  ' ), 'empty query does not search' );
 	$assert( array() === search_content_callback( $term . 'missing' ), 'no-match query returns empty results' );
+	$command_excluded = static function () { return array( 'cmd_fixture' ); };
+	add_filter( 'commandify_excluded_post_types', $command_excluded );
+	try {
+		$assert( 1 === count( array_filter( search_content_callback( $term ), static function ( $item ) { return 'cmd_fixture' === $item['category']; } ) ), 'command-registration exclusions do not hide fallback content' );
+	} finally {
+		remove_filter( 'commandify_excluded_post_types', $command_excluded );
+	}
+	if ( post_type_exists( 'product' ) ) {
+		$product_term = $term . 'product';
+		$ids[] = wp_insert_post( array( 'post_type' => 'product', 'post_title' => $product_term, 'post_status' => 'publish' ) );
+		$product_results = search_content_callback( $product_term );
+		$assert( 1 === count( $product_results ) && 'product' === $product_results[0]['category'] && ! empty( $product_results[0]['actions'] ), 'WooCommerce products remain searchable with their actions' );
+	}
+
 	$private_term = $term . 'private';
 	$ids[] = wp_insert_post( array( 'post_title' => $private_term, 'post_status' => 'private', 'post_author' => 999999 ) );
 	$assert( 1 === count( search_content_callback( $private_term ) ), 'authorized private content is searchable' );
@@ -70,11 +84,11 @@ try {
 		remove_filter( 'user_has_cap', $restrict );
 	}
 	$excluded = static function () { return array( 'cmd_fixture' ); };
-	add_filter( 'commandify_excluded_post_types', $excluded );
+	add_filter( 'commandify_content_search_excluded_post_types', $excluded );
 	try {
 		$assert( array() === array_filter( search_content_callback( $term ), static function ( $item ) { return 'cmd_fixture' === $item['category']; } ), 'excluded post types stay hidden' );
 	} finally {
-		remove_filter( 'commandify_excluded_post_types', $excluded );
+		remove_filter( 'commandify_content_search_excluded_post_types', $excluded );
 	}
 
 	for ( $i = 0; $i < 12; ++$i ) {

@@ -401,7 +401,7 @@ function search_content_callback( $query ) {
 		'objects'
 	);
 	$post_types['attachment'] = get_post_type_object( 'attachment' );
-	$excluded                 = apply_filters( 'commandify_excluded_post_types', array() );
+	$excluded                 = apply_filters( 'commandify_content_search_excluded_post_types', array() );
 	foreach ( $post_types as $name => $type ) {
 		if ( in_array( $name, $excluded, true ) || ! current_user_can( $type->cap->edit_posts ) ) {
 			unset( $post_types[ $name ] );
