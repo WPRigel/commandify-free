@@ -9,6 +9,7 @@ import FormModal from './FormModal';
 import HelpPanel from './HelpPanel';
 import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
+import useContentSearch from '../hooks/useContentSearch';
 import useToast from '../hooks/useToast';
 import useDarkMode from '../hooks/useDarkMode';
 import { executeCommand, getCurrentPostId } from '../services/api';
@@ -115,7 +116,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	const currentScreen = commandifyData.currentScreen || '';
 
 	// Memoize filtered results to avoid recalculating on every render
-	const results = useMemo( () => {
+	const commandResults = useMemo( () => {
 		// Filter out hidden commands
 		let filtered = filteredResults
 			.filter( ( cmd ) => ! hiddenCommands.includes( cmd.id ) );
@@ -165,6 +166,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 
 		return finalCommands;
 	}, [ filteredResults, hiddenCommands, currentScreen, resultsPerPage, query, searchMode, isOpen, proReady, patternUpdate, proDataReady ] );
+
+	const contentSearch = useContentSearch( query, isOpen && ! loading && ! searchMode && commandResults.length === 0 );
+	const results = commandResults.length ? commandResults : contentSearch.results;
+	const mainSearchLoading = searching || contentSearch.loading;
 
 	// When Pro is available but not yet ready, and we're on the initial default view,
 	// keep showing a loading state instead of flashing the ungrouped free list.
@@ -1108,14 +1113,17 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 							placeholder={searchMode ? searchMode.placeholder : __( 'Type a command or search...', 'commandify' )}
 							disabled={isExecuting || !! formModal}
 							searchTime={! searchMode ? searchTime : 0}
-							searching={searchMode ? searchLoading : searching}
+							searching={searchMode ? searchLoading : mainSearchLoading}
 						/>
+						{! searchMode && contentSearch.failed && (
+							<p role="status">{__( 'Content search failed. Change your search to try again.', 'commandify' )}</p>
+						)}
 						<CommandList
 							commands={searchMode ? searchResults : results}
 							selectedIndex={selectedIndex}
 							onSelect={handleExecute}
 							onHover={handleHover}
-							loading={isInitialProLoading || ( searchMode ? searchLoading : ( loading || searching ) )}
+							loading={isInitialProLoading || ( searchMode ? searchLoading : ( loading || mainSearchLoading ) )}
 							isExecuting={isExecuting}
 							executingCommandId={executingCommandId}
 							onFavoriteToggle={handleFavoriteToggle}
@@ -1151,7 +1159,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 									<span className="dashicons dashicons-info"></span>
 									{ __( 'Help', 'commandify' ) }
 								</button>
-								{! loading && ! searching && (
+								{! loading && ! mainSearchLoading && (
 									<div className="commandify-footer-count">
 										{( searchMode ? searchResults : results ).length} {__( 'commands', 'commandify' )}
 									</div>
