@@ -18,12 +18,15 @@ function validateRelease( root, tag ) {
 	const plugin = read( 'commandify.php' );
 	const readme = read( 'readme.txt' );
 	const pkg = JSON.parse( read( 'package.json' ) );
+	const lock = JSON.parse( read( 'package-lock.json' ) );
 	const pot = read( 'languages/commandify.pot' );
 	const versions = {
 		plugin: /^[ \t]*\*[ \t]*Version:[ \t]*([^\r\n]+)/m.exec( plugin )?.[ 1 ]?.trim(),
 		runtime: /define\(\s*'COMMANDIFY_VERSION',\s*'([^']+)'\s*\)/.exec( plugin )?.[ 1 ],
 		readme: /^Stable tag:[ \t]*([^\r\n]+)/m.exec( readme )?.[ 1 ]?.trim(),
 		package: pkg.version,
+		lockfile: lock.version,
+		lockfileRoot: lock.packages?.[ '' ]?.version,
 		translations: /Project-Id-Version: Commandify ([^\\]+)\\n/.exec( pot )?.[ 1 ],
 	};
 	if ( pkg.name !== 'commandify' ) {

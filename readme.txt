@@ -324,6 +324,7 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 = 1.1.1 =
 
 * [Compatibility] Verified Commandify Free on WordPress 7.2.
+* [Security] Updated the bundled HTML sanitizer.
 * [Development] Regenerated the translation template.
 
 = 1.1.0 =

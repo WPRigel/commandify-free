@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,10 +17,11 @@ jobs:
   quality:
     name: Release quality checks
     uses: ./.github/workflows/quality.yml
+    with:
+      upload-release-package: true
 
   deploy:
-    name: Deploy tagged Free release
-    if: github.repository == 'WPRigel/commandify'
+    name: Verify and deploy Free release
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -35,16 +37,26 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate release version and main ancestry
+      - name: Validate release repository, version and main ancestry
         id: release
         shell: bash
+        env:
+          DEPLOY_REPOSITORY: ${{ vars.WORDPRESS_ORG_DEPLOY_REPOSITORY }}
         run: |
           set -euo pipefail
-          git merge-base --is-ancestor HEAD origin/main || {
-            echo 'Release tags must point to a commit already merged into main.' >&2
-            exit 1
-          }
-          release_version="$(node scripts/validate-release.cjs "${GITHUB_REF_NAME}")"
+          if [[ "$GITHUB_EVENT_NAME" == 'push' ]]; then
+            if [[ "$DEPLOY_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+              echo 'Set WORDPRESS_ORG_DEPLOY_REPOSITORY to this repository’s owner/name to enable publishing.' >&2
+              exit 1
+            fi
+            git merge-base --is-ancestor HEAD refs/remotes/origin/main || {
+              echo 'Release tags must point to a commit already merged into main.' >&2
+              exit 1
+            }
+            release_version="$(node scripts/validate-release.cjs "$GITHUB_REF_NAME")"
+          else
+            release_version="$(node scripts/validate-release.cjs)"
+          fi
           echo "version=${release_version}" >> "${GITHUB_OUTPUT}"
 
       - name: Download the production package tested by quality checks
@@ -61,6 +73,7 @@ jobs:
           node scripts/verify-release-package.cjs "${RUNNER_TEMP}/commandify-staging/commandify"
 
       - name: Verify WordPress.org credentials
+        if: github.event_name == 'push'
         shell: bash
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
@@ -72,9 +85,34 @@ jobs:
             exit 1
           fi
 
+      - name: Confirm the WordPress.org version is unused
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          status="$(curl --silent --show-error --location --max-time 30 \
+            --output /dev/null --write-out '%{http_code}' \
+            "https://plugins.svn.wordpress.org/commandify/tags/${RELEASE_VERSION}/")"
+          case "$status" in
+            404) ;;
+            200) echo "Commandify $RELEASE_VERSION already exists on WordPress.org." >&2; exit 1 ;;
+            *) echo "Could not verify the WordPress.org release tag (HTTP $status)." >&2; exit 1 ;;
+          esac
+
+      - name: Report preview result
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          echo "Commandify $RELEASE_VERSION preview verified. Download commandify-release-package from this run." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Deploy trunk and tag to WordPress.org
+        if: github.event_name == 'push'
         id: deploy
-        uses: 10up/action-wordpress-plugin-deploy@stable
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
         with:
           generate-zip: true
         env:
@@ -85,6 +123,7 @@ jobs:
           BUILD_DIR: ${{ runner.temp }}/commandify-staging/commandify
 
       - name: Upload deployed plugin archive
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: commandify-${{ steps.release.outputs.version }}
