@@ -2,9 +2,9 @@
 Contributors: wprigel
 Tags: admin search, navigation tools, instant action, productivity tools, command palette
 Requires at least: 6.2
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -321,6 +321,11 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 
 == Changelog ==
 
+= 1.1.1 =
+
+* [Compatibility] Verified Commandify Free on WordPress 7.2.
+* [Development] Regenerated the translation template.
+
 = 1.1.0 =
 
 Release date: October 28, 2026
@@ -463,6 +468,9 @@ Release date: October 28, 2026
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Verified compatibility with WordPress 7.2.
 
 = 1.1.0 =
 Automatic content search, tabbed settings and security fixes. Pro is now a separate add-on: install Commandify Pro 1.1.0+ and activate its license to use Pro features.
