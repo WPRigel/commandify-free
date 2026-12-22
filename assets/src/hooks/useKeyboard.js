@@ -1,5 +1,54 @@
 import { useEffect, useRef } from '@wordpress/element';
 
+const DOUBLE_TAP_DELAY = 400;
+const MODIFIERS = [ 'mod', 'cmd', 'ctrl', 'alt', 'shift' ];
+const MODIFIER_EVENT_KEYS = {
+	cmd: [ 'Meta', 'OS' ],
+	ctrl: [ 'Control' ],
+	alt: [ 'Alt', 'Option' ],
+	shift: [ 'Shift' ],
+};
+
+const parseCombo = ( combo ) => combo.toLowerCase().split( '+' ).map( ( key ) => key.trim() );
+const isDoubleTapCombo = ( keys ) => keys.length === 2 && keys[ 0 ] === keys[ 1 ];
+
+// The pressed modifiers must be exactly the configured ones, with no extras.
+function modifiersMatch( event, keys, isMac ) {
+	const needsMeta = keys.includes( 'cmd' ) || ( isMac && keys.includes( 'mod' ) );
+	const needsCtrl = keys.includes( 'ctrl' ) || ( ! isMac && keys.includes( 'mod' ) );
+
+	return event.metaKey === needsMeta &&
+		event.ctrlKey === needsCtrl &&
+		event.altKey === keys.includes( 'alt' ) &&
+		event.shiftKey === keys.includes( 'shift' );
+}
+
+function mainKeyMatches( event, keys, isMac ) {
+	const mainKey = keys.find( ( key ) => ! MODIFIERS.includes( key ) );
+
+	// Modifier-only shortcuts must not claim every other key pressed with those modifiers.
+	if ( mainKey === undefined ) {
+		return Object.values( MODIFIER_EVENT_KEYS ).flat().includes( event.key );
+	}
+
+	// event.code is like "KeyP", "Space", "Digit1", etc.
+	const codeKey = ( event.code || '' ).toLowerCase().replace( /^(key|digit|numpad)/, '' );
+	const keyValue = ( event.key || '' ).toLowerCase();
+
+	if ( mainKey === 'space' ) {
+		return codeKey === 'space' || keyValue === ' ' || keyValue === 'space';
+	}
+
+	// On Mac with Option, event.key might be a special character, so only trust event.code.
+	return codeKey === mainKey || ( ! ( isMac && event.altKey ) && keyValue === mainKey );
+}
+
+function consume( event ) {
+	event.preventDefault();
+	event.stopPropagation();
+	event.stopImmediatePropagation();
+}
+
 function useKeyboard( bindings, enabled = true ) {
 	const lastKeyPressRef = useRef( {} ); // Track last key press time for double-tap detection
 
@@ -9,8 +58,37 @@ function useKeyboard( bindings, enabled = true ) {
 		}
 
 		const handleKeyDown = ( event ) => {
-			// Don't intercept if user is typing in an input field, textarea, or contenteditable element
-			// UNLESS it's a modifier combo (like Cmd+K) - those should work even when typing
+			const isMac = navigator.platform.toUpperCase().indexOf( 'MAC' ) >= 0;
+			const shortcuts = Object.entries( bindings ).map( ( [ combo, handler ] ) => [ parseCombo( combo ), handler ] );
+
+			// Double-tap shortcuts (e.g., "shift+shift", "mod+mod") type nothing, so they also work in editable fields.
+			for ( const [ keys, handler ] of shortcuts ) {
+				// A held key is not a new tap.
+				if ( ! isDoubleTapCombo( keys ) || event.repeat ) {
+					continue;
+				}
+
+				const tapKey = keys[ 0 ];
+				const modKey = isMac ? 'cmd' : 'ctrl';
+				const eventKeys = MODIFIER_EVENT_KEYS[ tapKey === 'mod' ? modKey : tapKey ] || [];
+
+				// Any other key in between (e.g., typing capital letters) cancels the pending tap.
+				if ( ! eventKeys.includes( event.key ) || ! modifiersMatch( event, keys, isMac ) ) {
+					lastKeyPressRef.current[ tapKey ] = 0;
+					continue;
+				}
+
+				const now = Date.now();
+				if ( now - ( lastKeyPressRef.current[ tapKey ] || 0 ) < DOUBLE_TAP_DELAY ) {
+					lastKeyPressRef.current[ tapKey ] = 0; // Reset to prevent triple-tap
+					consume( event );
+					handler( event );
+					return;
+				}
+				lastKeyPressRef.current[ tapKey ] = now;
+			}
+
+			// Don't intercept typing in editable fields, unless it's a modifier combo (like Cmd+K).
 			const target = event.target;
 			const isEditable = target && (
 				target.tagName === 'INPUT' ||
@@ -18,154 +96,22 @@ function useKeyboard( bindings, enabled = true ) {
 				target.isContentEditable ||
 				( target.closest && target.closest( '[contenteditable="true"]' ) )
 			);
-
-			// Check if this is a modifier combo (Cmd/Ctrl/Alt + key)
-			const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
-
-			// If user is typing in an editable field and it's NOT a modifier combo, don't intercept
-			if ( isEditable && ! hasModifier ) {
+			if ( isEditable && ! ( event.metaKey || event.ctrlKey || event.altKey ) ) {
 				return;
 			}
 
-			const isMac = navigator.platform.toUpperCase().indexOf( 'MAC' ) >= 0;
-
-			// Handle double-tap shortcuts (e.g., "shift+shift", "cmd+cmd", "ctrl+ctrl", "alt+alt")
-			for ( const [ combo, handler ] of Object.entries( bindings ) ) {
-				const keys = combo.toLowerCase().split( '+' ).map( ( k ) => k.trim() );
-
-				// Check if this is a double-tap shortcut (same key twice)
-				if ( keys.length === 2 && keys[ 0 ] === keys[ 1 ] ) {
-					const doubleTapKey = keys[ 0 ];
-					let isDoubleTap = false;
-					let keyPressed = false;
-
-					// Determine which key was pressed
-					if ( doubleTapKey === 'shift' && event.shiftKey && event.key === 'Shift' ) {
-						keyPressed = true;
-					} else if ( doubleTapKey === 'cmd' && event.metaKey && ( event.key === 'Meta' || event.key === 'OS' ) ) {
-						keyPressed = true;
-					} else if ( doubleTapKey === 'ctrl' && event.ctrlKey && event.key === 'Control' ) {
-						keyPressed = true;
-					} else if ( doubleTapKey === 'alt' && event.altKey && ( event.key === 'Alt' || event.key === 'Option' ) ) {
-						keyPressed = true;
-					} else if ( doubleTapKey === 'mod' ) {
-						// mod = Cmd on Mac, Ctrl on Windows/Linux
-						if ( isMac && event.metaKey && ( event.key === 'Meta' || event.key === 'OS' ) ) {
-							keyPressed = true;
-						} else if ( ! isMac && event.ctrlKey && event.key === 'Control' ) {
-							keyPressed = true;
-						}
-					}
-
-					if ( keyPressed ) {
-						const now = Date.now();
-						const lastPress = lastKeyPressRef.current[ doubleTapKey ];
-						const doubleTapDelay = 400; // 400ms window for double-tap
-
-						if ( lastPress && ( now - lastPress ) < doubleTapDelay ) {
-							// Double-tap detected!
-							isDoubleTap = true;
-							lastKeyPressRef.current[ doubleTapKey ] = 0; // Reset to prevent triple-tap
-						} else {
-							// First tap - record timestamp
-							lastKeyPressRef.current[ doubleTapKey ] = now;
-						}
-
-						if ( isDoubleTap ) {
-							event.preventDefault();
-							event.stopPropagation();
-							event.stopImmediatePropagation();
-							handler( event );
-							return; // Exit early, double-tap handled
-						} else {
-							continue; // Wait for second tap
-						}
-					}
-				}
-			}
-
 			// Handle regular shortcuts
-			for ( const [ combo, handler ] of Object.entries( bindings ) ) {
-				const keys = combo.toLowerCase().split( '+' ).map( ( k ) => k.trim() );
-
-				// Skip double-tap shortcuts (already handled above)
-				if ( keys.length === 2 && keys[ 0 ] === keys[ 1 ] ) {
-					continue;
-				}
-
-				// Separate modifiers from the main key
-				const modifiers = keys.filter( ( key ) =>
-					key === 'mod' || key === 'ctrl' || key === 'alt' || key === 'shift',
-				);
-				const mainKey = keys.find( ( key ) =>
-					key !== 'mod' && key !== 'ctrl' && key !== 'alt' && key !== 'shift',
-				);
-
-				// Check required modifiers are pressed
-				let modifiersMatch = true;
-
-				// Check mod (Cmd on Mac, Ctrl on Windows/Linux)
-				if ( modifiers.includes( 'mod' ) ) {
-					modifiersMatch = modifiersMatch && ( isMac ? event.metaKey : event.ctrlKey );
-				}
-
-				// Check ctrl (explicit Ctrl key)
-				if ( modifiers.includes( 'ctrl' ) ) {
-					modifiersMatch = modifiersMatch && event.ctrlKey;
-				}
-
-				// Check alt (Option on Mac, Alt on Windows/Linux)
-				// On Mac, Option key should trigger event.altKey, but use getModifierState as fallback
-				if ( modifiers.includes( 'alt' ) ) {
-					// Use getModifierState which is more reliable, especially on Mac
-					const altPressed = ( event.getModifierState && event.getModifierState( 'Alt' ) ) || event.altKey;
-					modifiersMatch = modifiersMatch && altPressed;
-				}
-
-				// Check shift
-				if ( modifiers.includes( 'shift' ) ) {
-					modifiersMatch = modifiersMatch && event.shiftKey;
-				}
-
-				// Check main key - use event.code for reliable matching, especially on Mac with Option
-				let mainKeyMatches = true;
-				if ( mainKey ) {
-					// Convert event.code to match our key format
-					// event.code is like "KeyP", "KeyK", "Space", "Digit1", etc.
-					let codeKey = '';
-					if ( event.code ) {
-						codeKey = event.code.toLowerCase()
-							.replace( /^key/, '' )
-							.replace( /^digit/, '' )
-							.replace( /^numpad/, '' );
+			for ( const [ keys, handler ] of shortcuts ) {
+				if (
+					! isDoubleTapCombo( keys ) &&
+					modifiersMatch( event, keys, isMac ) &&
+					mainKeyMatches( event, keys, isMac )
+				) {
+					// Consume repeats too, so holding the shortcut doesn't trigger the browser's or another plugin's action.
+					consume( event );
+					if ( ! event.repeat ) {
+						handler( event );
 					}
-
-					// Also check event.key as fallback (but be careful on Mac with Option)
-					const keyValue = event.key ? event.key.toLowerCase() : '';
-
-					// Handle special keys
-					if ( mainKey === 'space' ) {
-						mainKeyMatches = codeKey === 'space' || keyValue === ' ' || keyValue === 'space';
-					} else {
-						// On Mac with Option, event.key might be a special character
-						// So prioritize event.code which is more reliable
-						if ( isMac && event.altKey ) {
-							// Use code primarily, but also check key as fallback
-							mainKeyMatches = codeKey === mainKey;
-						} else {
-							// Match either by code or by key value
-							mainKeyMatches = codeKey === mainKey || keyValue === mainKey;
-						}
-					}
-				}
-
-				// All conditions must match
-				if ( modifiersMatch && mainKeyMatches ) {
-					// Prevent default and stop propagation to prevent other handlers (like Elementor) from intercepting
-					event.preventDefault();
-					event.stopPropagation();
-					event.stopImmediatePropagation();
-					handler( event );
 					break;
 				}
 			}
