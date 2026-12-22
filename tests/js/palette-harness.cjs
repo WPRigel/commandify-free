@@ -7,15 +7,16 @@ const { JSDOM } = require( 'jsdom' );
 const SRC = path.resolve( 'assets/src' );
 const item = ( id ) => ( { id, title: id, type: 'action' } );
 
-// Mounts the real palette, with a controllable fetch.
-async function setup( t, commands, { startOpen = true } = {} ) {
-	const dom = new JSDOM( '<button id="opener">Open</button><div id="root"></div>', { url: 'http://localhost/wp-admin/' } );
+// Mounts the real palette, or the whole app, with a controllable fetch.
+async function setup( t, commands, { startOpen = true, fullApp = false, html = '' } = {} ) {
+	const dom = new JSDOM( `<button id="opener">Open</button>${ html }<div id="root"></div>`, { url: 'http://localhost/wp-admin/' } );
 	const { window } = dom;
 	const requests = [];
 	const globals = {
 		window,
 		document: window.document,
 		CustomEvent: window.CustomEvent,
+		MutationObserver: window.MutationObserver,
 		commandifyData: { apiUrl: '/api', nonce: 'fixture', commands },
 		IS_REACT_ACT_ENVIRONMENT: true,
 		fetch: ( url, { body, signal } = {} ) => new Promise( ( resolve, reject ) => {
@@ -82,11 +83,11 @@ async function setup( t, commands, { startOpen = true } = {} ) {
 	const ui = {
 		requests,
 		wait: ( ms = 40 ) => act( async () => new Promise( ( resolve ) => setTimeout( resolve, ms ) ) ),
-		// Like a browser: the focused element gets the key, and Enter clicks a button unless that is prevented.
+		// Like a browser: the focused element gets the key, and Enter clicks a button or link unless that is prevented.
 		press: ( key, options = {} ) => act( async () => {
 			const target = window.document.activeElement;
 			const event = new window.KeyboardEvent( 'keydown', { key, bubbles: true, cancelable: true, ...options } );
-			if ( target.dispatchEvent( event ) && key === 'Enter' && target.tagName === 'BUTTON' ) {
+			if ( target.dispatchEvent( event ) && key === 'Enter' && [ 'BUTTON', 'A' ].includes( target.tagName ) ) {
 				target.click();
 			}
 		} ),
@@ -108,7 +109,8 @@ async function setup( t, commands, { startOpen = true } = {} ) {
 		executed: () => requests.filter( ( request ) => ! ( 'search_query' in request ) ).map( ( request ) => request.command_id ),
 		act,
 	};
-	await act( async () => root.render( createElement( App ) ) );
+	const Main = fullApp ? require( path.join( SRC, 'App.jsx' ) ).default : App;
+	await act( async () => root.render( createElement( Main ) ) );
 	await ui.wait();
 	return ui;
 }

@@ -28,18 +28,18 @@ function useDialogFocus( { isOpen, initialFocusRef, trapFocus = true } ) {
 	const dialogRef = useRef( null );
 	const previousFocusRef = useRef( null );
 
-	// Runs before any effect that moves focus.
+	// Moves focus during the tap that opens the dialog, or iOS does not show the on-screen keyboard.
 	useLayoutEffect( () => {
 		if ( isOpen ) {
 			previousFocusRef.current = getFocusedElement();
+			initialFocusRef.current?.focus();
 		}
-	}, [ isOpen ] );
+	}, [ isOpen, initialFocusRef ] );
 
 	useEffect( () => {
 		if ( ! isOpen ) {
 			return undefined;
 		}
-		initialFocusRef.current?.focus();
 
 		return () => {
 			const previous = previousFocusRef.current;
@@ -52,7 +52,7 @@ function useDialogFocus( { isOpen, initialFocusRef, trapFocus = true } ) {
 			}
 			previous.focus( { preventScroll: true } );
 		};
-	}, [ isOpen, initialFocusRef ] );
+	}, [ isOpen ] );
 
 	useEffect( () => {
 		if ( ! isOpen || ! trapFocus ) {

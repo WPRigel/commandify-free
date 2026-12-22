@@ -116,7 +116,7 @@ Familiar command palette interface that feels natural if you've used VS Code, Sp
 
 ### How do I open the command palette?
 
-Press `Cmd+K` on Mac or `Ctrl+K` on Windows/Linux. You can customize this keyboard shortcut in the preferences.
+Press `Cmd+K` on Mac or `Ctrl+K` on Windows/Linux. You can customize this keyboard shortcut in the preferences. You can also click or tap **Commandify** in the WordPress toolbar.
 
 ### Can I search for my posts and pages?
 

@@ -31,6 +31,22 @@ function App() {
 		},
 	}, true );
 
+	// The toolbar button. Listening on the document works even when the toolbar is printed after this script.
+	useEffect( () => {
+		const handleClick = ( event ) => {
+			const launcher = event.target.closest?.( '#wp-admin-bar-commandify-launcher a' );
+			if ( ! launcher ) {
+				return;
+			}
+			event.preventDefault();
+			// Safari does not focus a clicked link, and closing the palette returns focus to where it was.
+			launcher.focus();
+			setIsOpen( true );
+		};
+		document.addEventListener( 'click', handleClick );
+		return () => document.removeEventListener( 'click', handleClick );
+	}, [] );
+
 	const handleErrorReset = () => {
 		setIsOpen( false );
 		// Small delay before reopening to ensure clean reset
