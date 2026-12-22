@@ -46,6 +46,7 @@ function do_action( ...$args ) {}
 function apply_filters( $name, $value, ...$args ) { return isset( $GLOBALS['commandify_test']['filters'][ $name ] ) ? $GLOBALS['commandify_test']['filters'][ $name ]( $value, ...$args ) : $value; }
 function __( $text, $domain = '' ) { return $text; }
 function esc_html__( $text, $domain = '' ) { return $text; }
+function esc_html( $text ) { return htmlspecialchars( $text, ENT_QUOTES ); }
 function is_admin() { return $GLOBALS['commandify_test']['is_admin'] ?? true; }
 function wp_script_is( $handle, $status = 'enqueued' ) { return in_array( $handle, $GLOBALS['commandify_test']['scripts'] ?? array(), true ); }
 function current_user_can( $capability, ...$args ) { $caps = $GLOBALS['commandify_test']['caps'] ?? array( '*' ); return in_array( '*', $caps, true ) || in_array( $capability . ( $args ? ':' . $args[0] : '' ), $caps, true ) || in_array( $capability, $caps, true ); }
