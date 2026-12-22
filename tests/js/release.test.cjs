@@ -11,7 +11,7 @@ const version = JSON.parse( fs.readFileSync( path.join( project, 'package.json' 
 function fixture( callback ) {
 	const root = fs.mkdtempSync( path.join( os.tmpdir(), 'commandify-release-test-' ) );
 	try {
-		for ( const file of [ 'commandify.php', 'readme.txt', 'package.json', 'languages/commandify.pot' ] ) {
+		for ( const file of [ 'commandify.php', 'readme.txt', 'package.json', 'package-lock.json', 'languages/commandify.pot' ] ) {
 			fs.mkdirSync( path.dirname( path.join( root, file ) ), { recursive: true } );
 			fs.copyFileSync( path.join( project, file ), path.join( root, file ) );
 		}
@@ -41,6 +41,16 @@ for ( const [ label, file, replace ] of [
 		assert.throws( () => validateRelease( root, `v${ version }` ), /does not match/ );
 	} ) );
 }
+
+test( 'release rejects a stale version in either package lock record', () => fixture( ( root ) => {
+	const target = path.join( root, 'package-lock.json' );
+	const lock = JSON.parse( fs.readFileSync( target, 'utf8' ) );
+	fs.writeFileSync( target, JSON.stringify( { ...lock, version: '0.0.0' } ) );
+	assert.throws( () => validateRelease( root, `v${ version }` ), /lockfile version.*does not match/ );
+	lock.packages[ '' ].version = '0.0.0';
+	fs.writeFileSync( target, JSON.stringify( lock ) );
+	assert.throws( () => validateRelease( root, `v${ version }` ), /lockfileRoot version.*does not match/ );
+} ) );
 
 test( 'release rejects Pro package identity and missing changelog', () => fixture( ( root ) => {
 	const pkgFile = path.join( root, 'package.json' );

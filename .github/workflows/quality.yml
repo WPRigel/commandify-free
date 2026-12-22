@@ -7,6 +7,11 @@ on:
     branches: [develop, main, 'fix/**', 'feat/**', 'chore/**', 'ci/**', 'release/**']
   workflow_dispatch:
   workflow_call:
+    inputs:
+      upload-release-package:
+        description: Upload the verified Free ZIP for the calling release workflow.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,6 +30,8 @@ jobs:
         php: ['8.0', '8.1', '8.2', '8.3', '8.4']
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -44,6 +51,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -70,8 +79,8 @@ jobs:
           set -euo pipefail
           unzip -q artifacts/commandify.zip -d "${RUNNER_TEMP}/commandify-package-check"
           node scripts/verify-release-package.cjs "${RUNNER_TEMP}/commandify-package-check/commandify"
-      - name: Save tested package for tag deployment
-        if: github.ref_type == 'tag'
+      - name: Save tested package for the release workflow
+        if: inputs.upload-release-package
         uses: actions/upload-artifact@v4
         with:
           name: commandify-release-package

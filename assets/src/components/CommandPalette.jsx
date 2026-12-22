@@ -1076,10 +1076,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 										onClick={handleFooterFavorite}
 										aria-label={sprintf(
 											isActiveFavorite
-												/* translators: %s: Command title. */
-												? __( 'Remove %s from favorites', 'commandify' )
-												/* translators: %s: Command title. */
-												: __( 'Add %s to favorites', 'commandify' ),
+												? /* translators: %s: Command title. */ __( 'Remove %s from favorites', 'commandify' )
+												: /* translators: %s: Command title. */ __( 'Add %s to favorites', 'commandify' ),
 											activeCommand.title,
 										)}
 										title={isActiveFavorite ? __( 'Remove from favorites', 'commandify' ) : __( 'Add to favorites', 'commandify' )}

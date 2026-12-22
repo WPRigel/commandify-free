@@ -2,22 +2,23 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Commandify 1.1.0\n"
+"Project-Id-Version: Commandify 1.1.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commandify\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-27T18:08:52+00:00\n"
+"POT-Creation-Date: 2026-12-22T16:11:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: commandify\n"
 
 #. Plugin Name of the plugin
 #: commandify.php
+#: includes/Assets.php:217
 #: includes/Settings.php:40
-#: includes/Settings.php:527
+#: includes/Settings.php:540
 msgid "Commandify"
 msgstr ""
 
@@ -242,9 +243,36 @@ msgstr ""
 msgid "Send Email"
 msgstr ""
 
+#: includes/Assets.php:218
+msgid "Open Commandify"
+msgstr ""
+
+#. translators: %s: Keyboard shortcut, for example Ctrl+K.
+#: includes/Assets.php:228
+#, php-format
+msgid "Open Commandify (%s)"
+msgstr ""
+
+#: includes/Assets.php:252
+#: includes/Assets.php:253
+msgid "Ctrl"
+msgstr ""
+
+#: includes/Assets.php:254
+msgid "Alt"
+msgstr ""
+
+#: includes/Assets.php:255
+msgid "Shift"
+msgstr ""
+
+#: includes/Assets.php:258
+msgid "Space"
+msgstr ""
+
 #: includes/core-commands/action-commands.php:54
-#: includes/Settings.php:550
-#: includes/Settings.php:932
+#: includes/Settings.php:563
+#: includes/Settings.php:948
 msgid "Clear Cache"
 msgstr ""
 
@@ -815,421 +843,470 @@ msgid "Enable command palette on frontend for administrators only (recommended f
 msgstr ""
 
 #: includes/Settings.php:92
-#: includes/Settings.php:849
-msgid "Keyboard Shortcut"
+msgid "Toolbar Button"
 msgstr ""
 
 #: includes/Settings.php:98
+msgid "Show a Commandify button in the WordPress toolbar wherever the command palette is enabled"
+msgstr ""
+
+#: includes/Settings.php:105
+#: includes/Settings.php:865
+msgid "Keyboard Shortcut"
+msgstr ""
+
+#: includes/Settings.php:111
 msgid "Default keyboard shortcut to open the command palette"
 msgstr ""
 
-#: includes/Settings.php:107
+#: includes/Settings.php:120
 msgid "WordPress Command Palette"
 msgstr ""
 
-#: includes/Settings.php:113
+#: includes/Settings.php:126
 msgid "Disable the default WordPress command palette (Cmd/Ctrl+K) to prevent conflicts with Commandify"
 msgstr ""
 
-#: includes/Settings.php:121
+#: includes/Settings.php:134
 msgid "Show Recent Commands"
 msgstr ""
 
-#: includes/Settings.php:127
+#: includes/Settings.php:140
 msgid "Show recently used commands in the default view (Pro feature)"
 msgstr ""
 
-#: includes/Settings.php:138
+#: includes/Settings.php:151
 msgid "Performance Settings"
 msgstr ""
 
-#: includes/Settings.php:145
-#: includes/Settings.php:904
+#: includes/Settings.php:158
+#: includes/Settings.php:920
 msgid "Results Per Page"
 msgstr ""
 
-#: includes/Settings.php:151
+#: includes/Settings.php:164
 msgid "Maximum number of results to display at once"
 msgstr ""
 
-#: includes/Settings.php:160
+#: includes/Settings.php:173
 msgid "Search Debounce Delay (ms)"
 msgstr ""
 
-#: includes/Settings.php:166
+#: includes/Settings.php:179
 msgid "Delay before search starts while typing (milliseconds)"
 msgstr ""
 
-#: includes/Settings.php:175
+#: includes/Settings.php:188
 msgid "Cache Duration (hours)"
 msgstr ""
 
-#: includes/Settings.php:181
+#: includes/Settings.php:194
 msgid "How long to cache commands and search results"
 msgstr ""
 
-#: includes/Settings.php:190
+#: includes/Settings.php:203
 msgid "Configure the basic behavior of the command palette."
 msgstr ""
 
-#: includes/Settings.php:194
+#: includes/Settings.php:207
 msgid "Optimize the performance and responsiveness of the command palette."
 msgstr ""
 
-#: includes/Settings.php:221
-#: includes/Settings.php:791
+#: includes/Settings.php:234
+#: includes/Settings.php:807
 msgid "⌘ + K"
 msgstr ""
 
-#: includes/Settings.php:222
-#: includes/Settings.php:792
+#: includes/Settings.php:235
+#: includes/Settings.php:808
 msgid "Ctrl+K"
 msgstr ""
 
-#: includes/Settings.php:225
-#: includes/Settings.php:795
+#: includes/Settings.php:238
+#: includes/Settings.php:811
 msgid "⌘ + P"
 msgstr ""
 
-#: includes/Settings.php:226
-#: includes/Settings.php:796
+#: includes/Settings.php:239
+#: includes/Settings.php:812
 msgid "Ctrl+P"
 msgstr ""
 
-#: includes/Settings.php:229
-#: includes/Settings.php:799
+#: includes/Settings.php:242
+#: includes/Settings.php:815
 msgid "⌘ + E"
 msgstr ""
 
-#: includes/Settings.php:230
-#: includes/Settings.php:800
+#: includes/Settings.php:243
+#: includes/Settings.php:816
 msgid "Ctrl+E"
 msgstr ""
 
-#: includes/Settings.php:233
-#: includes/Settings.php:803
+#: includes/Settings.php:246
+#: includes/Settings.php:819
 msgid "⌘ + ⇧ + K"
 msgstr ""
 
-#: includes/Settings.php:234
-#: includes/Settings.php:804
+#: includes/Settings.php:247
+#: includes/Settings.php:820
 msgid "Ctrl+Shift+K"
 msgstr ""
 
-#: includes/Settings.php:237
-#: includes/Settings.php:807
+#: includes/Settings.php:250
+#: includes/Settings.php:823
 msgid "⌥Space"
 msgstr ""
 
-#: includes/Settings.php:238
-#: includes/Settings.php:808
+#: includes/Settings.php:251
+#: includes/Settings.php:824
 msgid "Alt+Space"
 msgstr ""
 
-#: includes/Settings.php:241
-#: includes/Settings.php:811
+#: includes/Settings.php:254
+#: includes/Settings.php:827
 msgid "⌘ + ⇧ + P"
 msgstr ""
 
-#: includes/Settings.php:242
-#: includes/Settings.php:812
+#: includes/Settings.php:255
+#: includes/Settings.php:828
 msgid "Ctrl+Shift+P"
 msgstr ""
 
-#: includes/Settings.php:245
-#: includes/Settings.php:815
+#: includes/Settings.php:258
+#: includes/Settings.php:831
 msgid "⌘ + ⇧ + E"
 msgstr ""
 
-#: includes/Settings.php:246
-#: includes/Settings.php:816
+#: includes/Settings.php:259
+#: includes/Settings.php:832
 msgid "Ctrl+Shift+E"
 msgstr ""
 
-#: includes/Settings.php:249
-#: includes/Settings.php:819
+#: includes/Settings.php:262
+#: includes/Settings.php:835
 msgid "⌘ + ⌥ + K"
 msgstr ""
 
-#: includes/Settings.php:250
-#: includes/Settings.php:820
+#: includes/Settings.php:263
+#: includes/Settings.php:836
 msgid "Ctrl+Alt+K"
 msgstr ""
 
-#: includes/Settings.php:253
-#: includes/Settings.php:823
+#: includes/Settings.php:266
+#: includes/Settings.php:839
 msgid "⌘ + ⌥ + P"
 msgstr ""
 
-#: includes/Settings.php:254
-#: includes/Settings.php:824
+#: includes/Settings.php:267
+#: includes/Settings.php:840
 msgid "Ctrl+Alt+P"
 msgstr ""
 
-#: includes/Settings.php:258
-#: includes/Settings.php:827
+#: includes/Settings.php:271
+#: includes/Settings.php:843
 msgid "⇧ ⇧ (Double Shift)"
 msgstr ""
 
-#: includes/Settings.php:259
-#: includes/Settings.php:828
+#: includes/Settings.php:272
+#: includes/Settings.php:844
 msgid "Shift Shift (Double Shift)"
 msgstr ""
 
-#: includes/Settings.php:262
-#: includes/Settings.php:831
+#: includes/Settings.php:275
+#: includes/Settings.php:847
 msgid "⌘ ⌘ (Double Cmd)"
 msgstr ""
 
-#: includes/Settings.php:263
-#: includes/Settings.php:832
+#: includes/Settings.php:276
+#: includes/Settings.php:848
 msgid "Ctrl Ctrl (Double Ctrl)"
 msgstr ""
 
-#: includes/Settings.php:266
-#: includes/Settings.php:835
+#: includes/Settings.php:279
+#: includes/Settings.php:851
 msgid "⌥ ⌥ (Double Option)"
 msgstr ""
 
-#: includes/Settings.php:267
-#: includes/Settings.php:836
+#: includes/Settings.php:280
+#: includes/Settings.php:852
 msgid "Alt Alt (Double Alt)"
 msgstr ""
 
-#: includes/Settings.php:307
+#: includes/Settings.php:320
 msgid "Click the field and press your keys, or use the preset buttons above."
 msgstr ""
 
-#: includes/Settings.php:469
+#: includes/Settings.php:482
 msgid "General"
 msgstr ""
 
-#: includes/Settings.php:470
+#: includes/Settings.php:483
 msgid "Performance"
 msgstr ""
 
-#: includes/Settings.php:471
+#: includes/Settings.php:484
 msgid "User Preferences"
 msgstr ""
 
-#: includes/Settings.php:513
+#: includes/Settings.php:526
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: includes/Settings.php:514
+#: includes/Settings.php:527
 msgid "Access Denied"
 msgstr ""
 
-#: includes/Settings.php:523
+#: includes/Settings.php:536
 msgid "Cache cleared successfully!"
 msgstr ""
 
-#: includes/Settings.php:528
+#: includes/Settings.php:541
 msgid "Commandify settings"
 msgstr ""
 
-#: includes/Settings.php:541
+#: includes/Settings.php:554
 msgid "Save Settings"
 msgstr ""
 
-#: includes/Settings.php:546
+#: includes/Settings.php:559
 msgid "Cache Management"
 msgstr ""
 
-#: includes/Settings.php:547
+#: includes/Settings.php:560
 msgid "Clear all cached commands and search results."
 msgstr ""
 
-#: includes/Settings.php:560
+#: includes/Settings.php:573
 msgid "Preferences saved."
 msgstr ""
 
-#: includes/Settings.php:560
+#: includes/Settings.php:573
 msgid "Preferences could not be saved. Please try again."
 msgstr ""
 
-#: includes/Settings.php:562
+#: includes/Settings.php:575
 msgid "These preferences apply to your account and override the global defaults. Leave a field empty to use its global default."
 msgstr ""
 
-#: includes/Settings.php:568
+#: includes/Settings.php:581
 msgid "Save Preferences"
 msgstr ""
 
-#: includes/Settings.php:602
+#: includes/Settings.php:615
 msgid "You do not have permission to manage these preferences."
 msgstr ""
 
-#: includes/Settings.php:840
+#: includes/Settings.php:856
 msgid "Commandify Preferences"
 msgstr ""
 
-#: includes/Settings.php:842
+#: includes/Settings.php:858
 msgid "Customize your personal command palette settings. These settings will override the global defaults."
 msgstr ""
 
 #. translators: %s: Default keyboard shortcut
-#: includes/Settings.php:892
+#: includes/Settings.php:908
 #, php-format
 msgid "Leave empty to use global default (%s). Click the field and press your keys, or use the preset buttons above."
 msgstr ""
 
 #. translators: %d: Default results per page
-#: includes/Settings.php:922
+#: includes/Settings.php:938
 #, php-format
 msgid "Leave empty to use global default (%d). Range: 10-100"
 msgstr ""
 
-#: includes/Settings.php:941
-#: includes/Settings.php:1087
+#: includes/Settings.php:957
+#: includes/Settings.php:1103
 msgid "Clear My Cache"
 msgstr ""
 
-#: includes/Settings.php:944
+#: includes/Settings.php:960
 msgid "Clear cached commands and search results for your user session."
 msgstr ""
 
-#: includes/Settings.php:1064
+#: includes/Settings.php:1080
 msgid "Clearing..."
 msgstr ""
 
-#: includes/Settings.php:1079
+#: includes/Settings.php:1095
 msgid "Failed to clear cache"
 msgstr ""
 
-#: includes/Settings.php:1083
+#: includes/Settings.php:1099
 msgid "Error clearing cache"
 msgstr ""
 
-#: assets/src/components/CommandList.jsx:82
+#: assets/src/components/CommandList.jsx:61
 msgid "No commands found"
 msgstr ""
 
-#: assets/src/components/CommandList.jsx:85
+#: assets/src/components/CommandList.jsx:64
 msgid "Suggestions:"
 msgstr ""
 
-#: assets/src/components/CommandList.jsx:87
+#: assets/src/components/CommandList.jsx:66
 msgid "Try using fewer characters"
 msgstr ""
 
-#: assets/src/components/CommandList.jsx:88
+#: assets/src/components/CommandList.jsx:67
 msgid "Search for \"posts\", \"pages\", or \"media\""
 msgstr ""
 
-#: assets/src/components/CommandList.jsx:89
+#: assets/src/components/CommandList.jsx:68
 msgid "Type \"install\" to add plugins"
 msgstr ""
 
-#: assets/src/components/CommandList.jsx:90
+#: assets/src/components/CommandList.jsx:69
 msgid "Type \"activate\" to enable plugins"
 msgstr ""
 
-#: assets/src/components/CommandList.jsx:95
+#: assets/src/components/CommandList.jsx:74
 msgid "Start typing to search commands"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:306
+#: assets/src/components/CommandList.jsx:104
+msgid "Commands"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:208
 msgid "Search failed. Please try again."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:398
-#: assets/src/components/CommandPalette.jsx:512
+#: assets/src/components/CommandPalette.jsx:309
+#: assets/src/components/CommandPalette.jsx:423
 msgid "Command executed successfully"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:426
-#: assets/src/components/CommandPalette.jsx:781
+#: assets/src/components/CommandPalette.jsx:337
+#: assets/src/components/CommandPalette.jsx:668
 msgid "Command execution failed"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:433
+#: assets/src/components/CommandPalette.jsx:344
 msgid "An error occurred"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:479
-#: assets/src/components/CommandPalette.jsx:888
+#: assets/src/components/CommandPalette.jsx:390
+#: assets/src/components/CommandPalette.jsx:772
 msgid "Settings handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:560
+#: assets/src/components/CommandPalette.jsx:471
 msgid "Action completed successfully"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:569
+#: assets/src/components/CommandPalette.jsx:480
 msgid "Action failed"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:574
+#: assets/src/components/CommandPalette.jsx:485
 msgid "Failed to execute action"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:784
+#: assets/src/components/CommandPalette.jsx:671
 msgid "An error occurred while executing the command"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:903
+#: assets/src/components/CommandPalette.jsx:787
 msgid "Toggle handler not loaded"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:912
-#: assets/src/components/ConfirmDialog.jsx:32
+#: assets/src/components/CommandPalette.jsx:796
+#: assets/src/components/ConfirmDialog.jsx:36
 msgid "Confirm Action"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:913
+#: assets/src/components/CommandPalette.jsx:797
 msgid "Are you sure you want to proceed?"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:914
-#: assets/src/components/ConfirmDialog.jsx:51
+#: assets/src/components/CommandPalette.jsx:798
+#: assets/src/components/ConfirmDialog.jsx:55
 msgid "Confirm"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:915
-#: assets/src/components/ConfirmDialog.jsx:43
+#: assets/src/components/CommandPalette.jsx:799
+#: assets/src/components/ConfirmDialog.jsx:47
 #: assets/src/components/FormModal.jsx:582
 msgid "Cancel"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1065
+#: assets/src/components/CommandPalette.jsx:962
 msgid "Failed to update favorite. Please try again."
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1113
-msgid "Type a command or search..."
+#: assets/src/components/CommandPalette.jsx:978
+msgid "Added to favorites"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1119
-msgid "Content search failed. Change your search to try again."
+#: assets/src/components/CommandPalette.jsx:978
+msgid "Removed from favorites"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1139
-msgid "Navigate"
+#: assets/src/components/CommandPalette.jsx:1007
+msgid "Command palette"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1142
-msgid "Select"
-msgstr ""
-
-#: assets/src/components/CommandPalette.jsx:1146
+#: assets/src/components/CommandPalette.jsx:1018
+#: assets/src/components/CommandPalette.jsx:1064
 msgid "Back"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1150
+#: assets/src/components/CommandPalette.jsx:1028
+msgid "Type a command or search..."
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:1029
+msgid "Search commands"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:1037
+msgid "Content search failed. Change your search to try again."
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:1057
+msgid "Navigate"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:1060
+msgid "Select"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:1068
 #: assets/src/components/FormModal.jsx:572
 msgid "Close"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1157
+#. translators: %s: Command title.
+#: assets/src/components/CommandPalette.jsx:1079
+#, js-format
+msgid "Remove %s from favorites"
+msgstr ""
+
+#. translators: %s: Command title.
+#: assets/src/components/CommandPalette.jsx:1080
+#, js-format
+msgid "Add %s to favorites"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:1083
+msgid "Remove from favorites"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:1083
+msgid "Add to favorites"
+msgstr ""
+
+#: assets/src/components/CommandPalette.jsx:1092
 msgid "Open help"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1160
+#: assets/src/components/CommandPalette.jsx:1095
 msgid "Help"
 msgstr ""
 
-#: assets/src/components/CommandPalette.jsx:1164
+#: assets/src/components/CommandPalette.jsx:1098
 msgid "commands"
 msgstr ""
 
@@ -1281,195 +1358,199 @@ msgstr ""
 msgid "Submit"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:51
+#: assets/src/components/HelpPanel.jsx:54
 msgid "Getting Started"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:55
+#: assets/src/components/HelpPanel.jsx:58
 msgid "Open Command Palette"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:56
+#: assets/src/components/HelpPanel.jsx:59
 msgid "Press"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:56
+#: assets/src/components/HelpPanel.jsx:59
 msgid "anywhere in WordPress admin."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:56
+#: assets/src/components/HelpPanel.jsx:59
 msgid "You can customize this shortcut in"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:59
+#: assets/src/components/HelpPanel.jsx:62
 msgid "Search & Navigate"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:60
+#: assets/src/components/HelpPanel.jsx:63
 msgid "Type to search for pages, posts, or actions. Use ↑↓ arrow keys to navigate results."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:63
+#: assets/src/components/HelpPanel.jsx:66
 msgid "Execute Commands"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:64
+#: assets/src/components/HelpPanel.jsx:67
 msgid "Press Enter to execute the selected command or Esc to close the palette."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:70
+#: assets/src/components/HelpPanel.jsx:73
 msgid "Command Types"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:74
+#: assets/src/components/HelpPanel.jsx:77
 msgid "Navigation Commands"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:75
+#: assets/src/components/HelpPanel.jsx:78
 msgid "Go to any WordPress admin page. Examples: \"Dashboard\", \"Plugins\", \"Settings\"."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:78
+#: assets/src/components/HelpPanel.jsx:81
 msgid "Action Commands"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:79
+#: assets/src/components/HelpPanel.jsx:82
 msgid "Run WordPress actions instantly. Examples: \"Clear Cache\", \"Check for Updates\"."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:82
+#: assets/src/components/HelpPanel.jsx:85
 msgid "Search Commands"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:83
+#: assets/src/components/HelpPanel.jsx:86
 msgid "Search your content. Type \"post\", \"page\", \"user\", or \"media\" to find and open items."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:86
+#: assets/src/components/HelpPanel.jsx:89
 msgid "Install Commands"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:87
+#: assets/src/components/HelpPanel.jsx:90
 msgid "Install plugins and themes. Type \"install plugin\" or \"install theme\" to search WordPress.org."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:93
+#: assets/src/components/HelpPanel.jsx:96
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:98
+#: assets/src/components/HelpPanel.jsx:101
 msgid "Open/close command palette"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:98
+#: assets/src/components/HelpPanel.jsx:101
 msgid "customize in"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:101
+#: assets/src/components/HelpPanel.jsx:104
 msgid "Enter"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:102
+#: assets/src/components/HelpPanel.jsx:105
 msgid "Execute selected command"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:105
+#: assets/src/components/HelpPanel.jsx:108
 msgid "Cmd/Ctrl + Enter"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:106
+#: assets/src/components/HelpPanel.jsx:109
 msgid "Open navigation links in new tab (also works with Cmd/Ctrl + Click)"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:109
+#: assets/src/components/HelpPanel.jsx:112
 msgid "Esc"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:110
+#: assets/src/components/HelpPanel.jsx:113
 msgid "Close palette or go back"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:113
+#: assets/src/components/HelpPanel.jsx:116
 msgid "↑ / ↓"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:114
+#: assets/src/components/HelpPanel.jsx:117
 msgid "Navigate through results"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:117
+#: assets/src/components/HelpPanel.jsx:120
 msgid "Backspace (empty input)"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:118
+#: assets/src/components/HelpPanel.jsx:121
 msgid "Go back to previous view"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:124
+#: assets/src/components/HelpPanel.jsx:127
 msgid "Tips & Tricks"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:128
+#: assets/src/components/HelpPanel.jsx:131
 msgid "Quick Actions on Hover"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:129
+#: assets/src/components/HelpPanel.jsx:132
 msgid "Hover over posts/pages/users to see quick actions like Edit, View, and Trash."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:132
+#: assets/src/components/HelpPanel.jsx:135
 msgid "Create New Content"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:133
+#: assets/src/components/HelpPanel.jsx:136
 msgid "Type \"new post\", \"new page\", or \"new user\" to quickly create content."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:136
+#: assets/src/components/HelpPanel.jsx:139
 msgid "Install & Activate"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:137
+#: assets/src/components/HelpPanel.jsx:140
 msgid "When installing plugins/themes, you can activate them immediately after installation."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:140
+#: assets/src/components/HelpPanel.jsx:143
 msgid "Customize Preferences"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:141
+#: assets/src/components/HelpPanel.jsx:144
 msgid "Visit"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:141
+#: assets/src/components/HelpPanel.jsx:144
 msgid "to customize keyboard shortcuts, results per page, debounce delay, and cache settings."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:222
+#: assets/src/components/HelpPanel.jsx:232
 msgid "Commandify Help"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:227
+#: assets/src/components/HelpPanel.jsx:237
 msgid "Close help"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:238
+#: assets/src/components/HelpPanel.jsx:249
+msgid "Search help"
+msgstr ""
+
+#: assets/src/components/HelpPanel.jsx:250
 msgid "Search help..."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:247
-#: assets/src/components/HelpPanel.jsx:264
+#: assets/src/components/HelpPanel.jsx:258
+#: assets/src/components/HelpPanel.jsx:275
 msgid "Clear search"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:259
+#: assets/src/components/HelpPanel.jsx:270
 msgid "No help articles found."
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:304
+#: assets/src/components/HelpPanel.jsx:316
 msgid "Need more help?"
 msgstr ""
 
-#: assets/src/components/HelpPanel.jsx:310
+#: assets/src/components/HelpPanel.jsx:322
 msgid "Visit Documentation"
 msgstr ""
