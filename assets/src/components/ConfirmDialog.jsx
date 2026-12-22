@@ -1,7 +1,11 @@
-import { useEffect } from '@wordpress/element';
+import { useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import useDialogFocus from '../hooks/useDialogFocus';
 
 function ConfirmDialog( { isOpen, onConfirm, onCancel, title, message, confirmText, cancelText, destructive } ) {
+	const confirmRef = useRef( null );
+	const dialogRef = useDialogFocus( { isOpen, initialFocusRef: confirmRef } );
+
 	useEffect( () => {
 		if ( ! isOpen ) {
 			return;
@@ -11,15 +15,15 @@ function ConfirmDialog( { isOpen, onConfirm, onCancel, title, message, confirmTe
 			if ( e.key === 'Escape' ) {
 				e.preventDefault();
 				onCancel();
-			} else if ( e.key === 'Enter' ) {
+			} else if ( e.key === 'Enter' && e.repeat ) {
+				// Still held from opening this dialog. A new press clicks the focused button.
 				e.preventDefault();
-				onConfirm();
 			}
 		};
 
 		document.addEventListener( 'keydown', handleKeyDown );
 		return () => document.removeEventListener( 'keydown', handleKeyDown );
-	}, [ isOpen, onConfirm, onCancel ] );
+	}, [ isOpen, onCancel ] );
 
 	if ( ! isOpen ) {
 		return null;
@@ -27,12 +31,12 @@ function ConfirmDialog( { isOpen, onConfirm, onCancel, title, message, confirmTe
 
 	return (
 		<div className="commandify-confirm-overlay">
-			<div className="commandify-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+			<div className="commandify-confirm-dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="commandify-confirm-title" aria-describedby="commandify-confirm-message">
 				<div className="commandify-confirm-header">
-					<h3 id="confirm-title">{title || __( 'Confirm Action', 'commandify' )}</h3>
+					<h3 id="commandify-confirm-title">{title || __( 'Confirm Action', 'commandify' )}</h3>
 				</div>
 				<div className="commandify-confirm-body">
-					<p>{message}</p>
+					<p id="commandify-confirm-message">{message}</p>
 				</div>
 				<div className="commandify-confirm-footer">
 					<button
@@ -46,7 +50,7 @@ function ConfirmDialog( { isOpen, onConfirm, onCancel, title, message, confirmTe
 						type="button"
 						className={`commandify-confirm-button ${ destructive ? 'is-destructive' : '' }`}
 						onClick={onConfirm}
-						autoFocus
+						ref={confirmRef}
 					>
 						{confirmText || __( 'Confirm', 'commandify' )}
 					</button>

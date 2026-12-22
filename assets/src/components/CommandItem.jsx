@@ -2,6 +2,7 @@
 
 import { memo } from '@wordpress/element';
 import { sanitizeHtml } from '../utils/htmlSanitizer';
+import { getOptionId } from '../utils/commandList';
 
 // Helper function to get dashicon class for command type
 const getTypeBadgeIcon = ( type ) => {
@@ -16,12 +17,9 @@ const getTypeBadgeIcon = ( type ) => {
 	return icons[ type ] || 'dashicons-admin-generic';
 };
 
-function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting, disabled, onFavoriteToggle, isFavorite, showFavoriteButton, commandIndex, commandFlatIndex, modifierKeyPressed } ) {
+function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting, disabled, onFavoriteToggle, isFavorite, showFavoriteButton, commandIndex, modifierKeyPressed } ) {
 	const isCommandDisabled = command.disabled || disabled;
 	const className = `commandify-command ${ isSelected ? 'is-selected' : '' } ${ isCommandDisabled ? 'is-disabled' : '' } ${ isExecuting ? 'is-executing' : '' }`;
-
-	// Get the index to use (flatIndex for grouped, regular index for non-grouped)
-	const indexToUse = typeof commandFlatIndex !== 'undefined' ? commandFlatIndex : commandIndex;
 
 	// Check if icon is a URL, data URI, or dashicon class
 	const isImageIcon = command.icon && (
@@ -79,7 +77,7 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 
 	const handleMouseEnter = () => {
 		if ( ! isCommandDisabled ) {
-			onMouseEnter( indexToUse );
+			onMouseEnter( commandIndex );
 		}
 	};
 
@@ -87,9 +85,12 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 		<div
 			className={`${ className } ${ hasMetadata ? 'has-preview' : '' }`}
 			onClick={handleClick}
+			onMouseDown={( e ) => e.preventDefault()} // Keep focus in the search input.
 			onMouseEnter={handleMouseEnter}
+			id={getOptionId( command, commandIndex )}
 			role="option"
 			aria-selected={isSelected}
+			aria-disabled={isCommandDisabled ? true : undefined}
 		>
 			<div className="commandify-command-icon">
 				{isUserPreview && command.metadata.avatar ? (
@@ -198,15 +199,18 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 				)}
 			</div>
 			{! isToggle && (
-				<kbd className="commandify-enter-indicator" aria-label="Press Enter to select">
+				<kbd className="commandify-enter-indicator" aria-hidden="true">
 					↵
 				</kbd>
 			)}
+			{/* For the mouse only: an option cannot contain controls. The keyboard uses the button in the footer. */}
 			{showFavoriteButton && (
 				<button
+					type="button"
+					tabIndex={-1}
+					aria-hidden="true"
 					className={`commandify-favorite-btn ${ isFavorite ? 'is-favorite' : '' }`}
 					onClick={handleFavoriteClick}
-					aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
 					title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
 				>
 					{isFavorite ? '★' : '☆'}
@@ -232,7 +236,6 @@ const arePropsEqual = ( prevProps, nextProps ) => {
 		prevProps.isFavorite !== nextProps.isFavorite ||
 		prevProps.showFavoriteButton !== nextProps.showFavoriteButton ||
 		prevProps.commandIndex !== nextProps.commandIndex ||
-		prevProps.commandFlatIndex !== nextProps.commandFlatIndex ||
 		prevProps.modifierKeyPressed !== nextProps.modifierKeyPressed
 	) {
 		return false;
@@ -271,7 +274,8 @@ const arePropsEqual = ( prevProps, nextProps ) => {
 		if (
 			prevProps.command.title !== nextProps.command.title ||
 			prevProps.command.description !== nextProps.command.description ||
-			prevProps.command.icon !== nextProps.command.icon
+			prevProps.command.icon !== nextProps.command.icon ||
+			prevProps.command.disabled !== nextProps.command.disabled
 		) {
 			return false;
 		}

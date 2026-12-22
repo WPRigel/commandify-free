@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { applyFilters, doAction } from '@wordpress/hooks';
 import SearchInput from './SearchInput';
 import CommandList from './CommandList';
@@ -13,7 +13,9 @@ import useCommandSearch from '../hooks/useCommandSearch';
 import useContentSearch from '../hooks/useContentSearch';
 import useToast from '../hooks/useToast';
 import useDarkMode from '../hooks/useDarkMode';
+import useDialogFocus, { isFocusLost } from '../hooks/useDialogFocus';
 import { executeCommand, getCurrentPostId } from '../services/api';
+import { LISTBOX_ID, getOptionId, toVisibleOrder } from '../utils/commandList';
 
 const NO_RESULTS = [];
 
@@ -185,6 +187,22 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 
 	const { toasts, success, error, removeToast } = useToast();
 	const overlayRef = useRef( null );
+	const inputRef = useRef( null );
+
+	// A form can outlive the palette, so focus goes back only when both are closed.
+	const hasChildDialog = !! formModal || !! confirmDialog || showHelp;
+	const paletteRef = useDialogFocus( {
+		isOpen: isOpen || !! formModal,
+		initialFocusRef: inputRef,
+		trapFocus: ! hasChildDialog,
+	} );
+
+	// The focused control can disappear, e.g. the back button. Continue from the search input.
+	useEffect( () => {
+		if ( isOpen && ! hasChildDialog && isFocusLost() ) {
+			inputRef.current?.focus();
+		}
+	}, [ isOpen, hasChildDialog, searchMode, isExecuting ] );
 
 	const { results: searchResults, loading: searchLoading } = useCommandSearch( searchMode, query, debounceDelay, ( err ) => {
 		error( __( 'Search failed. Please try again.', 'commandify' ) );
@@ -200,6 +218,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 		setSelectedIndex( 0 );
 		setSearchMode( null );
 		setNavigationStack( [] );
+		setConfirmDialog( null );
+		setShowHelp( false );
 	}, [ isOpen ] );
 
 	useEffect( () => {
@@ -672,6 +692,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	}, [ searchMode, query, success, error, onClose, handleBackFromSearch ] );
 
 	const handleExecute = useCallback( ( command, event ) => {
+		if ( command.disabled ) {
+			return;
+		}
+
 		doAction( 'commandify.beforeExecute', command );
 
 		if ( command.form && command.form.fields ) {
@@ -788,15 +812,21 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	// The list and the keyboard share these values, so only what is on screen can be selected.
 	const listLoading = isInitialProLoading || ( searchMode ? searchLoading : ( loading || mainSearchLoading ) );
 	const visibleResults = searchMode ? searchResults : results;
-	const currentResults = listLoading ? NO_RESULTS : visibleResults;
+	const currentResults = useMemo( () => listLoading ? NO_RESULTS : toVisibleOrder( visibleResults ), [ listLoading, visibleResults ] );
 	const activeIndex = selectedIndex < currentResults.length ? selectedIndex : 0;
+	const activeCommand = currentResults[ activeIndex ];
 
 	useEffect( () => {
-		if ( ! isOpen || formModal || confirmDialog || isExecuting ) {
+		if ( ! isOpen || hasChildDialog || isExecuting ) {
 			return undefined;
 		}
 
 		const handleKeyDown = ( e ) => {
+			// Handled already, e.g. Escape that closed a form, or typing with an input method editor.
+			if ( e.defaultPrevented || e.isComposing ) {
+				return;
+			}
+
 			const totalCount = currentResults.length;
 
 			if ( e.key === 'Escape' ) {
@@ -809,19 +839,26 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 			} else if ( e.key === 'ArrowDown' ) {
 				e.preventDefault();
 				setMouseHoverEnabled( false );
+				inputRef.current?.focus();
 				if ( totalCount ) {
 					setSelectedIndex( ( activeIndex + 1 ) % totalCount );
 				}
 			} else if ( e.key === 'ArrowUp' ) {
 				e.preventDefault();
 				setMouseHoverEnabled( false );
+				inputRef.current?.focus();
 				if ( totalCount ) {
 					setSelectedIndex( ( activeIndex - 1 + totalCount ) % totalCount );
 				}
 			} else if ( e.key === 'Enter' ) {
+				// Enter on a focused button or link belongs to that control.
+				if ( e.target.closest?.( 'button, a[href]' ) ) {
+					return;
+				}
 				e.preventDefault();
-				if ( currentResults[ activeIndex ] ) {
-					handleExecute( currentResults[ activeIndex ], e );
+				// A held key must not also run the next view's first command.
+				if ( activeCommand && ! e.repeat ) {
+					handleExecute( activeCommand, e );
 				}
 			} else if ( e.key === 'Backspace' && query === '' && searchMode ) {
 				e.preventDefault();
@@ -831,7 +868,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 
 		document.addEventListener( 'keydown', handleKeyDown );
 		return () => document.removeEventListener( 'keydown', handleKeyDown );
-	}, [ isOpen, formModal, confirmDialog, isExecuting, searchMode, currentResults, activeIndex, query, onClose, handleExecute, handleBackFromSearch ] );
+	}, [ isOpen, hasChildDialog, isExecuting, searchMode, currentResults, activeIndex, activeCommand, query, onClose, handleExecute, handleBackFromSearch ] );
 
 	// Track modifier key (Cmd on Mac, Ctrl on Windows/Linux) for new tab indicator
 	useEffect( () => {
@@ -919,6 +956,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				// Reload Pro data to update default view
 				window.dispatchEvent( new CustomEvent( 'commandify-reload-pro' ) );
 			}
+			return data;
 		} catch ( err ) {
 			// Show user-friendly error via toast
 			error( __( 'Failed to update favorite. Please try again.', 'commandify' ) );
@@ -930,6 +968,16 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	}, [] ); // No dependencies - uses functional state updates
 
 	const showFavoriteButton = !! ( window.commandifyPro?.features?.favorites );
+	const isActiveFavorite = !! activeCommand && favoriteIds.includes( activeCommand.id );
+
+	// The list can change after this, so continue from the search input and say what happened.
+	const handleFooterFavorite = async () => {
+		inputRef.current?.focus();
+		const result = await handleFavoriteToggle( activeCommand.id );
+		if ( result?.success ) {
+			success( result.is_favorite ? __( 'Added to favorites', 'commandify' ) : __( 'Removed from favorites', 'commandify' ) );
+		}
+	};
 
 	return (
 		<>
@@ -951,7 +999,14 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 					ref={overlayRef}
 					onClick={handleOverlayClick}
 				>
-					<div className="commandify-palette" onMouseMove={handleMouseMove}>
+					<div
+						className="commandify-palette"
+						ref={paletteRef}
+						role="dialog"
+						aria-modal="true"
+						aria-label={__( 'Command palette', 'commandify' )}
+						onMouseMove={handleMouseMove}
+					>
 						{/* Progress bar - shown when executing */}
 						{isExecuting && showProgressBar && (
 							<div className="commandify-progress-bar">
@@ -960,17 +1015,21 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 						)}
 						{searchMode && (
 							<div className="commandify-breadcrumb">
-								<button onClick={handleBackFromSearch} className="commandify-back-button">
+								<button type="button" onClick={handleBackFromSearch} className="commandify-back-button" aria-label={__( 'Back', 'commandify' )}>
 									<span className="dashicons dashicons-arrow-left-alt2"></span>
 								</button>
 								<span className="commandify-breadcrumb-text">{searchMode.title}</span>
 							</div>
 						)}
 						<SearchInput
+							inputRef={inputRef}
 							value={query}
 							onChange={setQuery}
 							placeholder={searchMode ? searchMode.placeholder : __( 'Type a command or search...', 'commandify' )}
-							disabled={isExecuting || !! formModal}
+							label={searchMode ? searchMode.title : __( 'Search commands', 'commandify' )}
+							readOnly={isExecuting || !! formModal}
+							listboxId={activeCommand && LISTBOX_ID}
+							activeOptionId={activeCommand && getOptionId( activeCommand, activeIndex )}
 							searchTime={! searchMode ? searchTime : 0}
 							searching={searchMode ? searchLoading : mainSearchLoading}
 						/>
@@ -1010,7 +1069,26 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 								</span>
 							</div>
 							<div className="commandify-footer-actions">
+								{showFavoriteButton && activeCommand && (
+									<button
+										type="button"
+										className="commandify-footer-help commandify-footer-favorite"
+										onClick={handleFooterFavorite}
+										aria-label={sprintf(
+											isActiveFavorite
+												/* translators: %s: Command title. */
+												? __( 'Remove %s from favorites', 'commandify' )
+												/* translators: %s: Command title. */
+												: __( 'Add %s to favorites', 'commandify' ),
+											activeCommand.title,
+										)}
+										title={isActiveFavorite ? __( 'Remove from favorites', 'commandify' ) : __( 'Add to favorites', 'commandify' )}
+									>
+										{isActiveFavorite ? '★' : '☆'}
+									</button>
+								)}
 								<button
+									type="button"
 									className="commandify-footer-help"
 									onClick={ () => setShowHelp( true ) }
 									title={ __( 'Open help', 'commandify' ) }
@@ -1018,18 +1096,16 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 									<span className="dashicons dashicons-info"></span>
 									{ __( 'Help', 'commandify' ) }
 								</button>
-								{! listLoading && (
-									<div className="commandify-footer-count">
-										{currentResults.length} {__( 'commands', 'commandify' )}
-									</div>
-								)}
+								<div className="commandify-footer-count" role="status">
+									{! listLoading && `${ currentResults.length } ${ __( 'commands', 'commandify' ) }`}
+								</div>
 							</div>
 						</div>
 					</div>
 				</div>
 			)}
 			<ConfirmDialog
-				isOpen={confirmDialog !== null}
+				isOpen={isOpen && confirmDialog !== null}
 				onConfirm={handleConfirm}
 				onCancel={handleCancelConfirm}
 				title={confirmDialog?.title}
@@ -1039,7 +1115,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 				destructive={confirmDialog?.destructive}
 			/>
 			<ToastContainer toasts={toasts} onClose={removeToast} />
-			<HelpPanel isOpen={showHelp} onClose={ () => setShowHelp( false ) } />
+			<HelpPanel isOpen={isOpen && showHelp} onClose={ () => setShowHelp( false ) } />
 		</>
 	);
 }

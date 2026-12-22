@@ -20,7 +20,7 @@ function SkeletonCommandItem() {
 
 function SkeletonLoader( { count = 5 } ) {
 	return (
-		<div className="commandify-results commandify-skeleton-container">
+		<div className="commandify-results commandify-skeleton-container" aria-hidden="true">
 			{Array.from( { length: count } ).map( ( _, index ) => (
 				<SkeletonCommandItem key={index} />
 			) )}

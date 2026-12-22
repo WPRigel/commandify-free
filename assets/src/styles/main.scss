@@ -273,7 +273,7 @@ $overlay: rgba(0, 0, 0, 0.5);
 			font-weight: 400;
 		}
 
-		&:disabled {
+		&:read-only {
 			opacity: 0.6;
 			cursor: not-allowed;
 		}
@@ -826,6 +826,15 @@ $overlay: rgba(0, 0, 0, 0.5);
 		font-size: 11px;
 		font-weight: 500;
 	}
+}
+
+// Visible keyboard focus
+.commandify-overlay.commandify-overlay button:focus-visible,
+.commandify-help-overlay a:focus-visible,
+.commandify-help-overlay button:focus-visible,
+.commandify-toast button:focus-visible {
+	outline: 2px solid $primary-color !important; // Critical: themes often remove it
+	outline-offset: -2px;
 }
 
 // Footer helper bar
