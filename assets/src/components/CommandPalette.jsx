@@ -9,10 +9,13 @@ import FormModal from './FormModal';
 import HelpPanel from './HelpPanel';
 import useCommands from '../hooks/useCommands';
 import useSearch from '../hooks/useSearch';
+import useCommandSearch from '../hooks/useCommandSearch';
 import useContentSearch from '../hooks/useContentSearch';
 import useToast from '../hooks/useToast';
 import useDarkMode from '../hooks/useDarkMode';
 import { executeCommand, getCurrentPostId } from '../services/api';
+
+const NO_RESULTS = [];
 
 function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBundleLoaded, proDataReady } ) {
 	const [ query, setQuery ] = useState( '' );
@@ -23,14 +26,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	const [ progressComplete, setProgressComplete ] = useState( false );
 	const [ showProgressBar, setShowProgressBar ] = useState( false );
 	const [ searchMode, setSearchMode ] = useState( null );
-	const [ searchResults, setSearchResults ] = useState( [] );
-	const [ searchLoading, setSearchLoading ] = useState( false );
 	const [ navigationStack, setNavigationStack ] = useState( [] );
 	const [ mouseHoverEnabled, setMouseHoverEnabled ] = useState( true );
 	const [ proReady, setProReady ] = useState( false );
 	const [ favoriteIds, setFavoriteIds ] = useState( [] );
 	const [ patternUpdate, setPatternUpdate ] = useState( 0 );
-	const [ submenuItems, setSubmenuItems ] = useState( [] );
 	const [ formModal, setFormModal ] = useState( null );
 	const [ updatedFieldValues, setUpdatedFieldValues ] = useState( {} );
 	const [ showHelp, setShowHelp ] = useState( false );
@@ -42,6 +42,8 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	const { commands, loading } = useCommands();
 
 	const progressTimerRef = useRef( null );
+	const searchModeRef = useRef( null );
+	searchModeRef.current = searchMode;
 
 	const loadFavoriteIds = useCallback( async () => {
 		if ( ! window.commandifyPro || ! window.commandifyPro.features || ! window.commandifyPro.features.favorites ) {
@@ -184,26 +186,25 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 	const { toasts, success, error, removeToast } = useToast();
 	const overlayRef = useRef( null );
 
-	// Batch state resets when palette opens to reduce re-renders
-	useEffect( () => {
-		if ( isOpen ) {
-			// React 18 batches these automatically, but we can also use startTransition for lower priority updates
-			// Using flushSync would force synchronous updates - not needed here
-			setQuery( '' );
-			setSelectedIndex( 0 );
-			setSearchMode( null );
-			setSearchResults( [] );
-			setNavigationStack( [] );
-			setSubmenuItems( [] );
+	const { results: searchResults, loading: searchLoading } = useCommandSearch( searchMode, query, debounceDelay, ( err ) => {
+		error( __( 'Search failed. Please try again.', 'commandify' ) );
+		if ( window.commandifyData?.debug ) {
+			// eslint-disable-next-line no-console
+			console.error( '[Commandify] Search error:', err );
 		}
+	} );
+
+	// Start clean on open, and drop the active search (and its request) on close.
+	useEffect( () => {
+		setQuery( '' );
+		setSelectedIndex( 0 );
+		setSearchMode( null );
+		setNavigationStack( [] );
 	}, [ isOpen ] );
 
 	useEffect( () => {
 		setSelectedIndex( 0 );
 	}, [ query ] );
-
-	// NOTE: The blocks below handle search-mode API calls and submenu filtering.
-	// Similar logic existed twice; duplicate effects were removed to avoid double requests.
 
 	const handleConfirm = () => {
 		if ( confirmDialog && confirmDialog.command ) {
@@ -224,127 +225,17 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 			setNavigationStack( ( prev ) => prev.slice( 0, -1 ) );
 
 			// Restore previous state (batched automatically)
-			setSearchMode( previousState.searchMode );
-			setSearchResults( previousState.searchResults );
+			// Copy the search command so its results are fetched again: an action may have changed them.
+			setSearchMode( previousState.searchMode && { ...previousState.searchMode } );
 			setQuery( previousState.query );
 			setSelectedIndex( previousState.selectedIndex );
 		} else {
 			// No previous state, go back to main command list (batched automatically)
 			setSearchMode( null );
 			setQuery( '' );
-			setSearchResults( [] );
 			setSelectedIndex( 0 );
 		}
 	}, [ navigationStack ] );
-
-	useEffect( () => {
-		if ( ! searchMode || searchMode.isSubmenu ) {
-			return;
-		}
-
-		// Check if min_chars is required and query is too short
-		const minChars = searchMode.min_chars || 0;
-		if ( query.length < minChars && minChars > 0 ) {
-			setSearchResults( [] );
-			return;
-		}
-
-		// Use debouncing for API calls (search mode with backend queries)
-		// Use command's custom debounce if specified, otherwise use user preference
-		const customDebounce = typeof searchMode.debounce === 'number' ? searchMode.debounce : debounceDelay;
-		// Apply debounce: 0 delay for initial empty query load, customDebounce for all other queries
-		const delay = query.length === 0 ? 0 : customDebounce;
-
-		const controller = new AbortController();
-		let active = true;
-		const searchTimeout = setTimeout( async () => {
-			// For instant_results, use preloaded results (no API call needed)
-			if ( searchMode.instant_results && searchMode.static_results ) {
-				// Filter static results by query if provided
-				const staticResults = query.trim()
-					? searchMode.static_results.filter( ( result ) => {
-						const searchable = ( result.title + ' ' + ( result.description || '' ) ).toLowerCase();
-						return searchable.includes( query.toLowerCase() );
-					} )
-					: searchMode.static_results;
-
-				setSearchResults( staticResults );
-				return;
-			}
-
-			// For dynamic API-based searches, show loading and fetch from backend
-			setSearchLoading( true );
-
-			try {
-				const response = await fetch( commandifyData.apiUrl + '/execute', {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-						'X-WP-Nonce': commandifyData.nonce,
-					},
-					body: JSON.stringify( {
-						command_id: searchMode.id,
-						search_query: query,
-						context: searchMode.params || {},
-					} ),
-					signal: controller.signal,
-				} );
-
-				if ( ! response.ok ) {
-					throw new Error( `HTTP error! status: ${ response.status }` );
-				}
-
-				const result = await response.json();
-				if ( active && result.success && result.results ) {
-					setSearchResults( result.results );
-				}
-			} catch ( err ) {
-				if ( ! active || err.name === 'AbortError' ) {
-					return;
-				}
-				// Show user-friendly error via toast
-				error( __( 'Search failed. Please try again.', 'commandify' ) );
-				if ( window.commandifyData?.debug ) {
-					// eslint-disable-next-line no-console
-					console.error( '[Commandify] Search error:', err );
-				}
-			} finally {
-				if ( active ) {
-					setSearchLoading( false );
-				}
-			}
-		}, delay );
-
-		return () => {
-			active = false;
-			clearTimeout( searchTimeout );
-			controller.abort();
-		};
-	}, [ query, searchMode, debounceDelay ] );
-
-	// Filter submenu items when query changes in submenu mode
-	useEffect( () => {
-		if ( ! searchMode || ! searchMode.isSubmenu ) {
-			return;
-		}
-
-		if ( ! query || query.trim() === '' ) {
-			// No query, show all submenu items
-			setSearchResults( submenuItems );
-			return;
-		}
-
-		// Filter submenu items based on query
-		const searchQuery = query.toLowerCase().trim();
-		const filtered = submenuItems.filter( ( item ) => {
-			const title = ( item.title || '' ).toLowerCase();
-			const description = ( item.description || '' ).toLowerCase();
-
-			return title.includes( searchQuery ) || description.includes( searchQuery );
-		} );
-
-		setSearchResults( filtered );
-	}, [ query, searchMode, submenuItems ] );
 
 	const handleFormSubmit = useCallback( async ( formData ) => {
 		// Prevent double submission
@@ -726,9 +617,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 
 				// If the action returned updated_actions (e.g., after plugin install), show them
 				if ( result.updated_actions && result.updated_actions.length > 0 ) {
-					// Update the search results to show the new actions
-					setSearchResults( result.updated_actions );
-					setSelectedIndex( 0 );
+					// Show the new actions, unless the user already left this view
+					if ( searchMode && searchModeRef.current === searchMode ) {
+						setSearchMode( { ...searchMode, isSubmenu: true, actions: result.updated_actions } );
+						setQuery( '' );
+						setSelectedIndex( 0 );
+					}
 				} else if ( command.type === 'navigation' ) {
 					// For navigation commands, close the palette (they redirect)
 					onClose();
@@ -737,39 +631,12 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 					if ( searchMode && searchMode.isSubmenu ) {
 						// If we're in a submenu (plugin actions), go back to the parent list
 						// This will return us to the "Activate Plugins" list
-						handleBackFromSearch();
+						if ( searchModeRef.current === searchMode ) {
+							handleBackFromSearch();
+						}
 					} else if ( searchMode && ! searchMode.isSubmenu && searchMode.id !== 'install-plugin' && searchMode.id !== 'install-theme' ) {
-						// If we're in a search mode, refresh the current list
-						setTimeout( async () => {
-							try {
-								const response = await fetch( commandifyData.apiUrl + '/execute', {
-									method: 'POST',
-									headers: {
-										'Content-Type': 'application/json',
-										'X-WP-Nonce': commandifyData.nonce,
-									},
-									body: JSON.stringify( {
-										command_id: searchMode.id,
-										search_query: query,
-									} ),
-								} );
-
-								if ( ! response.ok ) {
-									throw new Error( `HTTP error! status: ${ response.status }` );
-								}
-
-								const result = await response.json();
-								if ( result.success && result.results ) {
-									setSearchResults( result.results );
-								}
-							} catch ( err ) {
-								// Silent fail - search refresh is optional background task
-								if ( window.commandifyData?.debug ) {
-									// eslint-disable-next-line no-console
-									console.error( '[Commandify] Search refresh error:', err );
-								}
-							}
-						}, 100 );
+						// Fetch the current list again. Preloaded results are outdated now, so ask the server.
+						setSearchMode( ( current ) => current === searchMode ? { ...current, instant_results: false } : current );
 					}
 				} else {
 					// For regular commands, close the palette unless keepOpen is set
@@ -831,11 +698,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 		if ( command.type === 'search' ) {
 			setNavigationStack( ( prev ) => [ ...prev, {
 				searchMode,
-				searchResults,
 				query,
 				selectedIndex,
 			} ] );
-			setSearchMode( command );
+			setSearchMode( { ...command } );
 			setQuery( '' );
 			setSelectedIndex( 0 );
 			return;
@@ -844,13 +710,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 		if ( command.type === 'submenu' && command.actions ) {
 			setNavigationStack( ( prev ) => [ ...prev, {
 				searchMode,
-				searchResults,
 				query,
 				selectedIndex,
 			} ] );
 			setSearchMode( { ...command, isSubmenu: true } );
-			setSubmenuItems( command.actions );
-			setSearchResults( command.actions );
 			setQuery( '' );
 			setSelectedIndex( 0 );
 			return;
@@ -867,13 +730,10 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 			if ( command.actions && command.actions.length > 0 ) {
 				setNavigationStack( ( prev ) => [ ...prev, {
 					searchMode,
-					searchResults,
 					query,
 					selectedIndex,
 				} ] );
 				setSearchMode( { ...command, isSubmenu: true } );
-				setSubmenuItems( command.actions );
-				setSearchResults( command.actions );
 				setQuery( '' );
 				setSelectedIndex( 0 );
 			} else if ( window.commandifyExecuteSetting ) {
@@ -923,12 +783,13 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 		}
 
 		executeAction( command );
-	}, [ searchMode, searchResults, query, selectedIndex, navigationStack, submenuItems, success, error, onClose, executeAction ] );
+	}, [ searchMode, query, selectedIndex, success, error, onClose, executeAction ] );
 
-	// Memoize current results to avoid recalculating in useEffect
-	const currentResults = useMemo( () => {
-		return searchMode ? searchResults : results;
-	}, [ searchMode, searchResults, results ] );
+	// The list and the keyboard share these values, so only what is on screen can be selected.
+	const listLoading = isInitialProLoading || ( searchMode ? searchLoading : ( loading || mainSearchLoading ) );
+	const visibleResults = searchMode ? searchResults : results;
+	const currentResults = listLoading ? NO_RESULTS : visibleResults;
+	const activeIndex = selectedIndex < currentResults.length ? selectedIndex : 0;
 
 	useEffect( () => {
 		if ( ! isOpen || formModal || confirmDialog || isExecuting ) {
@@ -948,21 +809,19 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 			} else if ( e.key === 'ArrowDown' ) {
 				e.preventDefault();
 				setMouseHoverEnabled( false );
-				setSelectedIndex( ( prev ) => {
-					const nextIndex = prev + 1;
-					return nextIndex >= totalCount ? 0 : nextIndex;
-				} );
+				if ( totalCount ) {
+					setSelectedIndex( ( activeIndex + 1 ) % totalCount );
+				}
 			} else if ( e.key === 'ArrowUp' ) {
 				e.preventDefault();
 				setMouseHoverEnabled( false );
-				setSelectedIndex( ( prev ) => {
-					const prevIndex = prev - 1;
-					return prevIndex < 0 ? totalCount - 1 : prevIndex;
-				} );
+				if ( totalCount ) {
+					setSelectedIndex( ( activeIndex - 1 + totalCount ) % totalCount );
+				}
 			} else if ( e.key === 'Enter' ) {
 				e.preventDefault();
-				if ( currentResults && currentResults[ selectedIndex ] ) {
-					handleExecute( currentResults[ selectedIndex ], e );
+				if ( currentResults[ activeIndex ] ) {
+					handleExecute( currentResults[ activeIndex ], e );
 				}
 			} else if ( e.key === 'Backspace' && query === '' && searchMode ) {
 				e.preventDefault();
@@ -972,7 +831,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 
 		document.addEventListener( 'keydown', handleKeyDown );
 		return () => document.removeEventListener( 'keydown', handleKeyDown );
-	}, [ isOpen, formModal, confirmDialog, isExecuting, searchMode, currentResults, selectedIndex, query, onClose, handleExecute, handleBackFromSearch ] );
+	}, [ isOpen, formModal, confirmDialog, isExecuting, searchMode, currentResults, activeIndex, query, onClose, handleExecute, handleBackFromSearch ] );
 
 	// Track modifier key (Cmd on Mac, Ctrl on Windows/Linux) for new tab indicator
 	useEffect( () => {
@@ -1119,11 +978,11 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 							<p role="status">{__( 'Content search failed. Change your search to try again.', 'commandify' )}</p>
 						)}
 						<CommandList
-							commands={searchMode ? searchResults : results}
-							selectedIndex={selectedIndex}
+							commands={currentResults}
+							selectedIndex={activeIndex}
 							onSelect={handleExecute}
 							onHover={handleHover}
-							loading={isInitialProLoading || ( searchMode ? searchLoading : ( loading || mainSearchLoading ) )}
+							loading={listLoading}
 							isExecuting={isExecuting}
 							executingCommandId={executingCommandId}
 							onFavoriteToggle={handleFavoriteToggle}
@@ -1141,7 +1000,7 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 								<span className="commandify-footer-hint">
 									<kbd>↵</kbd> {__( 'Select', 'commandify' )}
 								</span>
-								{( searchMode || submenuItems.length > 0 ) && (
+								{searchMode && (
 									<span className="commandify-footer-hint">
 										<kbd>←</kbd> {__( 'Back', 'commandify' )}
 									</span>
@@ -1159,9 +1018,9 @@ function CommandPalette( { isOpen, onClose, preferences, setPreferences, proBund
 									<span className="dashicons dashicons-info"></span>
 									{ __( 'Help', 'commandify' ) }
 								</button>
-								{! loading && ! mainSearchLoading && (
+								{! listLoading && (
 									<div className="commandify-footer-count">
-										{( searchMode ? searchResults : results ).length} {__( 'commands', 'commandify' )}
+										{currentResults.length} {__( 'commands', 'commandify' )}
 									</div>
 								)}
 							</div>
