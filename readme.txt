@@ -269,7 +269,7 @@ Pollify lets you create a poll website in WordPress with awesome polling/online 
 1. Navigate to Plugins → Add New in your WordPress admin.
 2. Search for "Commandify".
 3. Click Install Now, then Activate.
-4. Press Cmd/Ctrl + K to open the command palette anywhere in the admin or frontend (for administrators).
+4. Press Cmd/Ctrl + K, or click the search icon in the WordPress toolbar, to open the command palette anywhere in the admin or frontend (for administrators).
 5. Explore settings under Preferences to customize your workflow.
 6. Upgrade to Commandify Pro for advanced actions, WooCommerce tools, Contact Form 7, Bricks, Elementor integrations, and contextual commands.
 

@@ -88,6 +88,19 @@ class Settings {
 		);
 
 		add_settings_field(
+			'show_admin_bar_launcher',
+			__( 'Toolbar Button', 'commandify' ),
+			array( $this, 'render_checkbox_field' ),
+			'commandify-settings',
+			'commandify_general_section',
+			array(
+				'label_for'   => 'show_admin_bar_launcher',
+				'description' => __( 'Show a Commandify button in the WordPress toolbar wherever the command palette is enabled', 'commandify' ),
+				'default'     => true,
+			)
+		);
+
+		add_settings_field(
 			'keyboard_shortcut',
 			__( 'Keyboard Shortcut', 'commandify' ),
 			array( $this, 'render_shortcut_field' ),
@@ -618,6 +631,8 @@ class Settings {
 
 		$sanitized['enable_frontend'] = isset( $input['enable_frontend'] ) ? true : false;
 
+		$sanitized['show_admin_bar_launcher'] = isset( $input['show_admin_bar_launcher'] ) ? true : false;
+
 		$sanitized['keyboard_shortcut'] = isset( $input['keyboard_shortcut'] )
 			? sanitize_text_field( $input['keyboard_shortcut'] )
 			: 'mod+k';
@@ -672,6 +687,7 @@ class Settings {
 		$defaults = array(
 			'enable_palette'             => true,
 			'enable_frontend'            => false,
+			'show_admin_bar_launcher'    => true,
 			'keyboard_shortcut'          => 'mod+k',
 			'disable_wp_command_palette' => true,
 			'show_recent_commands'       => true,

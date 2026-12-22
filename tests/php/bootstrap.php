@@ -45,6 +45,10 @@ function add_filter( ...$args ) {}
 function do_action( ...$args ) {}
 function apply_filters( $name, $value, ...$args ) { return isset( $GLOBALS['commandify_test']['filters'][ $name ] ) ? $GLOBALS['commandify_test']['filters'][ $name ]( $value, ...$args ) : $value; }
 function __( $text, $domain = '' ) { return $text; }
+function esc_html__( $text, $domain = '' ) { return $text; }
+function esc_html( $text ) { return htmlspecialchars( $text, ENT_QUOTES ); }
+function is_admin() { return $GLOBALS['commandify_test']['is_admin'] ?? true; }
+function wp_script_is( $handle, $status = 'enqueued' ) { return in_array( $handle, $GLOBALS['commandify_test']['scripts'] ?? array(), true ); }
 function current_user_can( $capability, ...$args ) { $caps = $GLOBALS['commandify_test']['caps'] ?? array( '*' ); return in_array( '*', $caps, true ) || in_array( $capability . ( $args ? ':' . $args[0] : '' ), $caps, true ) || in_array( $capability, $caps, true ); }
 function is_user_logged_in() { return true; }
 function wp_verify_nonce( $nonce, $action ) { return 'valid' === $nonce; }
@@ -82,7 +86,7 @@ function wp_unslash( $value ) { return $value; }
 function wc_get_product( $id ) { $GLOBALS['commandify_test']['product_read'] = true; return false; }
 function wc_get_order( $id ) { return $GLOBALS['commandify_test']['order'] ?? false; }
 require_once COMMANDIFY_PATH . 'includes/functions.php';
-foreach ( array( 'Registry', 'RestApi', 'Settings', 'Actions/BaseActions', 'Actions/PostActions' ) as $class ) { require_once COMMANDIFY_PATH . 'includes/' . $class . '.php'; }
+foreach ( array( 'Registry', 'RestApi', 'Settings', 'Assets', 'Actions/BaseActions', 'Actions/PostActions' ) as $class ) { require_once COMMANDIFY_PATH . 'includes/' . $class . '.php'; }
 require_once COMMANDIFY_PATH . 'includes/core-commands/action-commands.php';
 
 

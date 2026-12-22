@@ -13,6 +13,9 @@ class Assets {
 		// Load on frontend for administrators
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'render_root' ) );
+
+		// After "Updates", next to the WordPress command palette button.
+		add_action( 'admin_bar_menu', array( __CLASS__, 'add_admin_bar_launcher' ), 56 );
 	}
 
 	public static function enqueue_assets() {
@@ -188,5 +191,83 @@ class Assets {
 		}
 
 		echo '<div id="commandify-root"></div>';
+	}
+
+	/**
+	 * Add the toolbar button that opens the palette. App.jsx handles the click.
+	 *
+	 * @param \WP_Admin_Bar $wp_admin_bar Toolbar instance.
+	 */
+	public static function add_admin_bar_launcher( $wp_admin_bar ) {
+		// Without the script on this page, the button would do nothing.
+		if ( ! commandify_is_enabled() || ! wp_script_is( 'commandify', 'enqueued' ) ) {
+			return;
+		}
+
+		$settings = Settings::get_instance()->get_settings();
+		if ( empty( $settings['show_admin_bar_launcher'] ) ) {
+			return;
+		}
+
+		$preferences = Settings::get_effective_preferences();
+		$shortcut    = self::format_shortcut( $preferences['keyboard_shortcut'] );
+
+		// The WordPress palette button also shows a shortcut, so use the name when both are there.
+		$label = $wp_admin_bar->get_node( 'command-palette' )
+			? esc_html__( 'Commandify', 'commandify' )
+			: esc_html( $shortcut ) . '<span class="screen-reader-text"> ' . esc_html__( 'Open Commandify', 'commandify' ) . '</span>';
+
+		$wp_admin_bar->add_node(
+			array(
+				'id'    => 'commandify-launcher',
+				'title' => '<span class="ab-icon" aria-hidden="true"></span><span class="ab-label">' . $label . '</span>',
+				'href'  => '#',
+				'meta'  => array(
+					'class' => 'hide-if-no-js',
+					/* translators: %s: Keyboard shortcut, for example Ctrl+K. */
+					'title' => sprintf( __( 'Open Commandify (%s)', 'commandify' ), $shortcut ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Format a stored shortcut for the visitor's computer: "mod+k" becomes "⌘K" on a Mac and "Ctrl+K" elsewhere.
+	 *
+	 * @param string $shortcut Stored shortcut.
+	 * @return string
+	 */
+	private static function format_shortcut( $shortcut ) {
+		$user_agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		$is_mac     = false !== strpos( $user_agent, 'Macintosh' );
+		$names      = $is_mac
+			? array(
+				'mod'   => '⌘',
+				'cmd'   => '⌘',
+				'ctrl'  => '⌃',
+				'alt'   => '⌥',
+				'shift' => '⇧',
+			)
+			: array(
+				'mod'   => __( 'Ctrl', 'commandify' ),
+				'ctrl'  => __( 'Ctrl', 'commandify' ),
+				'alt'   => __( 'Alt', 'commandify' ),
+				'shift' => __( 'Shift', 'commandify' ),
+			);
+
+		$names['space'] = __( 'Space', 'commandify' );
+
+		// App.jsx uses the same default.
+		$keys   = array_map( 'trim', explode( '+', strtolower( $shortcut ? $shortcut : 'mod+k' ) ) );
+		$labels = array();
+		foreach ( $keys as $key ) {
+			$labels[] = $names[ $key ] ?? ucfirst( $key );
+		}
+
+		// The same key twice is a double tap, not a combination.
+		if ( 2 === count( $keys ) && $keys[0] === $keys[1] ) {
+			return implode( ' ', $labels );
+		}
+		return implode( $is_mac ? '' : '+', $labels );
 	}
 }

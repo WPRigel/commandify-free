@@ -1,0 +1,28 @@
+// Toolbar button. The sizes match the WordPress toolbar items.
+#wpadminbar #wp-admin-bar-commandify-launcher {
+
+	.ab-icon::before {
+		content: "\f179";
+		content: "\f179" / "";
+		top: 2px;
+	}
+
+	@media screen and (max-width: 782px) {
+		// WordPress hides unknown toolbar items on small screens.
+		display: block;
+		position: static;
+
+		.ab-icon {
+			margin: 0;
+		}
+
+		.ab-icon::before {
+			display: block;
+			width: 52px;
+			height: 46px;
+			font-size: 34px;
+			line-height: 1.38235294;
+			top: 0;
+		}
+	}
+}
