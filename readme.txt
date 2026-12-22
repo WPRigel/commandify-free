@@ -2,9 +2,9 @@
 Contributors: wprigel
 Tags: admin search, navigation tools, instant action, productivity tools, command palette
 Requires at least: 6.2
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,13 +24,14 @@ Built for creators, developers, store owners, and productivity lovers, Commandif
 
 A clean, fast, and lightweight command palette available to all WordPress users.
 
-- **Global Command Palette** (Cmd/Ctrl + K) - Works in admin and frontend
+- **Global Command Palette** (Cmd/Ctrl + K) - Works in admin and frontend when enabled
+- **WordPress Toolbar Button** - Open Commandify with a click or tap, including on mobile devices
 - **Frontend Command Palette** - Access commands from any page with theme-independent styling
 - **Instant Admin Navigation** across settings, tools, and CPTs
 - **Universal Content Search** for posts, pages, media, and users
 - **Automatic Content Search** - When no command matches, find up to 10 posts, pages, custom post types and media items with quick actions
 - **Plugin & Theme Control** (install/activate/deactivate)
-- **Keyboard-First Workflow** optimized for speed and focus
+- **Keyboard-First Workflow** with accessible dialogs, screen reader-friendly navigation, and customizable shortcuts
 - **Fuzzy Search** for fast results, even on large sites
 - **Lightweight & Performance-friendly**, works with all major themes and plugins
 - **Smart and user-friendly** interface
@@ -75,6 +76,12 @@ The command palette is the center of Commandify. Open it from any screen, type w
 This offers a focused, keyboard-first experience for users who want to work without breaking their flow.
 
 **Frontend Access**: Commandify works on both admin and frontend. Access the command palette from any page on your site (for administrators only). The frontend palette features theme-independent styling, ensuring a consistent, professional appearance regardless of your active theme.
+
+#### One-Click Access from the WordPress Toolbar
+
+Open the command palette by clicking or tapping the search icon in the WordPress admin toolbar. On desktop, the button displays your configured keyboard shortcut, such as Cmd+K on a Mac or Ctrl+K on Windows. If the WordPress command palette button is also present, the launcher is labeled Commandify. On mobile devices, a compact search icon keeps the palette within easy reach. The search field receives focus as soon as the palette opens.
+
+The toolbar button is enabled by default for administrators wherever Commandify is available. It also appears on the frontend when **Enable on Frontend** is turned on and the WordPress toolbar is visible. You can hide the button from **Settings > Commandify > General > Toolbar Button** and continue using your keyboard shortcut.
 
 #### Admin Menu Navigation- Without Hunting Through Submenus
 
@@ -215,7 +222,7 @@ Full Elementor template and page management:
 - Create new templates (all types: pages, sections, headers, footers, etc.)
 - Regenerate CSS, sync library, clear cache
 - Frontend contextual commands for quick editing
-- Works seamlessly in Elementor editor with enhanced keyboard shortcut handling
+- Open the palette from the Elementor preview area when frontend access is enabled
 
 #### Fluent Forms Integration
 
@@ -292,6 +299,9 @@ Yes. Commandify works across the entire WordPress admin and frontend, including 
 = Can I customize the keyboard shortcut? =
 Yes. You can change the shortcut inside Preferences.
 
+= Can I open Commandify on mobile or without a keyboard? =
+Yes. Tap the search icon in the WordPress toolbar to open Commandify. The button is enabled by default, and you can manage its visibility from Settings > Commandify > General > Toolbar Button. For frontend access, also turn on Enable on Frontend.
+
 = Does it work on large sites? =
 Absolutely. Commandify is designed and tested on high-volume and WooCommerce-heavy sites.
 Pro cleanup actions handle 100k+ records safely.
@@ -320,6 +330,21 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 8. User Preferences – customize palette behavior
 
 == Changelog ==
+
+= 1.1.2 =
+
+* [New] WordPress Toolbar Button opens the command palette with one click or tap, including on mobile devices. It displays your configured shortcut on desktop and can be disabled in General settings.
+* [Fixed] Keyboard shortcuts now match the configured key combination exactly, prevent repeated activation when a key is held, and recognize two deliberate taps in editable fields.
+* [Fixed] Search results always match the current query. Previous results cannot be selected or executed while a new search is loading, and failed or cancelled searches recover cleanly.
+* [Improved] Accessible palette and Help dialogs keep keyboard focus within the active dialog, announce the selected command to screen readers, and return focus when dismissed.
+* [Fixed] Keyboard navigation follows the visible result order, respects disabled commands, and activates focused controls such as Back and Cancel. Keyboard access to favorites is improved with Commandify Pro.
+* [Development] Regenerated the translation template and production assets and refreshed the release package.
+
+= 1.1.1 =
+
+* [Compatibility] Verified Commandify Free on WordPress 7.2.
+* [Security] Updated the bundled HTML sanitizer.
+* [Development] Regenerated the translation template.
 
 = 1.1.0 =
 
@@ -463,6 +488,12 @@ Release date: October 28, 2026
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+Adds one-click toolbar access on desktop and mobile, improves keyboard navigation and accessibility, and prevents outdated search results from being selected.
+
+= 1.1.1 =
+Verified compatibility with WordPress 7.2.
 
 = 1.1.0 =
 Automatic content search, tabbed settings and security fixes. Pro is now a separate add-on: install Commandify Pro 1.1.0+ and activate its license to use Pro features.

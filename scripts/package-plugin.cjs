@@ -10,7 +10,7 @@ const temporary = fs.mkdtempSync( path.join( os.tmpdir(), `${ slug }-package-` )
 const stage = path.join( temporary, slug );
 const output = path.join( root, 'artifacts', `${ slug }.zip` );
 const run = ( command, args, cwd ) => {
-	const result = spawnSync( command, args, { cwd, stdio: 'inherit' } );
+	const result = spawnSync( command, args, { cwd, stdio: 'inherit', env: { ...process.env, COMPOSER_ROOT_VERSION: pkg.version } } );
 	if ( result.error ) {
 		throw result.error;
 	}
