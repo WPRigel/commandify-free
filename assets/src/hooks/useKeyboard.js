@@ -117,6 +117,12 @@ function useKeyboard( bindings, enabled = true ) {
 			}
 		};
 
+		// A click between two taps (e.g., Shift+click twice) means they are not a double tap.
+		const cancelPendingTap = () => {
+			lastKeyPressRef.current = {};
+		};
+		document.addEventListener( 'mousedown', cancelPendingTap, true );
+
 		// Use capture phase (true) to catch events before Elementor and other handlers
 		// This ensures our handler runs first, especially in Elementor editor
 		document.addEventListener( 'keydown', handleKeyDown, true );
@@ -131,8 +137,10 @@ function useKeyboard( bindings, enabled = true ) {
 				try {
 					const iframeDoc = previewIframe.contentWindow.document;
 					iframeDoc.addEventListener( 'keydown', handleKeyDown, true );
+					iframeDoc.addEventListener( 'mousedown', cancelPendingTap, true );
 					iframeCleanup = () => {
 						iframeDoc.removeEventListener( 'keydown', handleKeyDown, true );
+						iframeDoc.removeEventListener( 'mousedown', cancelPendingTap, true );
 					};
 				} catch ( e ) {
 					// Cross-origin iframe or not ready yet - ignore
@@ -156,6 +164,7 @@ function useKeyboard( bindings, enabled = true ) {
 
 		return () => {
 			document.removeEventListener( 'keydown', handleKeyDown, true );
+			document.removeEventListener( 'mousedown', cancelPendingTap, true );
 			clearTimeout( iframeTimeout );
 			observer.disconnect();
 			if ( iframeCleanup ) {

@@ -149,6 +149,18 @@ test( 'typing capitals or holding another modifier is not a double tap', ( t ) =
 	assert.equal( state.count, 0 );
 } );
 
+test( 'Shift+click twice is not a double tap', ( t ) => {
+	const state = setup( t, 'shift+shift' );
+	const frame = state.document.querySelector( 'iframe' ).contentDocument;
+	for ( const target of [ state.document.body, frame.body ] ) {
+		for ( let i = 0; i < 2; i++ ) {
+			state.press( 'Shift', { shiftKey: true }, target );
+			target.dispatchEvent( new target.ownerDocument.defaultView.MouseEvent( 'mousedown', { shiftKey: true, bubbles: true } ) );
+		}
+	}
+	assert.equal( state.count, 0 );
+} );
+
 test( 'editable fields and the Elementor iframe allow shortcuts but not plain keys', ( t ) => {
 	const targets = ( state ) => [
 		...state.document.querySelectorAll( 'input, textarea, [contenteditable] p' ),
