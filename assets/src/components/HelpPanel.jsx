@@ -7,12 +7,15 @@
  * @package
  */
 
-import { useState, useMemo, useEffect } from '@wordpress/element';
+import { useState, useMemo, useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import useDialogFocus from '../hooks/useDialogFocus';
 
 function HelpPanel( { isOpen, onClose } ) {
 	const [ searchQuery, setSearchQuery ] = useState( '' );
 	const [ expandedSections, setExpandedSections ] = useState( [ 'getting-started' ] );
+	const searchRef = useRef( null );
+	const dialogRef = useDialogFocus( { isOpen, initialFocusRef: searchRef } );
 
 	// Get keyboard shortcut from settings and format for display
 	const getKeyboardShortcut = () => {
@@ -214,10 +217,17 @@ function HelpPanel( { isOpen, onClose } ) {
 
 	return (
 		<div className="commandify-help-overlay" onClick={ onClose }>
-			<div className="commandify-help-panel" onClick={ ( e ) => e.stopPropagation() }>
+			<div
+				className="commandify-help-panel"
+				ref={ dialogRef }
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="commandify-help-title"
+				onClick={ ( e ) => e.stopPropagation() }
+			>
 				{/* Header */}
 				<div className="commandify-help-header">
-					<h2>
+					<h2 id="commandify-help-title">
 						<span className="dashicons dashicons-info"></span>
 						{ __( 'Commandify Help', 'commandify' ) }
 					</h2>
@@ -235,10 +245,11 @@ function HelpPanel( { isOpen, onClose } ) {
 					<span className="dashicons dashicons-search"></span>
 					<input
 						type="text"
+						ref={ searchRef }
+						aria-label={ __( 'Search help', 'commandify' ) }
 						placeholder={ __( 'Search help...', 'commandify' ) }
 						value={ searchQuery }
 						onChange={ ( e ) => setSearchQuery( e.target.value ) }
-						autoFocus
 					/>
 					{ searchQuery && (
 						<button
@@ -273,6 +284,7 @@ function HelpPanel( { isOpen, onClose } ) {
 								<button
 									className="commandify-help-section-header"
 									onClick={ () => toggleSection( section.id ) }
+									aria-expanded={ expandedSections.includes( section.id ) }
 								>
 									<span className="commandify-help-section-icon">{ section.icon }</span>
 									<span className="commandify-help-section-title">{ section.title }</span>

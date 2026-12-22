@@ -48,6 +48,11 @@ $dark-warning: #fbbf24;
 		background: $dark-primary;
 	}
 
+	// Visible keyboard focus
+	&.commandify-overlay.commandify-overlay button:focus-visible {
+		outline-color: $dark-primary !important;
+	}
+
 	// Breadcrumb
 	&.commandify-overlay.commandify-overlay .commandify-breadcrumb {
 		background: $dark-bg-secondary;

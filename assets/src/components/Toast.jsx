@@ -12,7 +12,7 @@ function Toast( { toast, onClose } ) {
 	}, [ id, onClose ] );
 
 	return (
-		<div className={`commandify-toast commandify-toast-${ type }`}>
+		<div className={`commandify-toast commandify-toast-${ type }`} role={type === 'error' ? 'alert' : 'status'}>
 			<div className="commandify-toast-icon">
 				{type === 'success' && <span className="dashicons dashicons-yes-alt"></span>}
 				{type === 'error' && <span className="dashicons dashicons-dismiss"></span>}

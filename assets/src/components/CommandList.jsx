@@ -2,34 +2,13 @@ import { __ } from '@wordpress/i18n';
 import { useEffect, useRef, useMemo, useCallback, memo } from '@wordpress/element';
 import CommandItem from './CommandItem';
 import SkeletonLoader from './SkeletonLoader';
+import { LISTBOX_ID, groupCommands } from '../utils/commandList';
 
 function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isExecuting, executingCommandId, onFavoriteToggle, favoriteIds, showFavoriteButton, query, modifierKeyPressed } ) {
 	const containerRef = useRef( null );
 
-	// Memoize isGrouped check to avoid recalculation
-	const isGrouped = useMemo( () => {
-		return commands.length > 0 && commands[ 0 ].hasOwnProperty( 'group' );
-	}, [ commands ] );
-
-	// Memoize grouped commands to avoid recalculating on every render
 	// Must be before early returns to follow Rules of Hooks
-	const groupedCommands = useMemo( () => {
-		if ( ! isGrouped ) {
-			return null;
-		}
-
-		const groups = {};
-		let flatIndex = 0;
-
-		commands.forEach( ( command ) => {
-			if ( ! groups[ command.group ] ) {
-				groups[ command.group ] = [];
-			}
-			groups[ command.group ].push( { ...command, flatIndex: flatIndex++ } );
-		} );
-
-		return groups;
-	}, [ commands, isGrouped ] );
+	const groups = useMemo( () => groupCommands( commands ), [ commands ] );
 
 	// Stable callbacks to prevent unnecessary re-renders of CommandItem
 	// Must be before early returns to follow Rules of Hooks
@@ -98,57 +77,45 @@ function CommandList( { commands, selectedIndex, onSelect, onHover, loading, isE
 		);
 	}
 
-	if ( isGrouped && groupedCommands ) {
-		return (
-			<div className="commandify-results" role="listbox" ref={containerRef}>
-				{Object.entries( groupedCommands ).map( ( [ groupName, groupCommands ] ) => (
-					<div key={groupName} className="commandify-group">
-						<div className="commandify-group-header">
-							<span className="commandify-group-icon">{groupCommands[ 0 ].groupIcon || '📁'}</span>
-							<span className="commandify-group-title">{groupName}</span>
-						</div>
-						<div className="commandify-group-items">
-							{groupCommands.map( ( command ) => (
-								<CommandItem
-									key={command.id}
-									command={command}
-									isSelected={command.flatIndex === selectedIndex}
-									onClick={handleCommandClick}
-									onMouseEnter={handleCommandHover}
-									commandFlatIndex={command.flatIndex}
-									isExecuting={isExecuting && executingCommandId === command.id}
-									disabled={isExecuting}
-									onFavoriteToggle={onFavoriteToggle}
-									isFavorite={favoriteIds && favoriteIds.includes( command.id )}
-									showFavoriteButton={showFavoriteButton}
-									modifierKeyPressed={modifierKeyPressed}
-								/>
-							) )}
-						</div>
-					</div>
-				) )}
-			</div>
-		);
-	}
+	const renderItem = ( command, index ) => (
+		<CommandItem
+			key={command.id}
+			command={command}
+			isSelected={index === selectedIndex}
+			onClick={handleCommandClick}
+			onMouseEnter={handleCommandHover}
+			commandIndex={index}
+			isExecuting={isExecuting && executingCommandId === command.id}
+			disabled={isExecuting}
+			onFavoriteToggle={onFavoriteToggle}
+			isFavorite={favoriteIds && favoriteIds.includes( command.id )}
+			showFavoriteButton={showFavoriteButton}
+			modifierKeyPressed={modifierKeyPressed}
+		/>
+	);
+
+	let nextIndex = 0;
 
 	return (
-		<div className="commandify-results" role="listbox" ref={containerRef}>
-			{commands.map( ( command, index ) => (
-				<CommandItem
-					key={command.id}
-					command={command}
-					isSelected={index === selectedIndex}
-					onClick={handleCommandClick}
-					onMouseEnter={handleCommandHover}
-					commandIndex={index}
-					isExecuting={isExecuting && executingCommandId === command.id}
-					disabled={isExecuting}
-					onFavoriteToggle={onFavoriteToggle}
-					isFavorite={favoriteIds && favoriteIds.includes( command.id )}
-					showFavoriteButton={showFavoriteButton}
-					modifierKeyPressed={modifierKeyPressed}
-				/>
-			) )}
+		<div
+			className="commandify-results"
+			id={LISTBOX_ID}
+			role="listbox"
+			aria-label={__( 'Commands', 'commandify' )}
+			tabIndex={-1} // Browsers add scrollable areas to the Tab order. The search input controls this one.
+			ref={containerRef}
+		>
+			{groups ? groups.map( ( [ groupName, items ] ) => (
+				<div key={groupName} className="commandify-group" role="group" aria-label={groupName}>
+					<div className="commandify-group-header" aria-hidden="true">
+						<span className="commandify-group-icon">{items[ 0 ].groupIcon || '📁'}</span>
+						<span className="commandify-group-title">{groupName}</span>
+					</div>
+					<div className="commandify-group-items">
+						{items.map( ( command ) => renderItem( command, nextIndex++ ) )}
+					</div>
+				</div>
+			) ) : commands.map( renderItem )}
 		</div>
 	);
 }

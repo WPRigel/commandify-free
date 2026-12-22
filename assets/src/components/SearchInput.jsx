@@ -1,5 +1,3 @@
-import { useEffect, useRef } from '@wordpress/element';
-
 function formatTime( ms ) {
 	if ( typeof ms !== 'number' || ! isFinite( ms ) || ms < 0 ) {
 		return '';
@@ -10,22 +8,7 @@ function formatTime( ms ) {
 	return `${ ms.toFixed( decimals ) }ms`;
 }
 
-function SearchInput( { value, onChange, placeholder, disabled, searchTime, searching } ) {
-	const inputRef = useRef( null );
-
-	useEffect( () => {
-		if ( ! inputRef.current ) {
-			return;
-		}
-
-		if ( disabled ) {
-			inputRef.current.blur();
-			return;
-		}
-
-		inputRef.current.focus();
-	}, [ disabled ] );
-
+function SearchInput( { inputRef, value, onChange, label, placeholder, readOnly, searchTime, searching, listboxId, activeOptionId } ) {
 	return (
 		<div className="commandify-search">
 			<span className="dashicons dashicons-search"></span>
@@ -38,16 +21,20 @@ function SearchInput( { value, onChange, placeholder, disabled, searchTime, sear
 				className="commandify-search-input"
 				role="combobox"
 				aria-autocomplete="list"
-				aria-expanded={true}
-				disabled={disabled}
+				aria-label={label}
+				aria-expanded={!! listboxId}
+				aria-controls={listboxId}
+				aria-activedescendant={activeOptionId}
+				autoComplete="off"
+				readOnly={readOnly}
 				name="commandify-input-name"
 			/>
 			{searching ? (
-				<span className="commandify-search-loading" aria-live="polite">
+				<span className="commandify-search-loading" aria-hidden="true">
 					<span className="dashicons dashicons-update spin"></span>
 				</span>
 			) : (
-				<span className="commandify-search-time" aria-live="polite">
+				<span className="commandify-search-time" aria-hidden="true">
 					{formatTime( searchTime )}
 				</span>
 			)}
