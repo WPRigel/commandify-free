@@ -44,6 +44,8 @@ Commandify Pro is a separate add-on requiring Commandify Free 1.1.0+ and an acti
 
 Advanced features designed for power users, agencies, and WooCommerce stores.
 
+https://www.youtube.com/watch?v=v1HcZjbQl3E
+
 - **Smart Default View** (Favorites, Recent, Most Used)
 - **Context-Aware Commands** based on your current screen
 - **WooCommerce Order Actions** (status, notes, coupons, totals, emails)
