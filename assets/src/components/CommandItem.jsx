@@ -29,6 +29,12 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 		command.icon.startsWith( 'data:' )
 	);
 
+	// Menu icons are drawn for the dark admin menu, often in white, so they need care on a light row.
+	// WordPress repaints this format to match its menu: use only the shape, in the color of the palette's other icons.
+	const isMenuSvgIcon = isImageIcon && command.icon.startsWith( 'data:image/svg+xml;base64,' );
+	// WordPress shows any other image as it is, maybe a full color logo: keep it, on a dark background like the menu.
+	const isMenuImageIcon = isImageIcon && ( command.category === 'navigation' || command.type === 'search' );
+
 	// Check if icon is a Gravatar/avatar URL (should not have filter applied)
 	const isAvatarIcon = isImageIcon && (
 		command.icon.includes( 'gravatar.com' ) ||
@@ -97,8 +103,13 @@ function CommandItem( { command, isSelected, onClick, onMouseEnter, isExecuting,
 					<img src={command.metadata.avatar} alt="" className="commandify-command-avatar" />
 				) : isAvatarIcon ? (
 					<img src={command.icon} alt="" className="commandify-command-avatar" />
+				) : isMenuSvgIcon ? (
+					<span
+						className="commandify-command-icon-svg"
+						style={{ maskImage: `url("${ command.icon }")`, WebkitMaskImage: `url("${ command.icon }")` }}
+					></span>
 				) : isImageIcon ? (
-					<img src={command.icon} alt="" className="commandify-command-icon-img" />
+					<img src={command.icon} alt="" className={`commandify-command-icon-img ${ isMenuImageIcon ? 'is-menu-icon' : '' }`} />
 				) : isFontIcon ? (
 					<i className={command.icon}></i>
 				) : (

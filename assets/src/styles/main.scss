@@ -469,6 +469,28 @@ $overlay: rgba(0, 0, 0, 0.5);
 		// Regular image icons - rounded corners
 		&-img {
 			border-radius: 4px;
+
+			// Made for the dark admin menu, so give it that background
+			&.is-menu-icon {
+				box-sizing: border-box;
+				padding: 6px;
+				background: #1d2327;
+				forced-color-adjust: none;
+			}
+		}
+
+		// WordPress menu icons (SVG) - only the shape is used, like a dashicon
+		&-svg {
+			width: 20px;
+			height: 20px;
+			color: $text-secondary;
+			background-color: currentcolor;
+			mask: center / contain no-repeat;
+
+			@media (forced-colors: active) {
+				forced-color-adjust: none;
+				background-color: canvastext;
+			}
 		}
 	}
 
@@ -598,6 +620,7 @@ $overlay: rgba(0, 0, 0, 0.5);
 		}
 
 		.dashicons,
+		.commandify-command-icon-svg,
 		i {
 			color: #fff;
 		}
