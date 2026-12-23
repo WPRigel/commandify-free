@@ -4,7 +4,7 @@ Tags: command palette, admin search, keyboard shortcuts, productivity, admin men
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,8 @@ Commandify, a smart command palette for WordPress & WooCommerce. Instantly navig
 == Description ==
 
 Commandify is a modern **command palette for WordPress**, designed to help you work faster, stay focused, and control your entire site with a single keyboard shortcut. **Cmd/Ctrl + K**!
+
+https://www.youtube.com/watch?v=3PckojoduNU
 
 Whether you manage a blog, a learning community or membership platform, an agency portfolio, or a WooCommerce store, Commandify gives you instant access to navigation, content search, settings, maintenance tools, and powerful admin actions from any screen inside WordPress.
 
@@ -331,6 +333,12 @@ Pricing: [https://wprigel.com/commandify/#commandify-pricing-section](https://wp
 
 == Changelog ==
 
+= 1.1.3 =
+
+* [Fixed] Plugin menu icons are now visible in the command palette. White icons, such as those of Krom Automation and Fluent Forms, no longer disappear on light rows, and they also show in dark and high contrast modes.
+* [Improved] Added a video walkthrough of the free features to the plugin page and updated the plugin tags.
+* [Development] Regenerated the translation template.
+
 = 1.1.2 =
 
 * [New] WordPress Toolbar Button opens the command palette with one click or tap, including on mobile devices. It displays your configured shortcut on desktop and can be disabled in General settings.
@@ -488,6 +496,9 @@ Release date: October 28, 2026
 * Client-side caching for faster command filtering
 
 == Upgrade Notice ==
+
+= 1.1.3 =
+Fixes plugin menu icons that were invisible in the command palette.
 
 = 1.1.2 =
 Adds one-click toolbar access on desktop and mobile, improves keyboard navigation and accessibility, and prevents outdated search results from being selected.
