@@ -1,6 +1,6 @@
 === Commandify – Command Palette, Content Search, Themes Control, Product Edits, Context Actions, Dynamic content, Page builders navigation and actions ===
 Contributors: wprigel
-Tags: admin search, navigation tools, instant action, productivity tools, command palette
+Tags: command palette, admin search, keyboard shortcuts, productivity, admin menu
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
