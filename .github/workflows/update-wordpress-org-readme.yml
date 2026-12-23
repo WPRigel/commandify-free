@@ -1,0 +1,48 @@
+name: Update WordPress.org readme
+
+# Updates only readme.txt of the version that is live on WordPress.org. It never changes plugin code or releases a version.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org-release
+  cancel-in-progress: false
+
+jobs:
+  readme:
+    name: Update readme.txt only
+    if: github.ref == 'refs/heads/main' && vars.WORDPRESS_ORG_DEPLOY_REPOSITORY == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Confirm the readme belongs to the live version
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail --location --max-time 30 \
+            --output "${RUNNER_TEMP}/live-readme.txt" https://plugins.svn.wordpress.org/commandify/trunk/readme.txt
+          stable_tag() { tr -d '\r' < "$1" | sed -n 's/^Stable tag:[[:space:]]*//p' | head -n 1; }
+          version="$(stable_tag readme.txt)"
+          live="$(stable_tag "${RUNNER_TEMP}/live-readme.txt")"
+          if [[ -z "$version" || "$version" != "$live" ]]; then
+            echo "readme.txt is for version '${version}', but '${live}' is live. Release the new version instead." >&2
+            exit 1
+          fi
+          diff --unified "${RUNNER_TEMP}/live-readme.txt" readme.txt || true
+
+      - name: Update readme.txt in trunk and the live version
+        uses: 10up/action-wordpress-plugin-asset-update@2480306f6f693672726d08b5917ea114cb2825f7 # 2.2.0
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: commandify
+          IGNORE_OTHER_FILES: 'true'
+          SKIP_ASSETS: 'true'

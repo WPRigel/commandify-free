@@ -70,6 +70,10 @@ unzip -q artifacts/commandify.zip -d /tmp/commandify-package-review
 node scripts/verify-release-package.cjs /tmp/commandify-package-review/commandify
 ```
 
+## Update only the WordPress.org readme
+
+To change `readme.txt` on WordPress.org without a new version, merge the change into `main` and run **Update WordPress.org readme** in GitHub Actions on `main`. It updates `readme.txt` in SVN trunk and in the live version's tag, and nothing else. It stops if the readme's Stable tag is not the live version.
+
 ## Fallback content search
 
 When no visible command matches, a query of 3–200 characters searches post titles, excerpts and content after 300 ms. Results are limited to 10 across public UI post types and attachments, excluding unreadable content and types set through `commandify_content_search_excluded_post_types`. The separate `commandify_excluded_post_types` filter only controls command registration, so Pro integrations can replace duplicate search commands without hiding their content. Post results reuse existing action hooks; attachments offer Edit Media and View File. Requests require an administrator REST nonce and are cancelled on query/view changes.
